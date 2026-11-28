@@ -1,0 +1,63 @@
+# Animations-Engine (`assets/anim/engine.js`)
+
+Jedes Bild ist eine reine Funktion von (Szene, Zeit). `render(s, t)` setzt die Bühne zurück, spielt alle Tweens früherer Szenen auf ihren Endzustand und die der aktuellen Szene bis `t`. Darum kann `capture.py` Frame für Frame exakt aufnehmen, und im Browser springt man mit `datei.html?s=3&t=4.5` an jede Stelle.
+
+## Gerüst einer Animationsdatei
+
+```html
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>/* eigenes Layout */</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script>
+const { el, T, fade, slideIn, count } = E;
+const title = el(null, 'h1', 'Title');
+E.scene('s01_intro', 4, [T(.3, .8, fade(title))]);
+E.start();
+</script></body></html>
+```
+
+`lang` steuert das Zahlenformat von `E.fmt` (en-GB: `30,400`; de-DE: `30.400`).
+
+## Elemente
+
+| Funktion | Zweck |
+|---|---|
+| `el(parent, cls, html, css, opt)` | Element anlegen; `parent` null = Bühne. Standard: absolut positioniert, unsichtbar bis zum ersten Tween. `opt.visible` = von Anfang an sichtbar, `opt.flow` = im Fluss des Elternelements (für Zeilen in Karten), `opt.tag` |
+| `line(x1, y1, x2, y2, {stroke, width})` | SVG-Linie, wird mit `draw()` gezeichnet |
+| `centre(e)` | gemessene Lage `{x, y, w, h, l, t, r, b}` in Bühnenkoordinaten, auch solange unsichtbar |
+| `centreAt(e, x, y)` | Element mittig auf einen Punkt setzen |
+| `fmt(n, dec)` | Zahl mit Tausendertrennung und typografischem Minus |
+
+## Tweens: `T(start, dauer, fn)`
+
+| Tween | Wirkung |
+|---|---|
+| `fade(e, a, b)`, `fadeOut(e)`, `dim(e, bis)` | Deckkraft |
+| `slideIn(e, dx, dy)` | einblenden und aus Versatz hineingleiten |
+| `growX(e)`, `growY(e)` | Linie oder Balken wächst |
+| `count(e, von, bis, {dec, step, sel})` | Zahl zählt hoch; `sel` = Unterelement mit der Zahl |
+| `type(e)` | Schreibmaschine für reinen Text |
+| `setHTML(e, html)` | Inhalt ab Tween-Start ersetzen |
+| `flash(e)`, `mark(e)` | kurzes Aufleuchten bzw. bleibende Hinterlegung in Orange |
+| `move(e, {x,y}, {x,y})` | „fliegende“ Zahl von A nach B (nur während der Bewegung sichtbar) |
+| `place(e, [x,y,s], [x,y,s])` | ganze Gruppe verschieben und skalieren |
+| `pulse(e)`, `pop(e)`, `flip(e)` | Betonung, Erscheinen mit Federn, Umdrehen |
+| `rotate(e, a, b)` | Drehung in Grad |
+| `draw(line)` | SVG-Linie zeichnen |
+| `addClass(e, c)` | Klasse ab Tween-Start setzen (z. B. `strike`, `on`) |
+| `call(p => …)` | eigener Tween; muss für jedes `p` in [0, 1] denselben Zustand erzeugen |
+
+Eigene Zustände, die `reset()` nicht kennt (z. B. `maxHeight`, Drehwinkel), mit `E.onReset(fn)` zurücksetzen.
+
+## Regeln aus der Praxis
+
+- **Messen statt schätzen.** Ziele von Bewegungen mit `centre()` bestimmen, nachdem das Layout steht. Geschätzte Koordinaten waren die häufigste Fehlerquelle.
+- **Kein Zustand außerhalb von `render`.** Kein `setTimeout`, keine CSS-Transitions, kein `Date.now()`; sonst stimmen die Frames nicht.
+- **Szenen unabhängig halten.** Was eine Szene verändert, muss beim Endzustand (`fn(1)`) stabil sein, weil spätere Szenen darauf aufbauen.
+- **Bewegungen erst ab 0,2–0,4 s.** Die Clips stehen ohne Übergang hintereinander; ein Clip, der mit Bewegung beginnt, wirkt abgehackt.
+- **`.one` für Einzeiler** (Badges, Hinweise): `check` meldet, wenn der Text nicht in seine Box passt.
+- **Tabellenziffern nur für Zahlen.** Inter verbreitert sonst Bindestriche in Überschriften; `engine.css` schaltet sie für Titel und Labels ab.
+- **Gruppen skalieren statt neu setzen.** Für „Konto A rückt zur Seite, Konto B kommt“ beide Konten in eigene Container und mit `place()` bewegen.

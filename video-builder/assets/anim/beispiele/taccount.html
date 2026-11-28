@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --o:#FF6A00; --k:#111; --g:#6d6d6d; }
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:Inter,sans-serif;color:var(--k);}
+  .acc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
+  .title{position:absolute;left:150px;top:110px;font-size:52px;font-weight:800;}
+  .rule{position:absolute;left:700px;top:105px;width:600px;box-sizing:border-box;border:3px solid var(--o);border-radius:10px;padding:14px 20px;font-size:26px;text-align:center;background:#fff;}
+  .rule b{color:var(--o)}
+  .hd{position:absolute;top:250px;font-size:30px;font-weight:600;color:var(--g);}
+  .hbar{position:absolute;left:150px;top:300px;height:6px;width:1150px;background:var(--k);transform-origin:0 0;}
+  .vbar{position:absolute;left:722px;top:300px;width:6px;height:520px;background:var(--k);transform-origin:0 0;}
+  .row{position:absolute;width:495px;height:50px;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-variant-numeric:tabular-nums;box-sizing:border-box;}
+  .row span:first-child{color:#333}
+  .row.tot{font-weight:800;}
+  .sline{position:absolute;height:3px;width:495px;background:var(--k);transform-origin:0 0;}
+  .dline{position:absolute;height:12px;width:495px;border-top:3px solid var(--k);border-bottom:3px solid var(--k);box-sizing:border-box;transform-origin:0 0;}
+  .hl{position:absolute;width:520px;height:66px;border:4px solid var(--o);border-radius:8px;box-sizing:border-box;}
+  .saldo{color:var(--o);font-weight:800;}
+  .saldo span:first-child{color:var(--o)}
+  .sbox{position:absolute;width:520px;height:62px;border:3px dashed var(--o);border-radius:8px;box-sizing:border-box;}
+  .calc{position:absolute;left:150px;top:860px;font-size:36px;font-variant-numeric:tabular-nums;}
+  .calc b{color:var(--o)}
+  .fly{position:absolute;font-size:32px;font-weight:800;color:var(--o);font-variant-numeric:tabular-nums;}
+  .note{position:absolute;left:150px;top:940px;font-size:30px;}
+  .note b{color:var(--o)}
+  .bs{position:absolute;left:1380px;top:420px;width:390px;box-sizing:border-box;border:3px solid #ccc;border-radius:10px;padding:20px 26px;font-size:28px;background:#fff;}
+  .bs .h{font-weight:800;margin-bottom:12px}
+  .bs .r{display:flex;justify-content:space-between}
+  .bs .r b{color:var(--o)}
+  .arrow{position:absolute;left:1300px;top:540px;width:70px;height:6px;background:var(--o);transform-origin:0 50%;}
+  .arrow::after{content:"";position:absolute;right:-6px;top:-9px;border-left:16px solid var(--o);border-top:12px solid transparent;border-bottom:12px solid transparent;}
+  .final{position:absolute;left:0;width:1920px;top:930px;text-align:center;font-size:38px;}
+  .final span{display:inline-block;border:3px solid var(--o);border-radius:12px;padding:16px 34px;background:#fff;}
+  .final b{color:var(--o)}
+</style></head><body>
+<div id="stage"></div>
+<script>
+const W = 1920, H = 1080;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const stage = document.getElementById('stage');
+function el(parent, cls, html, css) { const e = document.createElement('div'); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (css) Object.assign(e.style, css); parent.appendChild(e); return e; }
+
+// Geometry inside an account container (unscaled coordinates)
+const DX = 170, CX = 760, ROW0 = 330, RH = 58;
+function rowY(i) { return ROW0 + i * RH; }
+
+function buildAccount(id, cfg) {
+  const a = el(stage, 'acc'); a.id = id;
+  const o = { root: a, cfg };
+  o.title = el(a, 'title', cfg.title);
+  o.rule = el(a, 'rule', cfg.rule);
+  o.hd = el(a, 'hd', 'Debit', { left: '180px' });
+  o.hc = el(a, 'hd', 'Credit', { left: '1150px' });
+  o.hbar = el(a, 'hbar'); o.vbar = el(a, 'vbar', '', { height: (rowY(cfg.totIdx) + 110 - 300) + 'px' });
+  o.dr = cfg.debit.map((r, i) => el(a, 'row', `<span>${r[0]}</span><span>${fmt(r[1])}</span>`, { left: DX + 'px', top: rowY(i) + 'px' }));
+  o.cr = cfg.credit.map((r, i) => el(a, 'row', `<span>${r[0]}</span><span>${fmt(r[1])}</span>`, { left: CX + 'px', top: rowY(i) + 'px' }));
+  const ti = cfg.totIdx;               // row index of totals
+  const ty = rowY(ti) + 10;
+  o.sd = el(a, 'sline', '', { left: DX + 'px', top: (ty - 6) + 'px' });
+  o.sc = el(a, 'sline', '', { left: CX + 'px', top: (ty - 6) + 'px' });
+  o.td = el(a, 'row tot', '<span>Total</span><span>0</span>', { left: DX + 'px', top: ty + 'px' });
+  o.tc = el(a, 'row tot', '<span>Total</span><span>0</span>', { left: CX + 'px', top: ty + 'px' });
+  o.ddd = el(a, 'dline', '', { left: DX + 'px', top: (ty + 54) + 'px' });
+  o.ddc = el(a, 'dline', '', { left: CX + 'px', top: (ty + 54) + 'px' });
+  const bigX = cfg.big === 'd' ? DX : CX;
+  o.hl = el(a, 'hl', '', { left: (bigX - 12) + 'px', top: (ty - 8) + 'px' });
+  const sx = cfg.big === 'd' ? CX : DX;  // saldo goes to smaller side
+  const sy = rowY(cfg.saldoIdx);
+  o.saldo = el(a, 'row saldo', `<span>Balance c/d</span><span>${fmt(cfg.saldo)}</span>`, { left: sx + 'px', top: sy + 'px' });
+  o.sbox = el(a, 'sbox', '', { left: (sx - 12) + 'px', top: (sy - 6) + 'px' });
+  o.calc = el(a, 'calc', `${fmt(cfg.big === 'd' ? cfg.dsum : cfg.csum)} − ${fmt(cfg.big === 'd' ? cfg.csum : cfg.dsum)} = <b>${fmt(cfg.saldo)}</b>`, { top: (rowY(ti) + 170) + 'px' });
+  o.fly = el(a, 'fly', fmt(cfg.saldo));
+  const rb = o.calc.querySelector('b').getBoundingClientRect();
+  o.flyFrom = { x: rb.left, y: rb.top };
+  o.flyTo = { x: sx + 495 - 80, y: sy + 6 };
+  o.note = el(a, 'note', cfg.note, { top: (rowY(ti) + 250) + 'px' });
+  return o;
+}
+
+const A = buildAccount('A', {
+  title: 'Cash / Bank', rule: 'Asset: increases on the <b>debit</b> side',
+  debit: [['Opening balance', 8000], ['Cash sales', 6500], ['Bank loan', 15000], ['Collection', 3200]],
+  credit: [['Rent', 2000], ['Equipment', 12000], ['Wages', 5400], ['Supplier', 3800]],
+  dsum: 32700, csum: 23200, saldo: 9500, big: 'd', saldoIdx: 4, totIdx: 5,
+  note: 'Written on the <b>smaller</b> side · a <b>debit</b> balance, because the debit side is larger'
+});
+const B = buildAccount('B', {
+  title: 'Accounts Payable', rule: 'Liability: increases on the <b>credit</b> side',
+  debit: [['Paid to suppliers', 9000]],
+  credit: [['Opening balance', 5000], ['Credit purchases', 7200]],
+  dsum: 9000, csum: 12200, saldo: 3200, big: 'c', saldoIdx: 1, totIdx: 2,
+  note: 'Written on the <b>smaller</b> side · a <b>credit</b> balance, because the credit side is larger'
+});
+// Balance sheet box + arrow for account A (live in A's container)
+A.bs = el(A.root, 'bs', '<div class="h">Balance sheet</div><div class="r"><span>Assets: Cash</span><b id="bsv">9,500</b></div>');
+A.bsv = A.bs.querySelector('#bsv');
+A.arrow = el(A.root, 'arrow');
+A.fly2 = el(A.root, 'fly', '9,500');
+{ const r = A.bsv.getBoundingClientRect(); A.bsTo = { x: r.left, y: r.top - 2 }; }
+const FINAL = el(stage, 'final', '<span>The balance is written on the <b>smaller</b> side. It belongs to the <b>larger</b> side.</span>');
+
+// ---------- tween helpers ----------
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+function T(start, dur, fn) { return { start, dur, fn }; }
+const fade = (e, a = 0, b = 1) => p => { e.style.opacity = lerp(a, b, p); };
+const slideIn = (e, dx) => p => { e.style.opacity = p; e.style.transform = `translateX(${lerp(dx, 0, p)}px)`; };
+const growX = e => p => { e.style.transform = `scaleX(${p})`; e.style.opacity = p > 0 ? 1 : 0; };
+const growY = e => p => { e.style.transform = `scaleY(${p})`; e.style.opacity = p > 0 ? 1 : 0; };
+const count = (e, a, b) => p => { e.style.opacity = 1; e.lastChild.textContent = fmt(Math.round(lerp(a, b, p) / 100) * 100); };
+const flash = e => p => { e.style.background = `rgba(255,106,0,${0.18 * Math.sin(Math.PI * p)})`; };
+const move = (e, from, to) => p => { e.style.opacity = p > 0 && p < 1 ? 1 : 0; e.style.left = lerp(from.x, to.x, p) + 'px'; e.style.top = lerp(from.y, to.y, p) + 'px'; };
+const place = (root, from, to) => p => { const x = lerp(from[0], to[0], p), y = lerp(from[1], to[1], p), s = lerp(from[2], to[2], p); root.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+const pulse = e => p => { const s = 1 + 0.08 * Math.sin(Math.PI * p); e.style.transform = `scale(${s})`; e.style.transformOrigin = '50% 50%'; };
+const flip = e => p => { e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `perspective(800px) rotateY(${lerp(90, 0, p)}deg)`; };
+
+function entryTweens(o, side, i, start) {
+  const r = side === 'd' ? o.dr[i] : o.cr[i];
+  return [T(start, .6, slideIn(r, side === 'd' ? -120 : 120)), T(start + .3, .9, flash(r))];
+}
+function totalsTweens(o, t0, tD, tC, tH) {
+  return [T(t0, .7, growX(o.sd)), T(t0, .7, growX(o.sc)),
+    T(tD, 1.3, count(o.td, 0, o.cfg.dsum)), T(tC, 1.3, count(o.tc, 0, o.cfg.csum)),
+    T(tH, .6, fade(o.hl))];
+}
+function saldoTweens(o, tCalc, tFly, tCount, tNote) {
+  const small = o.cfg.big === 'd' ? o.tc : o.td;
+  const smallSum = o.cfg.big === 'd' ? o.cfg.csum : o.cfg.dsum;
+  const bigSum = o.cfg.big === 'd' ? o.cfg.dsum : o.cfg.csum;
+  return [T(tCalc, .8, fade(o.calc)),
+    T(tFly, 1.2, p => move(o.fly, o.flyFrom, o.flyTo)(ease(p))),
+    T(tFly + 1.1, .4, fade(o.saldo)), T(tFly + 1.1, .4, fade(o.sbox)),
+    T(tCount, 1.0, count(small, smallSum, bigSum)),
+    T(tCount + 1.0, .6, growX(o.ddd)), T(tCount + 1.0, .6, growX(o.ddc)),
+    T(tNote, .8, fade(o.note))];
+}
+
+// ---------- scenes (animation clips; narration may run longer, last frame holds) ----------
+const SC = [];
+// 0: Scene 2 – empty T-account Cash
+SC.push({ name: 's02_cash_setup', dur: 4, tw: [
+  T(.3, .8, fade(A.title)), T(.6, 1.0, growX(A.hbar)), T(1.2, .9, growY(A.vbar)),
+  T(1.5, .6, fade(A.hd)), T(1.5, .6, fade(A.hc)), T(2.2, .8, p => { A.rule.style.opacity = p; A.rule.style.transform = `translateY(${lerp(-40, 0, ease(p))}px)`; })] });
+// 1: Scene 3 – debit entries
+SC.push({ name: 's03_cash_debit', dur: 10, tw: [...entryTweens(A, 'd', 0, 2.4), ...entryTweens(A, 'd', 1, 4.8), ...entryTweens(A, 'd', 2, 6.8), ...entryTweens(A, 'd', 3, 8.6)] });
+// 2: Scene 4 – credit entries
+SC.push({ name: 's04_cash_credit', dur: 9.5, tw: [...entryTweens(A, 'c', 0, 2.7), ...entryTweens(A, 'c', 1, 4.3), ...entryTweens(A, 'c', 2, 6.0), ...entryTweens(A, 'c', 3, 7.6)] });
+// 3: Scene 5 – totals
+SC.push({ name: 's05_cash_totals', dur: 7, tw: totalsTweens(A, .5, 1.8, 3.6, 5.6) });
+// 4: Scene 6 – saldo
+SC.push({ name: 's06_cash_saldo', dur: 11, tw: saldoTweens(A, .6, 3.2, 5.6, 9.4) });
+// 5: Scene 7 – balance sheet
+SC.push({ name: 's07_cash_bs', dur: 4, tw: [T(.4, .8, fade(A.bs)), T(.4, .8, growX(A.arrow)),
+  T(1.6, 1.1, p => move(A.fly2, A.flyTo, A.bsTo)(ease(p))), T(2.6, .4, p => { A.bsv.style.opacity = p; })] });
+// 6: Scene 8 – shrink A, build B
+SC.push({ name: 's08_ap_setup', dur: 6, tw: [
+  T(.2, .6, p => { [A.bs, A.arrow, A.calc, A.note].forEach(e => e.style.opacity = 1 - p); }),
+  T(.4, 1.2, p => place(A.root, [0, 0, 1], [1385, 200, .3])(ease(p))),
+  T(1.5, .6, fade(B.title)), T(1.6, 1.0, growX(B.hbar)), T(2.1, .9, growY(B.vbar)),
+  T(2.4, .6, fade(B.hd)), T(2.4, .6, fade(B.hc)), T(3.9, .9, flip(B.rule))] });
+// 7: Scene 9 – AP entries
+SC.push({ name: 's09_ap_entries', dur: 10, tw: [...entryTweens(B, 'c', 0, 2.3), ...entryTweens(B, 'c', 1, 4.8), ...entryTweens(B, 'd', 0, 8.2)] });
+// 8: Scene 10 – AP totals + saldo
+SC.push({ name: 's10_ap_saldo', dur: 12, tw: [...totalsTweens(B, .3, 2.6, 1.0, 3.8), ...saldoTweens(B, 4.8, 6.4, 8.4, 10.6)] });
+// 9: Scene 11 – side by side + rule
+SC.push({ name: 's11_both_rule', dur: 5, tw: [
+  T(.2, .5, p => { [B.calc, B.note].forEach(e => e.style.opacity = 1 - p); }),
+  T(.4, 1.3, p => place(A.root, [1385, 200, .3], [-48, 150, .72])(ease(p))),
+  T(.4, 1.3, p => place(B.root, [0, 0, 1], [912, 150, .72])(ease(p))),
+  T(2.0, 1.0, pulse(A.saldo)), T(2.0, 1.0, pulse(B.saldo)),
+  T(3.4, .9, fade(FINAL))] });
+
+// ---------- render ----------
+const ALL = [A, B];
+function reset() {
+  stage.querySelectorAll('.acc > *, .final').forEach(e => { e.style.opacity = 0; e.style.transform = ''; e.style.background = ''; });
+  ALL.forEach(o => { o.root.style.transform = ''; o.td.lastChild.textContent = '0'; o.tc.lastChild.textContent = '0'; });
+  A.bsv.style.opacity = 0;
+}
+window.render = function (scene, t) {
+  reset();
+  for (let s = 0; s <= scene; s++) {
+    for (const tw of SC[s].tw) {
+      if (s < scene) tw.fn(1);
+      else if (t >= tw.start) tw.fn(clamp((t - tw.start) / tw.dur));
+    }
+  }
+};
+window.SCENES = SC.map(s => ({ name: s.name, dur: s.dur }));
+const q = new URLSearchParams(location.search);
+render(+(q.get('s') ?? 6), +(q.get('t') ?? 99));
+</script>
+</body></html>

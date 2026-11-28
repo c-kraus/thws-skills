@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Format: Fehlersuche (find the mistake). A worked solution with one planted error: show it, pause, check line by line, correct, state the lesson.
+     Copy next to engine.js/engine.css and edit CONFIG. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>
+  .facts { left: 150px; top: 250px; width: 540px; font-size: 32px; }
+  .sol { left: 760px; top: 250px; width: 1010px; font-size: 34px; }
+  .ln { position: relative; padding: 6px 150px 6px 12px; margin: 0 -12px; border-radius: 8px; white-space: nowrap; }
+  .ln .mk { position: absolute; right: 12px; top: 6px; font-size: 30px; white-space: nowrap; }
+  .ln .mk.small { font-variant-numeric: normal; font-size: 22px; top: 14px; color: var(--g); font-weight: 600; }
+  .fx { max-height: 0; overflow: hidden; padding: 0 12px 0 48px; color: var(--o); font-weight: 600; white-space: nowrap; }
+  .fx::before { content: "→ "; }
+  .lesson { left: 150px; top: 860px; width: 1620px; font-size: 34px; line-height: 1.4; }
+</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script>
+// ===================== CONFIG (verify every number with Python) =====================
+const CONFIG = {
+  title: 'Find the mistake',
+  sub: 'A student calculated gross profit. One line is wrong.',
+  facts: [['Sales revenue', '80,000'], ['Opening inventory', '12,000'], ['Purchases', '50,000'], ['Closing inventory', '15,000']],
+  lines: [                       // ok | wrong (planted error) | follow (follow-on error); fix = corrected line
+    { t: 'Sales revenue = 80,000', kind: 'ok' },
+    { t: 'Goods available = 12,000 + 50,000 = 62,000', kind: 'ok' },
+    { t: 'Cost of sales = 62,000 + 15,000 = 77,000', kind: 'wrong', fix: 'Cost of sales = 62,000 − 15,000 = <b>47,000</b>' },
+    { t: 'Gross profit = 80,000 − 77,000 = 3,000', kind: 'follow', fix: 'Gross profit = 80,000 − 47,000 = <b>33,000</b>' },
+  ],
+  pause: 'Pause the video: which line is wrong?',
+  lesson: 'Closing inventory is still on the shelf. It is <b>deducted</b> from the goods available, never added.',
+};
+// ====================================================================================
+const { el, T, fade, slideIn, pop, addClass, mark, dim } = E;
+
+const title = el(null, 'h1', CONFIG.title);
+const sub = el(null, 'sub', CONFIG.sub);
+const facts = el(null, 'card facts', '<div class="h">Facts</div>');
+CONFIG.facts.forEach(([l, v]) => el(facts, 'r', `<span>${l}</span><span>${v}</span>`, null, { flow: true, visible: true }));
+const sol = el(null, 'card sol', '<div class="h">The student\'s solution</div>');
+const lines = CONFIG.lines.map(L => {
+  const ln = el(sol, 'ln', `<span class="txt">${L.t}</span>`, null, { flow: true });
+  const mkTxt = { ok: '✓', wrong: '✗', follow: 'follow-on error' }[L.kind];
+  const mk = el(ln, 'mk ' + (L.kind === 'ok' ? 'ok' : L.kind === 'wrong' ? 'bad' : 'small'), mkTxt, null);
+  const fx = L.fix ? el(sol, 'fx', L.fix, null, { flow: true }) : null;
+  return { L, ln, mk, fx, txt: ln.querySelector('.txt') };
+});
+const pause = el(null, 'pause', CONFIG.pause, { left: '760px', top: (E.centre(sol).b + 50) + 'px' });
+const lesson = el(null, 'card accent lesson', CONFIG.lesson);
+
+// ---------- scenes ----------
+E.scene('f01_task', 6, [T(.3, .8, fade(title)), T(.8, .8, fade(sub)), T(2.0, .9, slideIn(facts, -60))]);
+E.scene('f02_solution', 8, [T(.3, .8, fade(sol)), ...lines.map((x, i) => T(1.2 + i * 1.5, .8, slideIn(x.ln, 40)))]);
+E.scene('f03_pause', 5, [T(.5, .9, pop(pause))]);
+const wrongIdx = lines.findIndex(x => x.L.kind === 'wrong');
+E.scene('f04_check', 9, [T(.2, .5, fade(pause, 1, 0)),
+  ...lines.map((x, i) => T(1.0 + i * 1.6, .6, pop(x.mk))),
+  ...lines.map((x, i) => x.L.kind === 'wrong' ? T(1.0 + i * 1.6, .6, mark(x.ln, .14)) : null).filter(Boolean)]);
+const fixes = lines.filter(x => x.fx);
+// the correction row opens below its line, so the gap does not give the answer away before the check
+const open = e => p => { const q = E.ease(p); e.style.opacity = q; e.style.maxHeight = (58 * q) + 'px'; };
+E.onReset(() => fixes.forEach(x => { x.fx.style.maxHeight = '0px'; }));
+E.scene('f05_fix', 4 + fixes.length * 2.5, fixes.flatMap((x, i) => [
+  T(.6 + i * 2.5, .1, addClass(x.txt, 'strike')), T(1.0 + i * 2.5, .9, open(x.fx))]));
+E.scene('f06_lesson', 5, [T(.4, .9, slideIn(lesson, 0, 40))]);
+E.start();
+</script>
+</body></html>

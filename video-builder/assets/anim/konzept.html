@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Format: Konzept (concept). Everyday example first, then the term, the building blocks, the definition and a check question.
+     Copy next to engine.js/engine.css and edit CONFIG. The segmented bar is the example visual; swap it if the example needs another picture. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>
+  .grp { left: 0; top: 0; width: 1920px; height: 1080px; }
+  .ex { left: 150px; top: 250px; width: 1000px; font-size: 38px; line-height: 1.4; }
+  .seg { top: 600px; height: 70px; box-sizing: border-box; border: 3px solid #ccc; background: #fff; }
+  .seg.on { background: var(--o); border-color: var(--o); }
+  .seglab { top: 690px; font-size: 32px; white-space: nowrap; }
+  .term { font-size: 50px; font-weight: 800; padding: 18px 40px; border: 4px solid var(--o); border-radius: 999px; background: #fff; white-space: nowrap; }
+  .node { width: 480px; text-align: center; font-size: 32px; line-height: 1.35; padding: 18px 22px; }
+  .def { left: 150px; top: 880px; width: 1620px; font-size: 34px; line-height: 1.4; }
+  .q { left: 360px; top: 300px; width: 1200px; font-size: 40px; line-height: 1.45; }
+  .ans { left: 360px; width: 1200px; font-size: 38px; line-height: 1.45; }
+</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script>
+// ===================== CONFIG =====================
+const CONFIG = {
+  title: 'Paid now, used later',
+  example: {
+    text: 'On 1 October you pay <b>€600</b> for a year at the gym. On 31 December, how much of that money have you actually <b>used up</b>?',
+    segments: 12, on: 3,                             // 12 months, 3 used
+    left: 'Used: <b>€150</b>', right: 'Still prepaid: <b>€450</b>',
+  },
+  term: 'Accrual basis',
+  centre: [1250, 560],                                 // centre of the concept map
+  nodes: [                                             // text, offset from centre
+    { t: 'Revenue when it is <b>earned</b>', dx: -330, dy: -200 },
+    { t: 'Expenses when they are <b>incurred</b>', dx: 330, dy: -200 },
+    { t: 'The cash date does <b>not</b> decide', dx: -330, dy: 200 },
+    { t: 'Prepaid expense → asset<br>Accrued expense → liability', dx: 330, dy: 200 },
+  ],
+  definition: '<b>Accrual basis:</b> a transaction is recognised in the period it relates to, not when cash changes hands.',
+  check: {
+    q: 'A tenant pays you <b>€1,200</b> rent in advance for 12 months on 1 October. How much of it is revenue for the year ending 31 December?',
+    a: '3 months × €100 = <b>€300</b> revenue. The other <b>€900</b> is still a liability (deferred income).',
+  },
+};
+// ==================================================
+const { el, fmt, T, fade, slideIn, pop, place, draw, line, centre, centreAt, addClass, dim } = E;
+
+const title = el(null, 'h1', CONFIG.title);
+const grp = el(null, 'grp', '', null, { visible: true });
+const ex = el(grp, 'card ex', CONFIG.example.text);
+const X0 = 150, WBAR = 1000, n = CONFIG.example.segments, sw = WBAR / n;
+const segs = [...Array(n)].map((_, i) => el(grp, 'seg', '', { left: (X0 + i * sw) + 'px', width: (sw + 3) + 'px' }));
+const labL = el(grp, 'seglab', CONFIG.example.left, { left: X0 + 'px' });
+const labR = el(grp, 'seglab', CONFIG.example.right, { left: (X0 + CONFIG.example.on * sw + 20) + 'px' });
+
+const [cx, cy] = CONFIG.centre;
+const term = el(null, 'term', CONFIG.term); centreAt(term, cx, cy);
+const nodes = CONFIG.nodes.map(nd => {
+  const b = el(null, 'card node', nd.t); centreAt(b, cx + nd.dx, cy + nd.dy);
+  const c = centre(b), tc = centre(term);
+  // line from the term's edge towards the node's edge
+  const ln = line(tc.x + Math.sign(nd.dx) * tc.w * .3, tc.y + Math.sign(nd.dy) * tc.h * .5,
+                  c.x - Math.sign(nd.dx) * c.w * .2, c.y - Math.sign(nd.dy) * c.h * .5);
+  return { b, ln };
+});
+const def = el(null, 'card accent def', CONFIG.definition);
+const q = el(null, 'card q', CONFIG.check.q);
+const pause = el(null, 'pause', 'Pause the video and work it out');
+centreAt(pause, 960, 600);
+const ans = el(null, 'card accent ans', CONFIG.check.a, { top: '700px' });
+
+// ---------- scenes ----------
+E.scene('k01_example', 6, [T(.3, .8, fade(title)), T(1.0, .9, slideIn(ex, -60)),
+  ...segs.map((s, i) => T(2.6 + i * .08, .4, fade(s)))]);
+E.scene('k02_example_split', 7, [
+  ...segs.slice(0, CONFIG.example.on).map((s, i) => T(.8 + i * .7, .3, addClass(s, 'on'))),
+  T(3.4, .8, fade(labL)), T(4.6, .8, fade(labR))]);
+E.scene('k03_term', 5, [T(.3, 1.3, place(grp, [0, 0, 1], [75, 125, .5])), T(1.9, 1.0, pop(term))]);
+nodes.forEach((nd, i) => E.scene(`k${String(i + 4).padStart(2, '0')}_node${i + 1}`, 4.5,
+  [T(.4, .9, draw(nd.ln)), T(1.0, .9, pop(nd.b))]));
+const k = nodes.length + 4;
+E.scene(`k${String(k).padStart(2, '0')}_definition`, 6, [T(.5, 1.0, slideIn(def, 0, 40))]);
+E.scene(`k${String(k + 1).padStart(2, '0')}_check`, 7, [
+  ...[grp, term, def, ...nodes.flatMap(nd => [nd.b, nd.ln])].map(e => T(.2, .7, fade(e, 1, 0))),
+  T(1.0, .9, slideIn(q, 0, 40)), T(3.0, .8, pop(pause))]);
+E.scene(`k${String(k + 2).padStart(2, '0')}_answer`, 5, [T(.2, .5, fade(pause, 1, 0)), T(.6, .9, slideIn(ans, 0, 30))]);
+E.start();
+</script>
+</body></html>

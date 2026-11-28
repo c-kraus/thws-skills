@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --o:#FF6A00; --k:#111; --g:#6d6d6d; }
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:Inter,sans-serif;color:var(--k);}
+  .abs{position:absolute;}
+  .title{left:150px;top:100px;font-size:50px;font-weight:800;}
+  .sub{left:150px;top:170px;font-size:24px;color:var(--g);}
+  .th{top:250px;font-size:26px;font-weight:600;color:var(--g);}
+  .hbar{left:150px;top:292px;width:830px;height:5px;background:var(--k);transform-origin:0 0;}
+  .row{left:150px;width:830px;height:52px;font-size:30px;font-variant-numeric:tabular-nums;border-radius:6px;}
+  .row .n{position:absolute;left:12px;top:8px;color:#222}
+  .row .d{position:absolute;right:250px;top:8px;width:200px;text-align:right}
+  .row .c{position:absolute;right:20px;top:8px;width:200px;text-align:right}
+  .row.chg .d,.row.chg .c{color:var(--o);font-weight:800}
+  .row .hint{position:absolute;left:605px;top:12px;font-size:22px;color:var(--o);font-style:italic}
+  .tline{left:560px;width:420px;height:3px;background:var(--k);transform-origin:0 0;}
+  .tot{left:150px;width:830px;height:56px;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .tot .n{position:absolute;left:12px;top:8px}
+  .tot .d{position:absolute;right:250px;top:8px;width:200px;text-align:right}
+  .tot .c{position:absolute;right:20px;top:8px;width:200px;text-align:right}
+  .badge{left:560px;top:880px;width:420px;text-align:center;font-size:28px;font-weight:800;border-radius:10px;padding:10px 0;box-sizing:border-box;}
+  .ok{border:3px solid #111;color:#111;background:#fff}
+  .bad{border:3px solid var(--o);color:#fff;background:var(--o)}
+  .q{left:1080px;top:150px;width:700px;font-size:32px;font-weight:800;line-height:1.25}
+  .opt{left:1080px;width:700px;min-height:96px;box-sizing:border-box;border-left:6px solid transparent;padding:8px 14px;font-size:25px;line-height:1.3;border-radius:4px;}
+  .opt b{color:var(--o)}
+  .opt.act{border-left-color:var(--o);background:rgba(255,106,0,.08)}
+  .opt .v{display:block;font-size:22px;font-weight:800;margin-top:4px}
+  .opt .v.ok2{color:#555}
+  .opt .v.bad2{color:var(--o)}
+  .card{left:0;width:1920px;top:200px;text-align:center;}
+  .card .big{font-size:56px;font-weight:800}
+  .card .big b{color:var(--o)}
+  .card .lead{font-size:32px;margin-top:22px;color:#333}
+  .tiles{left:160px;top:560px;width:1600px;display:flex;gap:28px;}
+  .tile{flex:1;border:3px solid var(--o);border-radius:14px;padding:26px 22px;font-size:30px;font-weight:600;text-align:center;background:#fff;min-height:110px;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<div id="stage"></div>
+<script>
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const stage = document.getElementById('stage');
+function el(cls, html, css) { const e = document.createElement('div'); e.className = 'abs ' + cls; if (html !== undefined) e.innerHTML = html; if (css) Object.assign(e.style, css); stage.appendChild(e); return e; }
+
+const ACC = [['Cash', 'd'], ['Supplies', 'd'], ['Equipment', 'd'], ['Wages expense', 'd'], ['Rent expense', 'd'],
+             ['Accounts payable', 'c'], ['Bank loan', 'c'], ['Share capital', 'c'], ['Sales revenue', 'c']];
+const BASE = [9500, 1500, 12000, 5400, 2000, 3200, 15000, 5700, 6500];
+const R0 = 305, RH = 54;
+const title = el('title', 'Trial balance');
+const sub = el('sub', 'Cobble &amp; Co., end of month · simplified, illustrative figures');
+const thA = el('th', 'Account', { left: '162px' }), thD = el('th', 'Debit', { left: '650px' }), thC = el('th', 'Credit', { left: '880px' });
+const hbar = el('hbar');
+const rows = ACC.map((a, i) => el('row', `<span class="n">${a[0]}</span><span class="d"></span><span class="c"></span><span class="hint"></span>`, { top: (R0 + i * RH) + 'px' }));
+const TY = R0 + ACC.length * RH + 14;
+const tl = el('tline', '', { top: (TY - 4) + 'px' });
+const tot = el('tot', '<span class="n">Total</span><span class="d"></span><span class="c"></span>', { top: TY + 'px' });
+const badge = el('badge ok', 'Balanced');
+const q = el('q', 'Which <span style="color:#FF6A00">single</span> error breaks the trial balance?');
+const OPTS = [
+  ['a', '€500 utilities payment omitted entirely'],
+  ['b', 'Equipment debited €900, but Cash credited only €90'],
+  ['c', 'Supplies debited to Equipment (right amount)'],
+  ['d', '€1,200 sale recorded as €2,100 on both sides'],
+  ['e', 'A salary payment posted twice'],
+];
+const opts = OPTS.map((o, i) => el('opt', `<b>${o[0]})</b> ${o[1]}<span class="v"></span>`, { top: (300 + i * 112) + 'px' }));
+const card = el('card', '<div class="big">Balanced <b>≠</b> correct</div><div class="lead">A balanced trial balance proves only one thing: total debits = total credits.</div>');
+const tiles = el('tiles', '');
+const TIL = ['Omitted transaction', 'Wrong account of the same type', 'Same wrong amount on both sides', 'Duplicate entry'].map(t => { const d = document.createElement('div'); d.className = 'tile'; d.textContent = t; tiles.appendChild(d); return d; });
+
+// ---------- values: keyframes per scene ----------
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+const mod = (ch) => { const v = BASE.slice(); for (const [i, d] of ch) v[i] += d; return v; };
+const ERR = {
+  a: BASE.slice(),
+  b: mod([[2, 900], [0, -90]]),
+  c: mod([[2, 300], [0, -300]]),
+  d: mod([[0, 2100], [8, 2100]]),
+  e: mod([[3, 1000], [0, -1000]]),
+};
+// value keyframes: [time, values]; scene start inherits previous end
+const SC = [
+  { name: 'tb02_build', dur: 12, vk: [[0, BASE]] },
+  { name: 'tb03_question', dur: 5, vk: [[0, BASE]] },
+  { name: 'tb04_err_a', dur: 9, vk: [[0, BASE]], opt: 0, verdictAt: 7.5, verdict: ['ok2', '✓ still balanced'] },
+  { name: 'tb05_err_b', dur: 14, vk: [[0, BASE], [2.0, BASE], [3.0, mod([[2, 900]])], [4.0, mod([[2, 900]])], [5.0, ERR.b]], tot: [8.2, 9.6], opt: 1, verdictAt: 12.5, verdict: ['bad2', '✗ out of balance by 810'] },
+  { name: 'tb06_err_c', dur: 8, vk: [[0, ERR.b], [.3, ERR.b], [1.2, BASE], [2.2, BASE], [3.2, ERR.c]], opt: 2, hint: [2, 'should be: Supplies', 2.6], verdictAt: 6.5, verdict: ['ok2', '✓ still balanced'] },
+  { name: 'tb07_err_d', dur: 10, vk: [[0, ERR.c], [.3, ERR.c], [1.2, BASE], [3.2, BASE], [4.4, ERR.d]], tot: [6.2, 7.4], opt: 3, verdictAt: 9.0, verdict: ['ok2', '✓ still balanced (both 900 too high)'] },
+  { name: 'tb08_err_e', dur: 7, vk: [[0, ERR.d], [.3, ERR.d], [1.2, BASE], [2.4, BASE], [3.4, ERR.e]], opt: 4, verdictAt: 5.8, verdict: ['ok2', '✓ still balanced'] },
+  { name: 'tb09_summary', dur: 11, vk: [[0, ERR.e], [.3, ERR.e], [1.0, BASE]] },
+];
+function sceneEndVals(s) { const k = SC[s].vk; return k[k.length - 1][1]; }
+function valsAt(s, t) {
+  const k = SC[s].vk;
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) {
+    if (t <= k[i][0]) { const p = ease(clamp((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]))); return k[i - 1][1].map((v, j) => lerp(v, k[i][1][j], p)); }
+  }
+  return k[k.length - 1][1];
+}
+const sumD = v => v.slice(0, 5).reduce((a, b) => a + b, 0), sumC = v => v.slice(5).reduce((a, b) => a + b, 0);
+const r100 = x => Math.round(x / 10) * 10;
+
+window.render = function (s, t) {
+  // defaults
+  stage.querySelectorAll('.abs').forEach(e => { e.style.opacity = 1; e.style.transform = ''; });
+  rows.forEach(r => { r.classList.remove('chg'); r.style.background = ''; r.querySelector('.hint').textContent = ''; });
+  opts.forEach(o => { o.classList.remove('act'); const v = o.querySelector('.v'); v.textContent = ''; v.className = 'v'; });
+  card.style.opacity = 0; tiles.style.opacity = 0; TIL.forEach(x => x.style.opacity = 0);
+  const sc = SC[s];
+  // ---- table values
+  const v = valsAt(s, t);
+  rows.forEach((r, i) => {
+    const side = ACC[i][1];
+    r.querySelector('.d').textContent = side === 'd' ? fmt(r100(v[i])) : '';
+    r.querySelector('.c').textContent = side === 'c' ? fmt(r100(v[i])) : '';
+    if (Math.abs(v[i] - BASE[i]) > 0.5) { r.classList.add('chg'); r.style.background = 'rgba(255,106,0,.08)'; }
+  });
+  let D = sumD(v), C = sumC(v);
+  // totals: in scenes with a 'tot' window, totals lag and count during that window
+  if (sc.tot) {
+    const startV = sc.vk[0][1], endV = sceneEndVals(s);
+    const p = ease(clamp((t - sc.tot[0]) / (sc.tot[1] - sc.tot[0])));
+    D = lerp(sumD(startV.map((x, i) => (i < 5 ? BASE[i] : x))), sumD(endV), p);
+    C = lerp(sumC(startV.map((x, i) => (i >= 5 ? BASE[i] : x))), sumC(endV), p);
+    if (t < sc.tot[0]) { D = sumD(BASE); C = sumC(BASE); }
+  }
+  tot.querySelector('.d').textContent = fmt(r100(D));
+  tot.querySelector('.c').textContent = fmt(r100(C));
+  const diff = Math.round(D - C);
+  badge.className = 'abs badge ' + (Math.abs(diff) < 5 ? 'ok' : 'bad');
+  badge.textContent = Math.abs(diff) < 5 ? 'Balanced: debits = credits' : `Out of balance by ${fmt(Math.abs(diff))}`;
+
+  // ---- scene 0: build
+  if (s === 0) {
+    const fade = (e, a, d) => { e.style.opacity = clamp((t - a) / d); };
+    fade(title, .2, .7); fade(sub, .6, .7); [thA, thD, thC].forEach(e => fade(e, 1.0, .5));
+    hbar.style.transform = `scaleX(${clamp((t - 1.0) / .8)})`;
+    rows.forEach((r, i) => { const a = 1.8 + i * .35; const p = ease(clamp((t - a) / .5)); r.style.opacity = p; r.style.transform = `translateX(${lerp(ACC[i][1] === 'd' ? -80 : 80, 0, p)}px)`; });
+    tl.style.transform = `scaleX(${clamp((t - 6.8) / .6)})`;
+    const pc = ease(clamp((t - 7.4) / 1.6));
+    tot.style.opacity = t >= 7.4 ? 1 : 0;
+    tot.querySelector('.d').textContent = fmt(r100(sumD(BASE) * pc));
+    tot.querySelector('.c').textContent = fmt(r100(sumC(BASE) * pc));
+    badge.style.opacity = clamp((t - 10) / .6);
+    q.style.opacity = 0; opts.forEach(o => o.style.opacity = 0);
+  }
+  // ---- scene 1: question appears
+  if (s === 1) {
+    q.style.opacity = clamp((t - .4) / .6);
+    opts.forEach((o, i) => { const a = 1.2 + i * .5; const p = ease(clamp((t - a) / .5)); o.style.opacity = p; o.style.transform = `translateX(${lerp(60, 0, p)}px)`; });
+  }
+  // ---- verdicts of earlier error scenes persist
+  for (let k = 2; k <= Math.min(s, 6); k++) {
+    const e = SC[k]; if (e.opt === undefined) continue;
+    if (k < s || t >= e.verdictAt) { const vv = opts[e.opt].querySelector('.v'); vv.className = 'v ' + e.verdict[0]; vv.textContent = e.verdict[1]; if (k === s) vv.style.opacity = clamp((t - e.verdictAt) / .5); else vv.style.opacity = 1; }
+  }
+  if (sc.opt !== undefined) opts[sc.opt].classList.add('act');
+  if (s >= 3 && s <= 6) opts[1].querySelector('.v').style.fontWeight = 800;
+  if (sc.hint && t >= sc.hint[2]) { const h = rows[sc.hint[0]].querySelector('.hint'); h.textContent = sc.hint[1]; h.style.opacity = clamp((t - sc.hint[2]) / .5); }
+  // ---- summary
+  if (s === 7) {
+    const f = 1 - clamp((t - 1.2) / .8);
+    [title, sub, thA, thD, thC, hbar, tl, tot, badge, q, ...rows, ...opts].forEach(e => e.style.opacity = f);
+    card.style.opacity = clamp((t - 2.0) / .8);
+    tiles.style.opacity = 1;
+    TIL.forEach((x, i) => { const a = 5.2 + i * 1.1; const p = ease(clamp((t - a) / .5)); x.style.opacity = p; x.style.transform = `translateY(${lerp(30, 0, p)}px)`; });
+  }
+};
+window.SCENES = SC.map(x => ({ name: x.name, dur: x.dur }));
+const qs = new URLSearchParams(location.search);
+render(+(qs.get('s') ?? 3), +(qs.get('t') ?? 99));
+</script>
+</body></html>

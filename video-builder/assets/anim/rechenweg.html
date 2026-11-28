@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Format: Rechenweg (calculation walkthrough). Copy next to engine.js/engine.css and edit CONFIG. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>
+  .given { left: 150px; top: 250px; width: 560px; font-size: 34px; }
+  .given .r { padding: 2px 8px; margin: 0 -8px; border-radius: 6px; }
+  .step { left: 830px; width: 940px; }
+  .step .label { margin-bottom: 6px; }
+  .step .ex { font-size: 48px; white-space: nowrap; }
+  .step .ex .v { color: var(--o); font-weight: 800; }
+  .result { left: 830px; }
+  .mistake { left: 150px; top: 640px; width: 560px; font-size: 30px; line-height: 1.4; border-color: var(--bad); }
+  .mistake .h { color: var(--bad); }
+</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script>
+// ===================== CONFIG: texts and numbers (verify with Python before capturing) =====================
+const CONFIG = {
+  title: 'Gain or loss on disposal',
+  sub: 'Straight-line depreciation, machine sold after three years',
+  given: [                      // key, label, value text
+    ['cost', 'Cost', '50,000'],
+    ['res', 'Residual value', '5,000'],
+    ['life', 'Useful life', '5 years'],
+    ['used', 'Used until sale', '3 years'],
+    ['price', 'Selling price', '25,000'],
+  ],
+  steps: [                      // label, expression before "=", result, keys of given values used
+    { label: 'Step 1 · Depreciable amount', ex: '50,000 − 5,000', res: 45000, uses: ['cost', 'res'] },
+    { label: 'Step 2 · Depreciation per year', ex: '45,000 ÷ 5', res: 9000, uses: ['life'] },
+    { label: 'Step 3 · Carrying amount at sale', ex: '50,000 − 3 × 9,000', res: 23000, uses: ['cost', 'used'] },
+    { label: 'Step 4 · Gain on disposal', ex: '25,000 − 23,000', res: 2000, uses: ['price'] },
+  ],
+  result: 'Gain on disposal: <b>2,000</b>',
+  mistake: { h: 'Typical mistake', text: 'Comparing the price with the <b>cost</b> instead of the carrying amount: 25,000 − 50,000 = −25,000. The depreciation already charged is ignored.' },
+};
+// ==========================================================================================================
+const { el, fmt, T, fade, slideIn, count, flash, mark, pop, dim } = E;
+
+const title = el(null, 'h1', CONFIG.title);
+const sub = el(null, 'sub', CONFIG.sub);
+const given = el(null, 'card given', '<div class="h">Given</div>');
+const gRow = {};
+CONFIG.given.forEach(([k, l, v]) => { gRow[k] = el(given, 'r', `<span>${l}</span><span>${v}</span>`, null, { flow: true, visible: true }); });
+
+const STEP_Y0 = 250, STEP_DY = 150;
+const steps = CONFIG.steps.map((s, i) => {
+  const box = el(null, 'step', '', { top: (STEP_Y0 + i * STEP_DY) + 'px' });
+  el(box, 'label', s.label, null, { flow: true, visible: true });
+  const ex = el(box, 'ex', `${s.ex} = <span class="v">0</span>`, null, { flow: true, visible: true });
+  return { box, ex };
+});
+const lastTop = STEP_Y0 + (CONFIG.steps.length - 1) * STEP_DY;
+const result = el(null, 'badge result', CONFIG.result, { top: (lastTop + 160) + 'px', fontSize: '44px' });
+const mistake = el(null, 'card mistake', `<div class="h">${CONFIG.mistake.h}</div>${CONFIG.mistake.text}`);
+
+// ---------- scenes ----------
+E.scene('r01_given', 6, [
+  T(.3, .8, fade(title)), T(.7, .8, fade(sub)),
+  T(1.6, .9, slideIn(given, -80)),
+]);
+CONFIG.steps.forEach((s, i) => {
+  const st = steps[i];
+  E.scene(`r${String(i + 2).padStart(2, '0')}_step${i + 1}`, 7, [
+    ...s.uses.map(k => T(.4, 1.6, flash(gRow[k], .25))),
+    T(1.2, .8, slideIn(st.box, 60)),
+    T(2.6, 1.6, count(st.ex, 0, s.res, { sel: '.v' })),
+    T(4.4, .8, flash(st.box, .14)),
+  ]);
+});
+const nR = CONFIG.steps.length + 2;
+E.scene(`r${String(nR).padStart(2, '0')}_result`, 4, [T(.4, .9, pop(result))]);
+E.scene(`r${String(nR + 1).padStart(2, '0')}_mistake`, 5, [
+  T(.2, .6, dim(given, .35)), ...steps.slice(0, -1).map(st => T(.2, .6, dim(st.box, .35))),
+  T(.8, .9, slideIn(mistake, 0, 40)),
+]);
+E.start();
+</script>
+</body></html>

@@ -1,0 +1,110 @@
+---
+name: video-builder
+description: "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Five formats with their own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons on a balance, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step legal or rule test); plus a quick slide video from MARP stills. Avatar cast with several looks per person and an optional second person for dialogues, kept in a local file outside the repo. Workflow: source → format → storyboard (approved) → animation → check sheet → clips → upload → studio plan with cost estimate → render only after confirmation → MP4. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Video zur Aufgabe', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'erklär das im Video', 'Video zu Exercise X', also when the user wants calculation steps, concepts or trade-offs from a chapter or tutorial explained on video."
+---
+
+# Video Builder
+
+Macht aus Vorlesungs- und Tutoriumsmaterial kurze Erklärvideos (2–3 Minuten): Der Avatar der Lehrperson eröffnet und schließt, dazwischen laufen Animationen, die die Stimme der Lehrperson erklärt. Die Animationen sind keine KI-Bewegtbilder, sondern deterministisches HTML/JS. Nur so stimmen Zahlen, Konten und Pfeile auf den Pixel, und jeder Frame lässt sich prüfen.
+
+Zwei Grundsätze tragen alles:
+
+1. **Der Sprechtext bestimmt das Tempo.** Animationsszenen laufen in HeyGen als Video mit `playback: {mode: "freeze", mute: true}`; ist der Text länger als der Clip, bleibt das letzte Bild stehen. Deshalb plant man Text zuerst und Animation danach.
+2. **Nichts kostet Credits ohne Freigabe.** Rendern, Looks oder Avatare anlegen, Stimmen klonen: vorher Umfang und geschätzte Credits nennen und auf ein Ja warten. Veröffentlichen (`publish_video_to_social` u. ä.) nie; die Videos lädt die Lehrperson selbst auf ihre Videoplattform.
+
+## Voraussetzungen (beim ersten Lauf prüfen)
+
+| Was | Prüfen | Wenn es fehlt |
+|---|---|---|
+| HeyGen-Connector | Tools `mcp__…__create_video_from_studio` vorhanden | Connector-Karte anbieten (`suggest_connectors`), nicht selbst anmelden |
+| Besetzung | `~/.config/thws-video/cast.json` | aus [references/cast.example.json](references/cast.example.json) anlegen; IDs mit `list_avatar_groups`, `list_avatar_looks`, `list_voices` holen und mit der Lehrperson abstimmen |
+| Chrome, Playwright, ffmpeg | `python3 -I -c "import playwright"`, `ffmpeg -version` | Chrome-Pfad per `CHROME_PATH` setzen |
+
+Die Besetzung enthält Avatar- und Voice-IDs und bleibt **lokal**. Dieses Repo ist öffentlich: keine IDs, keine Kontodaten in Skill-Dateien, Commits oder Beispielen.
+
+## Ablauf
+
+### 1. Quelle und Format
+
+Kapitel, Tutoriumsaufgabe oder Musterlösung lesen. Dann das Format vorschlagen, mit einem Satz Begründung; die Lehrperson entscheidet.
+
+| Format | Passt für | Vorlage |
+|---|---|---|
+| **Rechenweg** | Rechenaufgaben, Schritt für Schritt mit Zwischenergebnissen | `rechenweg.html` |
+| **Konzept** | Begriffe und Prinzipien: erst Alltagsbeispiel, dann Begriff | `konzept.html` |
+| **Abwägung** | Pro/Contra, Entscheidungen; endet mit Kriterien, nicht mit Urteil | `abwaegung.html` |
+| **Fehlersuche** | typische Fehler, Multiple Choice mit Fallen, Plausibilitätschecks | `fehlersuche.html` |
+| **Prüfschema** | Normanwendung, Tatbestand für Tatbestand | `pruefschema.html` |
+| **Folienvideo** | schnell, wenn MARP-Folien schon existieren | MARP → PNG, `image`-Szenen |
+
+Dramaturgie, Szenenmuster und Sprechtext-Hinweise je Format: [references/formate.md](references/formate.md). Spezialfälle (T-Konten, Probebilanz) liegen fertig in `assets/anim/beispiele/` und dürfen als Bauteilkiste dienen.
+
+### 2. Storyboard (Checkpoint)
+
+Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage.md): je Szene Bild, Animation, Sprechtext, geschätzte Sekunden; dazu Look und Format. Danach der Abschnitt **Nachgerechnet**:
+
+- Jede Zahl im Storyboard per Python aus den Angaben neu rechnen. Bei Accounting- und Finance-Stoff zusätzlich `accounting-qa` im Modus Datei auf das Storyboard anwenden; bei Normen den Originaltext prüfen.
+- Sprechtext nach [references/stil.md](references/stil.md): Englisch immer britisch (Locale `en-GB`), Zahlen so schreiben, wie sie gesprochen werden sollen, kurze Sätze, eine Pause-Aufforderung bei Aufgaben.
+
+Storyboard der Lehrperson zeigen und **auf Freigabe warten**. Änderungen jetzt sind billig, nach dem Rendern kosten sie Credits.
+
+### 3. Animation bauen
+
+Arbeitsordner außerhalb jedes Kurs-Repos anlegen, Standard `~/Movies/THWS-Videos/<Kurs>/<slug>/` mit `anim/`, `clips/`, `storyboard.md`, `plan.json`. Dann `assets/anim/engine.js`, `engine.css` und die Formatvorlage nach `anim/` kopieren und nur den `CONFIG`-Block anpassen. Reicht die Vorlage nicht, Szenen mit der Engine ergänzen ([references/engine.md](references/engine.md)).
+
+Eine Szene pro Storyboard-Zeile mit Animation. Der Clip soll nicht länger sein als der Sprechtext der Szene, sonst laufen Bild und Ton auseinander. Lieber etwas kürzer: Das letzte Bild bleibt stehen, bis der Text zu Ende ist. Bewegungen auf die Stelle im Text legen, an der sie gesagt werden (bei 2,7 Wörtern pro Sekunde liegt Wort 27 bei etwa 10 s).
+
+### 4. Prüfen
+
+```bash
+python3 -I <skill>/scripts/capture.py anim/<datei>.html check check/
+```
+
+Liefert Endbild jeder Szene, `check/sheet.png` (Kontaktbogen) und Layout-Warnungen (außerhalb des Bildes, Textüberlauf, `.one`-Elemente zu lang). Kontaktbogen **ansehen**, nicht nur die Warnungen lesen: Überlappungen und verrutschte Hinweise findet nur der Blick. Für Zwischenzustände `stills check/ "3,4.5"`. Zwei bis drei Schlüsselbilder der Lehrperson schicken, bevor Clips entstehen.
+
+### 5. Clips und Upload
+
+```bash
+python3 -I <skill>/scripts/capture.py anim/<datei>.html clips clips/
+```
+
+Dann `create_asset_upload_batch` mit Dateiname, `video/mp4` und Größe je Clip (Reihenfolge merken), die Antwort wörtlich als `clips/batch.json` speichern und
+
+```bash
+python3 -I <skill>/scripts/upload.py clips/batch.json clips/<a>.mp4 clips/<b>.mp4 …
+```
+
+Danach `complete_asset_batch` und `get_asset_batch`, bis alle Einträge `completed` sind. `upload.py` schreibt `clips/assets.json` (Dateiname → asset_id).
+
+### 6. Studio-Plan, Kosten, Freigabe, Rendern
+
+`plan.json` aus dem Storyboard schreiben (Schema im Kopf von `scripts/studio.py`) und
+
+```bash
+python3 -I <skill>/scripts/studio.py plan.json
+```
+
+Das Skript setzt Look, Stimme, Locale und Engine aus der Besetzung ein, meldet zu lange Clips und schätzt Länge und Credits. Warnungen beheben. Dann der Lehrperson nennen: Titel, Länge, Look(s), geschätzte Credits, aktueller Stand (`get_account_info`). **Erst nach dem Ja** `create_video_from_studio` mit dem Inhalt von `plan.studio.json` aufrufen. Status mit `get_video` abfragen (nicht im Sekundentakt), fertiges Video mit `show_video` zeigen und die tatsächlichen Credits nachtragen.
+
+Details zu Szenentypen, Upload-Headern, Stimmeinstellungen und Stolperfallen: [references/heygen.md](references/heygen.md).
+
+### 7. Ablage
+
+MP4 über die `video_url` aus `get_video` in den Arbeitsordner laden (bei Wunsch zusätzlich nach `~/Downloads`), Video-ID und Länge in `storyboard.md` notieren. Videos kommen **nicht** in Git-Repos. Die Lehrperson lädt sie auf ihre Videoplattform; den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen.
+
+## Avatare und Abwechslung
+
+Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look die Formate, für die er Standard ist. `studio.py` wählt den Look über `plan.format`; eine Szene kann ihn mit `"look"` überschreiben.
+
+- **Look nach Format**: z. B. Büro für Rechenweg und Fehlersuche, Studierzimmer für Konzept, Abwägung und Prüfschema. So erkennen Studierende am Bild, was für ein Video kommt.
+- **Rotation**: Innerhalb eines Kapitels nicht zweimal hintereinander denselben Look, wenn das Format es zulässt. Intro und Outro eines Videos dürfen verschiedene Looks haben.
+- **Zweite Person** (`people.guest`): für Abwägungen als Dialog, z. B. ein HeyGen-Stock-Avatar als Studentin oder CFO, der Einwände bringt; abwechselnde `avatar`-Szenen mit `"person": "guest"`. Nie reale Kolleginnen, Kollegen oder Studierende nachbilden.
+- **Neue Looks** (`create_avatar_looks`, Look-Remix, Foto-Avatar) kosten Credits und ändern das Konto: nur auf ausdrücklichen Wunsch, mit Kostenangabe vorher. Hintergründe ohne erkennbare reale Orte, wenn die Lehrperson das so wünscht (Notiz in `cast.json`).
+
+## Häufige Fehler
+
+- Positionen geschätzt statt gemessen: Ziele für Flugbewegungen immer mit `E.centre(el)` bzw. `getBoundingClientRect()` bestimmen.
+- Clips länger als der Sprechtext: Bild und Ton laufen auseinander. `studio.py` warnt.
+- Englisch ohne `en-GB`: der Akzent der geklonten Stimme wird deutlich stärker.
+- Zahlen im Sprechtext anders als im Bild (gerundet, andere Einheit). Beim Nachrechnen Bild und Text gegeneinander lesen.
+- Rendern ohne Freigabe, weil „nur ein Test“: auch ein 15-Sekunden-Test kostet rund 4 Credits.

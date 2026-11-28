@@ -1,0 +1,37 @@
+{
+  "defaults": {
+    "person": "lecturer",
+    "look": "office",
+    "engine": "heygen-avatar-6-turbo",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "credits_per_minute": 3,
+    "words_per_second": 2.7
+  },
+  "people": {
+    "lecturer": {
+      "label": "Your own avatar group in HeyGen",
+      "voice_id": "<voice_id of your cloned voice>",
+      "voice_label": "<voice name>",
+      "voice_engine": {"engine_type": "heygen_voice", "model": "heygen-voice-1"},
+      "locales": {"en": "en-GB", "de": null},
+      "default_look": "office",
+      "looks": {
+        "office": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["rechenweg", "fehlersuche"]},
+        "study":  {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["konzept", "abwaegung", "pruefschema"]}
+      }
+    },
+    "guest": {
+      "label": "Optional second person for dialogues, e.g. a HeyGen stock avatar as student",
+      "voice_id": "<stock voice_id>",
+      "voice_label": "<voice name>",
+      "voice_engine": {"engine_type": "heygen_voice", "model": "heygen-voice-1"},
+      "locales": {"en": "en-GB", "de": null},
+      "default_look": "default",
+      "looks": {
+        "default": {"avatar_id": "<stock avatar_id>", "label": "<look name>", "formats": []}
+      }
+    }
+  },
+  "notes": ["Copy to ~/.config/thws-video/cast.json and fill in the IDs. This file stays out of the repo."]
+}
