@@ -107,4 +107,5 @@ Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look
 - Clips länger als der Sprechtext: Bild und Ton laufen auseinander. `studio.py` warnt.
 - Englisch ohne `en-GB`: der Akzent der geklonten Stimme wird deutlich stärker.
 - Zahlen im Sprechtext anders als im Bild (gerundet, andere Einheit). Beim Nachrechnen Bild und Text gegeneinander lesen.
+- Fachbegriffe aus dem Lehrbuch statt aus dem Kurs: Beschriftungen und Sprechtext nehmen die Begriffe der Musterlösung und des Kapitels (z. B. „Saldo“ für den Betrag auf der kleineren Seite, „debit/credit balance“ für die Art), nicht eine fremde Notation wie „Balance c/d“. Vor dem Storyboard die Begriffe aus Lösung, Kapitel und Folien heraussuchen und gegen Bild und Text lesen.
 - Rendern ohne Freigabe, weil „nur ein Test“: auch ein 15-Sekunden-Test kostet rund 4 Credits.

@@ -68,7 +68,7 @@ function buildAccount(id, cfg) {
   o.hl = el(a, 'hl', '', { left: (bigX - 12) + 'px', top: (ty - 8) + 'px' });
   const sx = cfg.big === 'd' ? CX : DX;  // saldo goes to smaller side
   const sy = rowY(cfg.saldoIdx);
-  o.saldo = el(a, 'row saldo', `<span>Balance c/d</span><span>${fmt(cfg.saldo)}</span>`, { left: sx + 'px', top: sy + 'px' });
+  o.saldo = el(a, 'row saldo', `<span>Saldo</span><span>${fmt(cfg.saldo)}</span>`, { left: sx + 'px', top: sy + 'px' });
   o.sbox = el(a, 'sbox', '', { left: (sx - 12) + 'px', top: (sy - 6) + 'px' });
   o.calc = el(a, 'calc', `${fmt(cfg.big === 'd' ? cfg.dsum : cfg.csum)} − ${fmt(cfg.big === 'd' ? cfg.csum : cfg.dsum)} = <b>${fmt(cfg.saldo)}</b>`, { top: (rowY(ti) + 170) + 'px' });
   o.fly = el(a, 'fly', fmt(cfg.saldo));
@@ -84,14 +84,14 @@ const A = buildAccount('A', {
   debit: [['Opening balance', 8000], ['Cash sales', 6500], ['Bank loan', 15000], ['Collection', 3200]],
   credit: [['Rent', 2000], ['Equipment', 12000], ['Wages', 5400], ['Supplier', 3800]],
   dsum: 32700, csum: 23200, saldo: 9500, big: 'd', saldoIdx: 4, totIdx: 5,
-  note: 'Written on the <b>smaller</b> side · a <b>debit</b> balance, because the debit side is larger'
+  note: 'Saldo on the <b>smaller</b> side · a <b>debit</b> balance, because the debit side is larger'
 });
 const B = buildAccount('B', {
   title: 'Accounts Payable', rule: 'Liability: increases on the <b>credit</b> side',
   debit: [['Paid to suppliers', 9000]],
   credit: [['Opening balance', 5000], ['Credit purchases', 7200]],
   dsum: 9000, csum: 12200, saldo: 3200, big: 'c', saldoIdx: 1, totIdx: 2,
-  note: 'Written on the <b>smaller</b> side · a <b>credit</b> balance, because the credit side is larger'
+  note: 'Saldo on the <b>smaller</b> side · a <b>credit</b> balance, because the credit side is larger'
 });
 // Balance sheet box + arrow for account A (live in A's container)
 A.bs = el(A.root, 'bs', '<div class="h">Balance sheet</div><div class="r"><span>Assets: Cash</span><b id="bsv">9,500</b></div>');
@@ -99,7 +99,7 @@ A.bsv = A.bs.querySelector('#bsv');
 A.arrow = el(A.root, 'arrow');
 A.fly2 = el(A.root, 'fly', '9,500');
 { const r = A.bsv.getBoundingClientRect(); A.bsTo = { x: r.left, y: r.top - 2 }; }
-const FINAL = el(stage, 'final', '<span>The balance is written on the <b>smaller</b> side. It belongs to the <b>larger</b> side.</span>');
+const FINAL = el(stage, 'final', '<span>The Saldo is written on the <b>smaller</b> side. The balance is named after the <b>larger</b> side.</span>');
 
 // ---------- tween helpers ----------
 const clamp = x => Math.max(0, Math.min(1, x));
