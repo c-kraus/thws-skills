@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Example for the format Herleitung (derivation): Finance Master ch. 6, why risk does not add up (rendered 2026-11, 3:13).
+     Chart = SVG redrawn from state S via E.afterRender(); formulas via E.tex() (KaTeX); left panel = engine elements.
+     Runs in place (links ../engine.*); after copying next to engine.js/engine.css drop the "../". -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../engine.css">
+<style>
+  .h1 { width: 900px; }
+  .sub { width: 900px; }
+  .left { left: 150px; width: 800px; }
+  .card .r { font-size: 32px; }
+  .card .r b { font-variant-numeric: tabular-nums; }
+  .note { font-size: 30px; color: var(--g); white-space: nowrap; }
+  .tex { font-size: 46px; white-space: nowrap; }
+  .tex.s { font-size: 38px; }
+  .lab { font-size: 28px; color: var(--g); white-space: nowrap; }
+  .lab b { font-weight: 800; }
+  .bar { top: 270px; height: 64px; box-sizing: border-box; color: #fff; font-size: 30px; font-weight: 800;
+         display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+  .mini { width: 240px; height: 170px; }
+  .mcap { width: 240px; text-align: center; font-size: 26px; }
+  .big { font-size: 108px; font-weight: 800; color: var(--o); white-space: nowrap; }
+  .swatch { display: inline-block; width: 60px; border-top: 5px dashed #9a9a9a; vertical-align: middle; margin-right: 18px; }
+  .q { font-size: 40px; line-height: 1.45; }
+  .stamp { font-size: 40px; }
+  #chart { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #chart svg { position: absolute; left: 0; top: 0; }
+  #chart text { font-family: Inter, sans-serif; font-variant-numeric: tabular-nums; }
+</style></head><body>
+<div id="stage"></div>
+<script src="../engine.js"></script>
+<script>
+const { el, fmt, T, fade, slideIn, pop, flash, mark, pulse, dim, setHTML, call, ease, lerp, clamp, centreAt } = E;
+
+// ===================== data (Finance Master ch. 6, stylised pair) =====================
+const A = { E: 5, s: 3 }, B = { E: 10, s: 9 };
+const sig = (w, r) => Math.sqrt(w * w * A.s * A.s + (1 - w) * (1 - w) * B.s * B.s + 2 * w * (1 - w) * r * A.s * B.s);
+const ret = w => w * A.E + (1 - w) * B.E;
+const mvpW = r => clamp((B.s * B.s - r * A.s * B.s) / (A.s * A.s + B.s * B.s - 2 * r * A.s * B.s));
+const pct = (v, d) => v.toFixed(d) + '%';
+const sgn = r => (r > 0.004 ? '+' : r < -0.004 ? '−' : '') + Math.abs(r).toFixed(2);
+
+// ===================== chart state, redrawn after every render() =====================
+const S = {};
+function resetS() {
+  Object.assign(S, { axes: 0, A: 0, B: 0, xl: 0, yl: 0, rho: 1, curveP: 0, curve: 0, ref: 0, slider: 0,
+    g05: 0, g0: 0, zr: 0, arrow: 0, mvp: 0, mvpLab: 1, zoom: 0, dom: 0, ring: 0, noGain: 0, pulseX: 0, pulseY: 0 });
+}
+resetS(); E.onReset(resetS);
+
+const chart = el(null, '', '', null, { visible: true }); chart.id = 'chart';
+const PX0 = 1130, PX1 = 1760, PY0 = 290, PY1 = 900;
+const FULL = { x0: 0, x1: 10, y0: 4, y1: 11 }, ZOOM = { x0: 2.5, x1: 3.3, y0: 4.8, y1: 6.0 };
+
+function drawChart() {
+  const z = ease(S.zoom), R = {};
+  for (const k in FULL) R[k] = lerp(FULL[k], ZOOM[k], z);
+  const X = s => PX0 + (s - R.x0) / (R.x1 - R.x0) * (PX1 - PX0);
+  const Y = e => PY1 - (e - R.y0) / (R.y1 - R.y0) * (PY1 - PY0);
+  const O = '#FF6A00', K = '#111', G = '#6d6d6d';
+  let h = `<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs><clipPath id="pc"><rect x="${PX0 - 14}" y="${PY0 - 20}" width="${PX1 - PX0 + 34}" height="${PY1 - PY0 + 34}"/></clipPath>
+    <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="12" orient="auto"><path d="M0,0 L24,12 L0,24 z" fill="${O}"/></marker></defs>`;
+  // axes and ticks
+  if (S.axes > 0) {
+    const a = S.axes;
+    h += `<g opacity="${a}" stroke="${K}" stroke-width="3">
+      <line x1="${PX0}" y1="${PY1}" x2="${PX0 + (PX1 - PX0 + 30) * ease(a)}" y2="${PY1}"/>
+      <line x1="${PX0}" y1="${PY1}" x2="${PX0}" y2="${PY1 - (PY1 - PY0 + 30) * ease(a)}"/></g>`;
+    const xs = (R.x1 - R.x0) < 2 ? .2 : 2, ys = (R.y1 - R.y0) < 2 ? .2 : 1, xd = xs < 1 ? 1 : 0, yd = ys < 1 ? 1 : 0;
+    h += `<g opacity="${a}" font-size="24" fill="${G}">`;
+    for (let v = Math.ceil(R.x0 / xs - 1e-9) * xs; v <= R.x1 + 1e-9; v += xs)
+      h += `<line x1="${X(v)}" y1="${PY1}" x2="${X(v)}" y2="${PY1 + 10}" stroke="${G}" stroke-width="2"/><text x="${X(v)}" y="${PY1 + 40}" text-anchor="middle">${pct(v, xd)}</text>`;
+    for (let v = Math.ceil(R.y0 / ys - 1e-9) * ys; v <= R.y1 + 1e-9; v += ys)
+      h += `<line x1="${PX0 - 10}" y1="${Y(v)}" x2="${PX0}" y2="${Y(v)}" stroke="${G}" stroke-width="2"/><text x="${PX0 - 18}" y="${Y(v) + 8}" text-anchor="end">${pct(v, yd)}</text>`;
+    h += `</g>`;
+    const px = 1 + .12 * Math.sin(Math.PI * S.pulseX), py = 1 + .12 * Math.sin(Math.PI * S.pulseY);
+    h += `<text x="${PX1 + 20}" y="${PY1 + 82}" text-anchor="end" font-size="${28 * px}" font-weight="600" fill="${S.pulseX > 0 && S.pulseX < 1 ? O : K}" opacity="${S.xl}">risk σ (standard deviation) →</text>`;
+    h += `<text x="${PX0 - 10}" y="${PY0 - 40}" font-size="${28 * py}" font-weight="600" fill="${S.pulseY > 0 && S.pulseY < 1 ? O : K}" opacity="${S.yl}">↑ expected return</text>`;
+  }
+  h += `<g clip-path="url(#pc)">`;
+  const path = (r, from = 1, to = 0) => { let d = ''; const n = 200;
+    for (let i = 0; i <= n; i++) { const w = lerp(from, to, i / n); d += (i ? 'L' : 'M') + X(sig(w, r)).toFixed(1) + ',' + Y(ret(w)).toFixed(1); } return d; };
+  if (S.ref > 0) h += `<path d="${path(1)}" fill="none" stroke="#9a9a9a" stroke-width="4" stroke-dasharray="14 10" opacity="${S.ref}"/>`;
+  if (S.g05 > 0) h += `<path d="${path(.5)}" fill="none" stroke="#c8c8c8" stroke-width="4" opacity="${S.g05}"/>`;
+  if (S.g0 > 0) h += `<path d="${path(0)}" fill="none" stroke="#c8c8c8" stroke-width="4" opacity="${S.g0}"/>`;
+  if (S.curveP > 0 && S.curve > 0) h += `<path d="${path(S.rho, 1, 1 - ease(S.curveP))}" fill="none" stroke="${O}" stroke-width="6" stroke-linejoin="round" opacity="${S.curve}"/>`;
+  if (S.noGain > 0) h += `<text x="${X(6.6)}" y="${Y(6.9)}" font-size="28" font-weight="600" fill="${G}" opacity="${S.noGain}">ρ = +1: no gain</text>`;
+  if (S.arrow > 0) { const x1 = X(sig(.5, 1)), x2 = X(sig(.5, S.rho)), y = Y(ret(.5)), q = ease(clamp(S.arrow * 1.4));
+    h += `<line x1="${x1}" y1="${y}" x2="${lerp(x1, x2 + 12, q)}" y2="${y}" stroke="${O}" stroke-width="5" marker-end="url(#ah)" opacity="${q > 0 ? 1 : 0}"/>
+      <text x="${x1 + 22}" y="${y - 6}" text-anchor="start" font-size="26" font-weight="800" fill="${O}" opacity="${clamp(S.arrow * 2 - 1)}"><tspan>diversification</tspan><tspan x="${x1 + 22}" dy="30">benefit</tspan></text>`; }
+  if (S.zr > 0) { const w = .75, x = X(sig(w, S.rho)), y = Y(ret(w));
+    h += `<circle cx="${x}" cy="${y}" r="${13 + 6 * Math.sin(Math.PI * clamp(S.zr * 2))}" fill="${O}" opacity="${clamp(S.zr * 3)}"/>`; }
+  if (S.dom > 0) { const x1 = X(A.s), y1 = Y(A.E), w = mvpW(S.rho), x2 = X(sig(w, S.rho)), y2 = Y(ret(w)), q = ease(S.dom);
+    h += `<line x1="${x1 - 10}" y1="${y1 - 14}" x2="${lerp(x1, x2 + 14, q)}" y2="${lerp(y1, y2 + 18, q)}" stroke="${O}" stroke-width="5" marker-end="url(#ah)" opacity="${q > 0 ? 1 : 0}"/>`; }
+  // points
+  if (S.A > 0) h += `<circle cx="${X(A.s)}" cy="${Y(A.E)}" r="${11 * Math.min(1, S.A * 1.5)}" fill="${K}"/><text x="${X(A.s) + 20}" y="${Y(A.E) + 34}" font-size="32" font-weight="800" opacity="${S.A}">A</text>`;
+  if (S.B > 0) h += `<circle cx="${X(B.s)}" cy="${Y(B.E)}" r="${11 * Math.min(1, S.B * 1.5)}" fill="${K}"/><text x="${X(B.s) - 20}" y="${Y(B.E) - 16}" text-anchor="end" font-size="32" font-weight="800" opacity="${S.B}">B</text>`;
+  if (S.ring > 0) h += `<circle cx="${X(A.s)}" cy="${Y(A.E)}" r="${26}" fill="none" stroke="${O}" stroke-width="5" opacity="${S.ring}"/>`;
+  if (S.mvp > 0) { const w = mvpW(S.rho), x = X(sig(w, S.rho)), y = Y(ret(w)), lab = S.mvpLab * clamp((0.995 - w) * 40);
+    h += `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${O}" stroke-width="6" opacity="${S.mvp}"/>
+      <text x="${x - 24}" y="${y + 9}" text-anchor="end" font-size="28" font-weight="800" fill="${O}" opacity="${Math.min(S.mvp, lab)}">MVP</text>`; }
+  h += `</g>`;
+  // correlation slider above the plot
+  if (S.slider > 0) { const tx0 = 1380, tx1 = 1760, ty = 150, kx = lerp(tx0, tx1, (S.rho + 1) / 2);
+    h += `<g opacity="${S.slider}"><text x="${tx0 - 36}" y="${ty + 12}" text-anchor="end" font-size="34" font-weight="800" fill="${O}">ρ = ${sgn(S.rho)}</text>
+      <line x1="${tx0}" y1="${ty}" x2="${tx1}" y2="${ty}" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>
+      ${[-1, 0, 1].map(v => `<text x="${lerp(tx0, tx1, (v + 1) / 2)}" y="${ty + 44}" text-anchor="middle" font-size="22" fill="${G}">${v < 0 ? '−1' : v > 0 ? '+1' : '0'}</text>`).join('')}
+      <circle cx="${kx}" cy="${ty}" r="15" fill="${O}"/></g>`; }
+  chart.innerHTML = h + '</svg>';
+  bigRho.textContent = 'ρ = ' + sgn(S.rho);
+}
+const st = (k, a = 0, b = 1) => p => { S[k] = lerp(a, b, p); };          // state tween
+const rhoTo = (a, b) => p => { S.rho = lerp(a, b, ease(p)); };
+
+// ===================== left panel elements =====================
+const tex = (cls, src, css) => E.tex(null, 'tex ' + cls, src, css);
+const title = el(null, 'h1', 'Two funds, one question');
+const sub = el(null, 'sub', 'Finance · portfolio theory');
+
+// p01 funds
+const cardA = el(null, 'card left', '<div class="h">Fund A · bond fund</div>', { top: '250px' });
+const rA1 = el(cardA, 'r', '<span>expected return</span><b>5%</b>', null, { flow: true, visible: true });
+const rA2 = el(cardA, 'r', '<span>risk σ (standard deviation)</span><b>3%</b>', null, { flow: true, visible: true });
+const cardB = el(null, 'card left', '<div class="h">Fund B · equity fund</div>', { top: '545px' });
+el(cardB, 'r', '<span>expected return</span><b>10%</b>', null, { flow: true, visible: true });
+el(cardB, 'r', '<span>risk σ (standard deviation)</span><b>9%</b>', null, { flow: true, visible: true });
+const riskNote = el(null, 'note left', 'σ: how far the return typically strays from 5%', { top: '470px' });
+const task = el(null, 'card accent left q', '<b>Task:</b> which mix of A and B has the lowest risk?', { top: '815px' });
+
+// p02 weights and correlation
+const barA = el(null, 'bar', 'w<sub>A</sub> → fund A', { left: '150px', width: '470px', background: '#FF6A00' });
+const barB = el(null, 'bar', 'w<sub>B</sub> → fund B', { left: '626px', width: '324px', background: '#8a8a8a' });
+const sumNote = el(null, 'note', 'w<sub>A</sub> + w<sub>B</sub> = 1', { left: '150px', top: '350px' });
+const eRet = tex('s', 'E[r_p] = w_A \\cdot 5\\% + w_B \\cdot 10\\%', { left: '150px', top: '420px' });
+const riskQ = tex('s', '\\sigma_p = \\;?', { left: '150px', top: '500px' });
+const corrLab = el(null, 'lab', 'depends on the <b style="color:#FF6A00">correlation ρ</b>: how the two funds move together', { left: '150px', top: '582px' });
+const series = [0, 1.2, .3, 1.6, -.4, .8, -1.1, .2, 1.0, -.7, .5, -.2, .9];
+const indep = [0, -.6, .9, -.2, .4, 1.1, -.5, .7, -1.0, .3, -.8, .6, .1];
+function miniSVG(bvals) {
+  const pts = v => v.map((y, i) => `${10 + i * 18.3},${85 - y * 26}`).join(' ');
+  return `<svg width="240" height="170" viewBox="0 0 240 170"><line x1="5" y1="85" x2="235" y2="85" stroke="#e2e2e2" stroke-width="2"/>
+    <polyline points="${pts(series)}" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    <polyline points="${pts(bvals)}" fill="none" stroke="#FF6A00" stroke-width="4" stroke-linejoin="round"/></svg>`;
+}
+const minis = [
+  { r: '+1', cap: 'always in step', b: series.map(v => v * 1.45) },
+  { r: '0', cap: 'no pattern', b: indep.map(v => v * 1.45) },
+  { r: '−1', cap: 'always opposite', b: series.map(v => -v * 1.45) },
+].map((m, i) => {
+  const x = 150 + i * 280;
+  return [el(null, 'mcap', `<b>ρ = ${m.r}</b>`, { left: x + 'px', top: '640px' }),
+          el(null, 'mini card', miniSVG(m.b), { left: x + 'px', top: '690px', padding: '0' }),
+          el(null, 'mcap g', m.cap, { left: x + 'px', top: '875px' })];
+});
+const legendAB = el(null, 'lab', '<b style="color:#111">—</b> fund A &nbsp; <b>—</b> fund B', { left: '150px', top: '935px' });
+
+// p03 variance
+const vL = tex('', '\\sigma_p^2 =', { left: '150px', top: '280px' });
+const v1 = tex('', 'w_A^2\\,\\sigma_A^2', { left: '330px', top: '280px' });
+const v2 = tex('', '+\\; w_B^2\\,\\sigma_B^2', { left: '300px', top: '390px' });
+const v3 = tex('', '+\\; 2\\,w_A w_B\\,\\rho\\,\\sigma_A \\sigma_B', { left: '300px', top: '500px' });
+const v3one = tex('', '+\\; 2\\,w_A w_B\\cdot 1\\cdot\\sigma_A \\sigma_B', { left: '300px', top: '500px' });
+const l1 = el(null, 'lab', "A's own risk", { left: '800px', top: '300px' });
+const l2 = el(null, 'lab', "B's own risk", { left: '800px', top: '410px' });
+const l3 = el(null, 'lab', '<b style="color:#FF6A00">interaction term</b>', { left: '800px', top: '520px' });
+const v3box = el(null, 'hl', '', { left: '288px', top: '488px', width: '490px', height: '84px' });
+
+// p04 rho = +1
+const hint = tex('s', 'a^2 + b^2 + 2ab = (a+b)^2', { left: '150px', top: '615px', color: '#6d6d6d' });
+const sq = tex('', '\\sigma_p^2 = (w_A\\sigma_A + w_B\\sigma_B)^2', { left: '150px', top: '700px' });
+const root = el(null, 'card accent', '', { left: '150px', top: '800px', padding: '14px 28px' });
+katex.render('\\sigma_p = w_A\\sigma_A + w_B\\sigma_B', root, { throwOnError: false }); root.style.fontSize = '46px';
+const avgNote = el(null, 'note', 'risk = weighted average of the two risks', { left: '150px', top: '945px' });
+
+// p05 sweep
+const corrWord = el(null, 'label', 'correlation', { left: '150px', top: '270px' });
+const bigRho = el(null, 'big', 'ρ = +1.00', { left: '150px', top: '300px' });
+const legRef = el(null, 'lab', '<span class="swatch"></span>ρ = +1: weighted average', { left: '150px', top: '470px' });
+const zr1 = el(null, 'card accent left', '<div class="h">ρ = −1</div><div class="r"><span>75% A · 25% B</span></div>', { top: '560px' });
+const zr2 = el(null, 'card left', '<div class="r"><span>risk</span><b>0%</b></div><div class="r"><span>expected return</span><b>6.25%</b></div>', { top: '725px' });
+const benefit = el(null, 'note left', 'same return, less risk, no cost', { top: '900px', color: '#FF6A00', fontWeight: '800' });
+
+// p06 minimum-variance portfolio
+const mvpLab = el(null, 'label', 'minimum-variance portfolio (MVP)', { left: '150px', top: '255px' });
+const mvpF = tex('s', 'w_A = \\dfrac{\\sigma_B^2 - \\rho\\,\\sigma_A\\sigma_B}{\\sigma_A^2 + \\sigma_B^2 - 2\\rho\\,\\sigma_A\\sigma_B}', { left: '150px', top: '300px' });
+const mvpN = tex('s', '= \\dfrac{81 - 0}{9 + 81 - 0} = 90\\%', { left: '150px', top: '450px' });
+const cmp = el(null, 'card left', '<div class="r"><span>&nbsp;</span><span class="g">risk</span><span class="g">return</span></div>', { top: '590px' });
+const cRowA = el(cmp, 'r', '<span>A alone</span><b style="color:#111">3.00%</b><b style="color:#111">5.0%</b>', null, { flow: true, visible: true });
+const cRowM = el(cmp, 'r', '<span>MVP 90/10</span><b>2.85%</b><b>5.5%</b>', null, { flow: true, visible: true });
+const stamp = el(null, 'badge stamp', 'A alone is dominated', { left: '150px', top: '850px' });
+
+// p07 question, p08 answer
+const quest = el(null, 'card left q', 'How high may the correlation <b>ρ</b> be before even a small dose of fund B adds risk?', { top: '300px' });
+const pause = el(null, 'pause', 'Pause the video and think', { left: '150px', top: '620px' });
+const cond = tex('', '\\rho < \\sigma_A / \\sigma_B', { left: '150px', top: '300px' });
+const condN = tex('', '= 3\\% \\,/\\, 9\\% = 1/3', { left: '150px', top: '400px' });
+const above = el(null, 'note', 'at ρ = 0.5 > 1/3: every dose of B adds risk', { left: '150px', top: '540px', color: '#111' });
+const corner = el(null, 'card accent left q', '<b>MVP = 100% A</b>', { top: '620px' });
+
+const outs = (...els) => els.map(e => T(.2, .5, fade(e, 1, 0)));
+const head = (t1, t2) => [T(.1, .01, setHTML(title, t1)), T(.1, .01, setHTML(sub, t2))];
+
+// ===================== scenes =====================
+E.scene('p01_funds', 28, [
+  T(.3, .8, fade(title)), T(.5, .8, fade(sub)), T(.6, 1.2, st('axes')),
+  T(.9, .9, slideIn(cardA, -60)), T(3.5, 1.2, flash(rA1)), T(9.0, 1.2, flash(rA2)), T(10.0, .6, st('A')),
+  T(12.0, .8, fade(riskNote)),
+  T(16.0, .9, slideIn(cardB, -60)), T(20.0, .6, st('B')),
+  T(21.0, .5, st('xl')), T(21.3, 1.4, st('pulseX')), T(23.2, .5, st('yl')), T(23.4, 1.4, st('pulseY')),
+  T(25.8, .9, slideIn(task, 0, 40))]);
+
+E.scene('p02_weights', 23.5, [...head('Mixing the two funds', 'weights, expected return, correlation'),
+  ...outs(cardA, cardB, riskNote, task),
+  T(1.8, .9, E.growX(barA)), T(4.5, .9, E.growX(barB)), T(6.0, .6, fade(sumNote)),
+  T(7.2, .8, slideIn(eRet, -40)), T(10.2, .7, fade(riskQ)), T(12.5, .8, fade(corrLab)),
+  ...[17.8, 20.0, 22.2].flatMap((t0, i) => [T(t0, .5, fade(minis[i][0])), T(t0, .5, fade(minis[i][1])), T(t0 + .4, .5, fade(minis[i][2]))]),
+  T(17.8, .5, fade(legendAB))]);
+
+E.scene('p03_variance', 19.5, [...head('Portfolio risk', 'why risk does not add up'),
+  ...outs(barA, barB, sumNote, eRet, riskQ, corrLab, legendAB, ...minis.flat()),
+  T(.3, .8, dim(chart, .2)),
+  T(1.0, .8, fade(vL)), T(6.0, .8, slideIn(v1, 0, 30)), T(7.0, .6, fade(l1)),
+  T(9.6, .8, slideIn(v2, 0, 30)), T(10.4, .6, fade(l2)),
+  T(12.6, .8, slideIn(v3, 0, 30)), T(14.0, .6, fade(l3)), T(14.2, .8, fade(v3box)), T(18.4, 1.0, pulse(v3))]);
+
+E.scene('p04_rho_plus1', 16.5, [...head('Case ρ = +1', 'the funds always move in step'),
+  T(.3, .4, fade(v3box, 1, 0)), T(.8, .3, fade(v3, 1, 0)), T(.8, .4, fade(v3one)), T(.9, 1.0, flash(v3one, .25)),
+  T(2.2, .7, fade(hint)), T(3.4, .8, slideIn(sq, 0, 30)),
+  T(4.6, .6, dim(vL, .35)), T(4.6, .6, dim(v1, .35)), T(4.6, .6, dim(v2, .35)), T(4.6, .6, dim(v3one, .35)),
+  T(4.6, .6, dim(l1, .35)), T(4.6, .6, dim(l2, .35)), T(4.6, .6, dim(l3, .35)),
+  T(5.2, .9, pop(root)), T(8.5, .7, fade(avgNote)),
+  T(10.8, .8, fade(chart, .2, 1)), T(11.5, 2.0, st('curveP')), T(11.5, .1, st('curve')),
+  T(15.0, .7, st('noGain'))]);
+
+E.scene('p05_sweep', 23, [...head('Lowering the correlation', 'same funds, same returns, less risk'),
+  ...outs(vL, v1, v2, v3one, l1, l2, l3, hint, sq, root, avgNote), T(.2, .5, st('noGain', 1, 0)),
+  T(.4, .6, st('ref')), T(.4, .6, st('slider')), T(.5, .6, fade(corrWord)), T(.5, .6, fade(bigRho)), T(.7, .6, fade(legRef)),
+  T(1.3, 2.0, rhoTo(1, .5)), T(3.4, .5, st('g05')),
+  T(4.2, 1.6, rhoTo(.5, 0)), T(5.9, .5, st('g0')),
+  T(6.2, 2.0, rhoTo(0, -1)),
+  T(9.0, 1.0, st('zr')), T(9.2, .8, slideIn(zr1, -40)), T(13.5, .8, slideIn(zr2, -40)),
+  T(17.0, 1.6, st('arrow')), T(19.8, .7, fade(benefit))]);
+
+E.scene('p06_mvp', 27, [...head('The minimum-variance portfolio', 'a realistic correlation: ρ = 0'),
+  ...outs(corrWord, bigRho, legRef, zr1, zr2, benefit),
+  T(.3, .6, st('g05', 1, 0)), T(.3, .6, st('g0', 1, 0)), T(.3, .5, st('arrow', 1, 0)), T(.3, .5, st('zr', 1, 0)),
+  T(1.0, 1.8, rhoTo(-1, 0)),
+  T(5.0, .6, fade(mvpLab)), T(5.2, .9, slideIn(mvpF, -40)), T(8.0, .9, slideIn(mvpN, -40)), T(10.0, .6, st('mvp')),
+  T(12.0, 2.0, st('zoom')),
+  T(14.4, .8, slideIn(cmp, -40)), T(14.6, 1.2, flash(cRowM)), T(17.6, 1.2, flash(cRowM)),
+  T(24.4, .9, pop(stamp)), T(24.6, 1.4, st('dom'))]);
+
+E.scene('p07_question', 7, [...head('Check yourself', 'does this always work?'),
+  ...outs(mvpLab, mvpF, mvpN, cmp, stamp), T(.2, .4, st('dom', 1, 0)),
+  T(.3, 1.0, st('zoom', 1, 0)), T(.5, .7, dim(chart, .2)),
+  T(.8, .9, slideIn(quest, 0, 40)), T(1.8, .8, pop(pause))]);
+
+E.scene('p08_answer', 14, [...head('Answer', 'when diversification stops paying'),
+  ...outs(quest, pause), T(.3, .7, fade(chart, .2, 1)),
+  T(2.5, .9, slideIn(cond, -40)), T(6.0, .9, slideIn(condN, -40)),
+  T(8.8, 2.0, rhoTo(0, .5)), T(9.2, .7, fade(above)),
+  T(11.8, .9, slideIn(corner, 0, 40)), T(12.0, .6, st('ring'))]);
+
+E.afterRender(drawChart);
+E.start();
+</script>
+</body></html>

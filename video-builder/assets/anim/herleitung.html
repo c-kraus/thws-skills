@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Format: Herleitung (derivation). Given values and a chart, a formula built term by term, a special case that collapses,
+     a parameter sweep over a family of curves, the result with a zoom on the decisive spot, a check question.
+     Copy next to engine.js/engine.css and edit CONFIG. Formulas are KaTeX (LaTeX syntax, backslashes doubled in JS strings).
+     The chart is SVG, redrawn from the state object S after every frame (E.afterRender). Full example: beispiele/portfolio.html. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="engine.css">
+<style>
+  .h1, .sub { width: 900px; }
+  .left { left: 150px; width: 800px; }
+  .tex { font-size: 46px; white-space: nowrap; }
+  .tex.s { font-size: 38px; }
+  .lab { font-size: 28px; color: var(--g); white-space: nowrap; }
+  .note { font-size: 30px; color: var(--g); white-space: nowrap; }
+  .q { font-size: 40px; line-height: 1.45; }
+  .big { font-size: 108px; font-weight: 800; color: var(--o); white-space: nowrap; }
+  #chart { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #chart svg { position: absolute; left: 0; top: 0; }
+  #chart text { font-family: Inter, sans-serif; font-variant-numeric: tabular-nums; }
+</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script>
+// ===================== CONFIG =====================
+const sA = 3, sB = 9, eA = 5, eB = 10;                       // numbers used below; keep them in one place
+const CONFIG = {
+  titles: ['Two funds, one question', 'Portfolio risk', 'Case ρ = +1', 'Lowering the correlation', 'The safest mix', 'Check yourself', 'Answer'],
+  given: [                                                   // cards in scene 1, rows: [label, value]
+    { h: 'Fund A · bond fund', rows: [['expected return', '5%'], ['risk σ (standard deviation)', '3%']] },
+    { h: 'Fund B · equity fund', rows: [['expected return', '10%'], ['risk σ (standard deviation)', '9%']] },
+  ],
+  task: '<b>Task:</b> which mix of A and B has the lowest risk?',
+  chart: {
+    x: [0, 10], y: [4, 11], xLabel: 'risk σ (standard deviation) →', yLabel: '↑ expected return', unit: '%',
+    points: [{ x: sA, y: eA, label: 'A' }, { x: sB, y: eB, label: 'B' }],
+    // family of curves: point(p, s) for parameter p and path position s in [0, 1] (here s = weight of B)
+    point: (p, s) => { const w = 1 - s; return [Math.sqrt(w * w * sA * sA + s * s * sB * sB + 2 * w * s * p * sA * sB), w * eA + s * eB]; },
+    param: { name: 'ρ', label: 'correlation', min: -1, max: 1, start: 1 },
+    zoom: { x: [2.5, 3.3], y: [4.8, 6.0] },                 // range for the zoom in the result scene
+    marker: p => { const s = Math.max(0, Math.min(1, (sA * sA - p * sA * sB) / (sA * sA + sB * sB - 2 * p * sA * sB))); return s; }, // s of the marked point
+    markerLabel: 'MVP',
+  },
+  derivation: {                                              // scene 2: formula line by line, key term highlighted
+    lhs: '\\sigma_p^2 =',
+    terms: [
+      { tex: 'w_A^2\\,\\sigma_A^2', label: "A's own risk" },
+      { tex: '+\\; w_B^2\\,\\sigma_B^2', label: "B's own risk" },
+      { tex: '+\\; 2\\,w_A w_B\\,\\rho\\,\\sigma_A \\sigma_B', label: '<b style="color:#FF6A00">interaction term</b>' },
+    ],
+    key: 2,
+  },
+  special: {                                                 // scene 3: set the parameter, the formula collapses
+    p: 1, swapTerm: 2, swapTex: '+\\; 2\\,w_A w_B\\cdot 1\\cdot\\sigma_A \\sigma_B',
+    hint: 'a^2 + b^2 + 2ab = (a+b)^2', step: '\\sigma_p^2 = (w_A\\sigma_A + w_B\\sigma_B)^2',
+    result: '\\sigma_p = w_A\\sigma_A + w_B\\sigma_B', note: 'risk = weighted average of the two risks',
+  },
+  sweep: { stops: [0.5, 0, -1], ghosts: true },              // scene 4: parameter runs through the stops
+  result: {                                                  // scene 5: formula, substitution, comparison, zoom
+    p: 0, label: 'minimum-variance portfolio (MVP)',
+    formula: 'w_A = \\dfrac{\\sigma_B^2 - \\rho\\,\\sigma_A\\sigma_B}{\\sigma_A^2 + \\sigma_B^2 - 2\\rho\\,\\sigma_A\\sigma_B}',
+    numbers: '= \\dfrac{81 - 0}{9 + 81 - 0} = 90\\%',
+    compare: [['', 'risk', 'return'], ['A alone', '3.00%', '5.0%'], ['MVP 90/10', '2.85%', '5.5%']],
+    stamp: 'A alone is dominated',
+  },
+  check: {
+    q: 'How high may the correlation <b>ρ</b> be before even a small dose of fund B adds risk?',
+    a: ['\\rho < \\sigma_A / \\sigma_B', '= 3\\% \\,/\\, 9\\% = 1/3'], p: 0.5, verdict: '<b>MVP = 100% A</b>',
+  },
+};
+// ==================================================
+const { el, tex, T, fade, slideIn, pop, flash, pulse, dim, setHTML, ease, lerp, clamp } = E;
+const C = CONFIG.chart;
+
+// ---------- chart state and drawing ----------
+const S = {};
+const resetS = () => Object.assign(S, { axes: 0, pts: 0, p: C.param.start, curve: 0, curveP: 0, ref: 0, slider: 0, ghosts: [], marker: 0, zoom: 0 });
+resetS(); E.onReset(resetS);
+const chart = el(null, '', '', null, { visible: true }); chart.id = 'chart';
+const PX0 = 1130, PX1 = 1760, PY0 = 290, PY1 = 900;
+function drawChart() {
+  const z = ease(S.zoom), R = { x0: lerp(C.x[0], C.zoom.x[0], z), x1: lerp(C.x[1], C.zoom.x[1], z), y0: lerp(C.y[0], C.zoom.y[0], z), y1: lerp(C.y[1], C.zoom.y[1], z) };
+  const X = v => PX0 + (v - R.x0) / (R.x1 - R.x0) * (PX1 - PX0), Y = v => PY1 - (v - R.y0) / (R.y1 - R.y0) * (PY1 - PY0);
+  const O = '#FF6A00', K = '#111', G = '#6d6d6d';
+  const path = (p, to = 1) => { let d = ''; for (let i = 0; i <= 200; i++) { const [x, y] = C.point(p, to * i / 200); d += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1); } return d; };
+  const step = span => span < 2 ? .2 : span < 5 ? .5 : span < 12 ? 2 : 5;
+  let h = `<svg width="1920" height="1080"><defs><clipPath id="pc"><rect x="${PX0 - 14}" y="${PY0 - 20}" width="${PX1 - PX0 + 34}" height="${PY1 - PY0 + 34}"/></clipPath></defs>`;
+  if (S.axes > 0) {
+    h += `<g opacity="${S.axes}" stroke="${K}" stroke-width="3"><line x1="${PX0}" y1="${PY1}" x2="${PX1 + 30}" y2="${PY1}"/><line x1="${PX0}" y1="${PY1}" x2="${PX0}" y2="${PY0 - 30}"/></g><g opacity="${S.axes}" font-size="24" fill="${G}">`;
+    const xs = step(R.x1 - R.x0), ys = step(R.y1 - R.y0);
+    for (let v = Math.ceil(R.x0 / xs - 1e-9) * xs; v <= R.x1 + 1e-9; v += xs) h += `<text x="${X(v)}" y="${PY1 + 40}" text-anchor="middle">${v.toFixed(xs < 1 ? 1 : 0)}${C.unit}</text>`;
+    for (let v = Math.ceil(R.y0 / ys - 1e-9) * ys; v <= R.y1 + 1e-9; v += ys) h += `<text x="${PX0 - 18}" y="${Y(v) + 8}" text-anchor="end">${v.toFixed(ys < 1 ? 1 : 0)}${C.unit}</text>`;
+    h += `</g><text x="${PX1 + 20}" y="${PY1 + 82}" text-anchor="end" font-size="28" font-weight="600" opacity="${S.axes}">${C.xLabel}</text>
+      <text x="${PX0 - 10}" y="${PY0 - 40}" font-size="28" font-weight="600" opacity="${S.axes}">${C.yLabel}</text>`;
+  }
+  h += `<g clip-path="url(#pc)">`;
+  if (S.ref > 0) h += `<path d="${path(C.param.start)}" fill="none" stroke="#9a9a9a" stroke-width="4" stroke-dasharray="14 10" opacity="${S.ref}"/>`;
+  S.ghosts.forEach(g => { if (g.op > 0) h += `<path d="${path(g.p)}" fill="none" stroke="#c8c8c8" stroke-width="4" opacity="${g.op}"/>`; });
+  if (S.curve > 0 && S.curveP > 0) h += `<path d="${path(S.p, ease(S.curveP))}" fill="none" stroke="${O}" stroke-width="6" opacity="${S.curve}"/>`;
+  if (S.pts > 0) C.points.forEach(pt => { h += `<circle cx="${X(pt.x)}" cy="${Y(pt.y)}" r="11" fill="${K}" opacity="${S.pts}"/><text x="${X(pt.x) + 20}" y="${Y(pt.y) + 34}" font-size="32" font-weight="800" opacity="${S.pts}">${pt.label}</text>`; });
+  if (S.marker > 0) { const s = C.marker(S.p), [x, y] = C.point(S.p, s), lab = Math.min(S.marker, clamp((s - .005) * 40), clamp((.995 - s) * 40)); // label hides at the ends (corner solution)
+    h += `<circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="#fff" stroke="${O}" stroke-width="6" opacity="${S.marker}"/><text x="${X(x) - 24}" y="${Y(y) + 9}" text-anchor="end" font-size="28" font-weight="800" fill="${O}" opacity="${lab}">${C.markerLabel}</text>`; }
+  h += `</g>`;
+  if (S.slider > 0) { const t0 = 1380, t1 = 1760, ty = 150, kx = lerp(t0, t1, (S.p - C.param.min) / (C.param.max - C.param.min));
+    h += `<g opacity="${S.slider}"><text x="${t0 - 36}" y="${ty + 12}" text-anchor="end" font-size="34" font-weight="800" fill="${O}">${C.param.name} = ${E.fmt(S.p, 2)}</text>
+      <line x1="${t0}" y1="${ty}" x2="${t1}" y2="${ty}" stroke="#ccc" stroke-width="6" stroke-linecap="round"/><circle cx="${kx}" cy="${ty}" r="15" fill="${O}"/></g>`; }
+  chart.innerHTML = h + '</svg>';
+  bigP.textContent = C.param.name + ' = ' + E.fmt(S.p, 2);
+}
+E.afterRender(drawChart);
+const st = (k, a = 0, b = 1) => p => { S[k] = lerp(a, b, p); };
+const pTo = (a, b) => p => { S.p = lerp(a, b, ease(p)); };
+
+// ---------- left panel ----------
+const title = el(null, 'h1', CONFIG.titles[0]);
+const head = i => [T(.1, .01, setHTML(title, CONFIG.titles[i]))];
+const outs = (...els) => els.map(e => T(.2, .5, fade(e, 1, 0)));
+const cards = CONFIG.given.map((g, i) => el(null, 'card left', `<div class="h">${g.h}</div>` + g.rows.map(r => `<div class="r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join(''), { top: (250 + i * 230) + 'px' }));
+const task = el(null, 'card accent left q', CONFIG.task, { top: (250 + CONFIG.given.length * 230) + 'px' });
+const D = CONFIG.derivation;
+const lhs = tex(null, 'tex', D.lhs, { left: '150px', top: '280px' });
+const terms = D.terms.map((t, i) => tex(null, 'tex', t.tex, { left: (i ? 300 : 330) + 'px', top: (280 + i * 110) + 'px' }));
+const labs = D.terms.map((t, i) => el(null, 'lab', t.label, { left: '800px', top: (300 + i * 110) + 'px' }));
+const pWord = el(null, 'label', C.param.label || 'parameter', { left: '150px', top: '270px' });
+const bigP = el(null, 'big', '', { left: '150px', top: '300px' });
+const SP = CONFIG.special;
+const swap = tex(null, 'tex', SP.swapTex, { left: '300px', top: (280 + SP.swapTerm * 110) + 'px' });
+const hint = tex(null, 'tex s', SP.hint, { left: '150px', top: '615px', color: '#6d6d6d' });
+const stepF = tex(null, 'tex', SP.step, { left: '150px', top: '700px' });
+const res = tex(null, 'tex card accent', SP.result, { left: '150px', top: '800px', padding: '14px 28px' });
+const resNote = el(null, 'note', SP.note, { left: '150px', top: '945px' });
+const RS = CONFIG.result;
+const rLab = el(null, 'label', RS.label, { left: '150px', top: '255px' });
+const rF = tex(null, 'tex s', RS.formula, { left: '150px', top: '300px' });
+const rN = tex(null, 'tex s', RS.numbers, { left: '150px', top: '450px' });
+const cmp = el(null, 'card left', RS.compare.map((r, i) => `<div class="r"><span>${r[0] || '&nbsp;'}</span>${r.slice(1).map(v => i ? `<b${i === 1 ? ' style="color:#111"' : ''}>${v}</b>` : `<span class="g">${v}</span>`).join('')}</div>`).join(''), { top: '590px' });
+const stamp = el(null, 'badge', RS.stamp, { left: '150px', top: '850px', fontSize: '40px' });
+const CK = CONFIG.check;
+const q = el(null, 'card left q', CK.q, { top: '300px' });
+const pause = el(null, 'pause', 'Pause the video and think', { left: '150px', top: '620px' });
+const ans = CK.a.map((a, i) => tex(null, 'tex', a, { left: '150px', top: (300 + i * 100) + 'px' }));
+const verdict = el(null, 'card accent left q', CK.verdict, { top: '620px' });
+
+// ---------- scenes (set durations so that each clip ends a little before its narration) ----------
+E.scene('h01_given', 14, [T(.3, .8, fade(title)), T(.6, 1.2, st('axes')),
+  ...cards.map((c, i) => T(.9 + i * 4, .9, slideIn(c, -60))), T(3.5, .6, st('pts')), T(10, .9, slideIn(task, 0, 40))]);
+E.scene('h02_derivation', 14, [...head(1), ...outs(...cards, task), T(.3, .8, dim(chart, .2)), T(1, .8, fade(lhs)),
+  ...terms.flatMap((t, i) => [T(2 + i * 3.5, .8, slideIn(t, 0, 30)), T(2.8 + i * 3.5, .6, fade(labs[i]))]),
+  T(2 + D.key * 3.5 + 2, 1.0, pulse(terms[D.key]))]);
+E.scene('h03_special', 14, [...head(2), T(.8, .3, fade(terms[SP.swapTerm], 1, 0)), T(.8, .4, fade(swap)), T(.9, 1, flash(swap, .25)),
+  T(2.2, .7, fade(hint)), T(3.4, .8, slideIn(stepF, 0, 30)), ...[lhs, ...terms.filter((_, i) => i !== SP.swapTerm), ...labs, swap].map(e => T(4.6, .6, dim(e, .35))),
+  T(5.2, .9, pop(res)), T(7, .7, fade(resNote)), T(8.5, .8, fade(chart, .2, 1)), T(9.2, 2, st('curveP')), T(9.2, .1, st('curve'))]);
+const sw = CONFIG.sweep.stops; let tt = 1.2, prev = SP.p;
+const sweepTw = sw.flatMap((p, i) => { const a = prev, t0 = tt; prev = p; tt += 2.6;
+  return [T(t0, 1.8, pTo(a, p)), ...(CONFIG.sweep.ghosts && i < sw.length - 1 ? [T(t0 + 1.9, .4, x => { S.ghosts[i] = { p, op: x }; })] : [])]; });
+E.scene('h04_sweep', Math.ceil(tt + 1), [...head(3), ...outs(lhs, ...terms, ...labs, swap, hint, stepF, res, resNote), T(.4, .6, st('ref')), T(.4, .6, st('slider')), T(.5, .6, fade(pWord)), T(.5, .6, fade(bigP)), ...sweepTw]);
+E.scene('h05_result', 18, [...head(4), ...outs(pWord, bigP), T(.3, .6, x => { S.ghosts.forEach(g => g.op = 1 - x); }), T(1, 1.6, pTo(sw[sw.length - 1], RS.p)),
+  T(3, .6, fade(rLab)), T(3.2, .9, slideIn(rF, -40)), T(6, .9, slideIn(rN, -40)), T(8, .6, st('marker')), T(9.5, 2, st('zoom')),
+  T(11.8, .8, slideIn(cmp, -40)), T(15, .9, pop(stamp))]);
+E.scene('h06_check', 6, [...head(5), ...outs(rLab, rF, rN, cmp, stamp), T(.3, 1, st('zoom', 1, 0)), T(.5, .7, dim(chart, .2)),
+  T(.8, .9, slideIn(q, 0, 40)), T(1.8, .8, pop(pause))]);
+E.scene('h07_answer', 12, [...head(6), ...outs(q, pause), T(.3, .7, fade(chart, .2, 1)),
+  ...ans.map((a, i) => T(2 + i * 3.5, .9, slideIn(a, -40))), T(8, 2, pTo(RS.p, CK.p)), T(10, .9, slideIn(verdict, 0, 40))]);
+E.start();
+</script>
+</body></html>

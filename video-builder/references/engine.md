@@ -30,6 +30,7 @@ E.start();
 | `centre(e)` | gemessene Lage `{x, y, w, h, l, t, r, b}` in Bühnenkoordinaten, auch solange unsichtbar |
 | `centreAt(e, x, y)` | Element mittig auf einen Punkt setzen |
 | `fmt(n, dec)` | Zahl mit Tausendertrennung und typografischem Minus |
+| `tex(parent, cls, src, css)` | Element mit KaTeX-Formel (`src` in LaTeX, Backslashes in JS doppelt); KaTeX-CSS und -JS im Kopf der Seite einbinden |
 
 ## Tweens: `T(start, dauer, fn)`
 
@@ -49,6 +50,8 @@ E.start();
 | `draw(line)` | SVG-Linie zeichnen |
 | `addClass(e, c)` | Klasse ab Tween-Start setzen (z. B. `strike`, `on`) |
 | `call(p => …)` | eigener Tween; muss für jedes `p` in [0, 1] denselben Zustand erzeugen |
+
+Diagramme aus Zustand: ein Objekt `S` halten, mit `E.onReset` auf den Anfangswert setzen, in Tweens nur `S` ändern (`call(p => { S.rho = lerp(1, -1, p); })`) und eine Zeichenfunktion mit `E.afterRender(draw)` anmelden, die nach jedem Frame das SVG aus `S` neu schreibt. So bleiben auch Kurvenscharen, Regler und Zoom deterministisch. `SCENES[i].last` ist das Ende der letzten Bewegung einer Szene; `capture.py clips` schreibt es nach `scenes.json`.
 
 Eigene Zustände, die `reset()` nicht kennt (z. B. `maxHeight`, Drehwinkel), mit `E.onReset(fn)` zurücksetzen.
 

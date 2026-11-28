@@ -77,7 +77,14 @@ def main():
             vs["locale"] = loc
         return vs
 
-    wps = d.get("words_per_second", 2.7)
+    wps = d.get("words_per_second", 2.8)
+    fast = wps * 1.08          # the clone sometimes speaks faster (measured 2.7 to 2.9 words/s)
+    timing = {}                # clips/scenes.json from capture.py: end of the last motion per clip
+    for sc in plan["scenes"]:
+        if sc.get("clip"):
+            tj = (base / sc["clip"]).parent / "scenes.json"
+            if tj.exists():
+                timing.update({k + ".mp4": v for k, v in json.loads(tj.read_text()).items()})
     scenes, rows, total, warn = [], [], 0.0, 0
     for n, sc in enumerate(plan["scenes"], 1):
         key, p = person(sc)
@@ -103,6 +110,9 @@ def main():
                     clip = clip_seconds(base / sc["clip"])
                     if clip and clip > est + 1.0:
                         note = f"clip {clip - est:.1f} s longer than narration: lengthen script or shorten scene"; warn += 1
+                    last = timing.get(pathlib.Path(sc["clip"]).name, {}).get("last")
+                    if last and last > words / fast - 1.0:
+                        note = (note + "; " if note else "") + f"last motion ends at {last:.1f} s, narration may end at {words / fast:.1f} s: move it earlier"; warn += 1
             scenes.append(s)
             who = f"{key} voice"
         else:

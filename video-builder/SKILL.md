@@ -1,6 +1,6 @@
 ---
 name: video-builder
-description: "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Five formats with their own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons on a balance, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step legal or rule test); plus a quick slide video from MARP stills. Avatar cast with several looks per person and an optional second person for dialogues, kept in a local file outside the repo. Workflow: source → format → storyboard (approved) → animation → check sheet → clips → upload → studio plan with cost estimate → render only after confirmation → MP4. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Video zur Aufgabe', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'erklär das im Video', 'Video zu Exercise X', also when the user wants calculation steps, concepts or trade-offs from a chapter or tutorial explained on video."
+description: "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Six formats with their own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons on a balance, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step legal or rule test), Herleitung (derivation: formula built term by term with KaTeX, special case, parameter sweep over a family of curves, zoom on the result); plus a quick slide video from MARP stills. Avatar cast with several looks per person and an optional second person for dialogues, kept in a local file outside the repo. Workflow: source → format → storyboard (approved) → animation → check sheet → clips → upload → studio plan with cost estimate and timing warnings → render only after confirmation → AI disclosure label and final check → MP4. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Video zur Aufgabe', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'erklär das im Video', 'Video zu Exercise X', 'Herleitung als Video', 'Mathe mit Animation', also when the user wants calculation steps, concepts or trade-offs from a chapter or tutorial explained on video."
 ---
 
 # Video Builder
@@ -35,9 +35,10 @@ Kapitel, Tutoriumsaufgabe oder Musterlösung lesen. Dann das Format vorschlagen,
 | **Abwägung** | Pro/Contra, Entscheidungen; endet mit Kriterien, nicht mit Urteil | `abwaegung.html` |
 | **Fehlersuche** | typische Fehler, Multiple Choice mit Fallen, Plausibilitätschecks | `fehlersuche.html` |
 | **Prüfschema** | Normanwendung, Tatbestand für Tatbestand | `pruefschema.html` |
+| **Herleitung** | Formeln und Modelle: Formel Term für Term, Spezialfall, Parameter-Sweep über eine Kurvenschar, Ergebnis mit Zoom | `herleitung.html` |
 | **Folienvideo** | schnell, wenn MARP-Folien schon existieren | MARP → PNG, `image`-Szenen |
 
-Dramaturgie, Szenenmuster und Sprechtext-Hinweise je Format: [references/formate.md](references/formate.md). Spezialfälle (T-Konten, Probebilanz) liegen fertig in `assets/anim/beispiele/` und dürfen als Bauteilkiste dienen.
+Dramaturgie, Szenenmuster und Sprechtext-Hinweise je Format: [references/formate.md](references/formate.md). Spezialfälle (T-Konten, Probebilanz, das Portfolio-Video als vollständige Herleitung) liegen fertig in `assets/anim/beispiele/` und dürfen als Bauteilkiste dienen.
 
 ### 2. Storyboard (Checkpoint)
 
@@ -45,6 +46,8 @@ Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage
 
 - Jede Zahl im Storyboard per Python aus den Angaben neu rechnen. Bei Accounting- und Finance-Stoff zusätzlich `accounting-qa` im Modus Datei auf das Storyboard anwenden; bei Normen den Originaltext prüfen.
 - Sprechtext nach [references/stil.md](references/stil.md): Englisch immer britisch (Locale `en-GB`), Zahlen so schreiben, wie sie gesprochen werden sollen, kurze Sätze, eine Pause-Aufforderung bei Aufgaben.
+- Vorwissen klären: Gibt es ein Übungsblatt oder Kapitel, das die Zuschauer vorher kennen? Wenn nicht, muss das Video sich selbst erklären. Dann jede Größe und jeden Begriff im Sprechtext einführen, bevor er benutzt wird (z. B. Standardabweichung als Risiko, Korrelation, MVP), und Werte im Bild beschriften, nicht nur als Zahl zeigen.
+- Fachliche Prüfung am besten von einem Subagenten mit `accounting-qa`, der Storyboard und Kapitel unabhängig liest. Im Portfolio-Video fand er keine Rechenfehler, aber elf unsaubere Formulierungen, z. B. „zero correlation = no connection“ (Unkorreliertheit ist nicht Unabhängigkeit) oder „safe fund“ (klingt nach risikoloser Anlage).
 
 Storyboard der Lehrperson zeigen und **auf Freigabe warten**. Änderungen jetzt sind billig, nach dem Rendern kosten sie Credits.
 
@@ -52,7 +55,9 @@ Storyboard der Lehrperson zeigen und **auf Freigabe warten**. Änderungen jetzt 
 
 Arbeitsordner außerhalb jedes Kurs-Repos anlegen, Standard `~/Movies/THWS-Videos/<Kurs>/<slug>/` mit `anim/`, `clips/`, `storyboard.md`, `plan.json`. Dann `assets/anim/engine.js`, `engine.css` und die Formatvorlage nach `anim/` kopieren und nur den `CONFIG`-Block anpassen. Reicht die Vorlage nicht, Szenen mit der Engine ergänzen ([references/engine.md](references/engine.md)).
 
-Eine Szene pro Storyboard-Zeile mit Animation. Der Clip soll nicht länger sein als der Sprechtext der Szene, sonst laufen Bild und Ton auseinander. Lieber etwas kürzer: Das letzte Bild bleibt stehen, bis der Text zu Ende ist. Bewegungen auf die Stelle im Text legen, an der sie gesagt werden (bei 2,7 Wörtern pro Sekunde liegt Wort 27 bei etwa 10 s).
+Eine Szene pro Storyboard-Zeile mit Animation. Der Clip soll nicht länger sein als der Sprechtext der Szene, sonst laufen Bild und Ton auseinander. Lieber etwas kürzer: Das letzte Bild bleibt stehen, bis der Text zu Ende ist. Bewegungen auf die Stelle im Text legen, an der sie gesagt werden (bei 2,8 Wörtern pro Sekunde liegt Wort 28 bei etwa 10 s). Die geklonte Stimme spricht zwischen 2,7 und 2,9 Wörtern pro Sekunde; die **letzte** Bewegung einer Szene deshalb mindestens eine Sekunde vor das Ende des Sprechtexts legen, sonst schneidet die nächste Szene sie ab.
+
+Für Formeln und Diagramme: KaTeX einbinden und Formeln mit `E.tex()` setzen, Diagramme als SVG aus einem Zustandsobjekt zeichnen, das Tweens verändern, und die Zeichenfunktion mit `E.afterRender()` anmelden (Muster in `herleitung.html`, Details in [references/engine.md](references/engine.md)).
 
 ### 4. Prüfen
 
@@ -74,7 +79,7 @@ Dann `create_asset_upload_batch` mit Dateiname, `video/mp4` und Größe je Clip 
 python3 -I <skill>/scripts/upload.py clips/batch.json clips/<a>.mp4 clips/<b>.mp4 …
 ```
 
-Danach `complete_asset_batch` und `get_asset_batch`, bis alle Einträge `completed` sind. `upload.py` schreibt `clips/assets.json` (Dateiname → asset_id).
+Danach `complete_asset_batch` und `get_asset_batch`, bis alle Einträge `completed` sind. `upload.py` schreibt `clips/assets.json` (Dateiname → asset_id). `capture.py clips` legt außerdem `clips/scenes.json` an (Cliplänge und Ende der letzten Bewegung je Szene), das `studio.py` liest.
 
 ### 6. Studio-Plan, Kosten, Freigabe, Rendern
 
@@ -84,13 +89,23 @@ Danach `complete_asset_batch` und `get_asset_batch`, bis alle Einträge `complet
 python3 -I <skill>/scripts/studio.py plan.json
 ```
 
-Das Skript setzt Look, Stimme, Locale und Engine aus der Besetzung ein, meldet zu lange Clips und schätzt Länge und Credits. Warnungen beheben. Dann der Lehrperson nennen: Titel, Länge, Look(s), geschätzte Credits, aktueller Stand (`get_account_info`). **Erst nach dem Ja** `create_video_from_studio` mit dem Inhalt von `plan.studio.json` aufrufen. Status mit `get_video` abfragen (nicht im Sekundentakt), fertiges Video mit `show_video` zeigen und die tatsächlichen Credits nachtragen.
+Das Skript setzt Look, Stimme, Locale und Engine aus der Besetzung ein, meldet zu lange Clips und letzte Bewegungen, die bei schneller Stimme zu spät kämen, und schätzt Länge und Credits. Warnungen beheben. Dann der Lehrperson nennen: Titel, Länge, Look(s), geschätzte Credits, aktueller Stand (`get_account_info`). **Erst nach dem Ja** `create_video_from_studio` mit dem Inhalt von `plan.studio.json` aufrufen. Status mit `get_video` abfragen (nicht im Sekundentakt), fertiges Video mit `show_video` zeigen und die tatsächlichen Credits nachtragen.
 
 Details zu Szenentypen, Upload-Headern, Stimmeinstellungen und Stolperfallen: [references/heygen.md](references/heygen.md).
 
-### 7. Ablage
+### 7. Kennzeichnen und Endkontrolle
 
-MP4 über die `video_url` aus `get_video` in den Arbeitsordner laden (bei Wunsch zusätzlich nach `~/Downloads`), Video-ID und Länge in `storyboard.md` notieren. Videos kommen **nicht** in Git-Repos. Die Lehrperson lädt sie auf ihre Videoplattform; den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen.
+MP4 über die `video_url` aus `get_video` in den Arbeitsordner laden und dann
+
+```bash
+python3 -I <skill>/scripts/finish.py <name>_heygen.mp4 <name>.mp4 --label "AI-generated avatar and voice · content by <Name>"
+```
+
+Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als Deepfake und muss seit dem 2. August 2026 als künstlich erzeugt gekennzeichnet werden (Art. 50 Abs. 4). `finish.py` blendet den Hinweis unten links ein, solange der Avatar zu sehen ist (Schnitte werden erkannt und ausgegeben, sonst `--intro-end`/`--outro-start`), und schreibt einen Kontaktbogen mit einem Bild alle 3 s. Den Kontaktbogen **ansehen**: Erreicht jede Animation ihr Endbild, bevor die nächste Szene beginnt? Steht der Hinweis nur auf dem Avatar? Kostet keine Credits. Zusätzlich in der Beschreibung auf der Videoplattform kennzeichnen.
+
+### 8. Ablage
+
+Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren, bei Wunsch eine Kopie nach `~/Downloads`. Videos kommen **nicht** in Git-Repos. Die Lehrperson lädt sie auf ihre Videoplattform; den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen.
 
 ## Avatare und Abwechslung
 
@@ -109,3 +124,5 @@ Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look
 - Zahlen im Sprechtext anders als im Bild (gerundet, andere Einheit). Beim Nachrechnen Bild und Text gegeneinander lesen.
 - Fachbegriffe aus dem Lehrbuch statt aus dem Kurs: Beschriftungen und Sprechtext nehmen die Begriffe der Musterlösung und des Kapitels (z. B. „Saldo“ für den Betrag auf der kleineren Seite, „debit/credit balance“ für die Art), nicht eine fremde Notation wie „Balance c/d“. Vor dem Storyboard die Begriffe aus Lösung, Kapitel und Folien heraussuchen und gegen Bild und Text lesen.
 - Rendern ohne Freigabe, weil „nur ein Test“: auch ein 15-Sekunden-Test kostet rund 4 Credits.
+- Letzte Bewegung zu knapp am Szenenende: Spricht die Stimme schneller als geplant, kommt sie erst, wenn die nächste Szene schon beginnt (im Portfolio-Video war das dritte Mini-Diagramm nur 1,5 s zu sehen). `studio.py` warnt.
+- Video ohne KI-Kennzeichnung veröffentlicht: `finish.py` vor dem Hochladen.

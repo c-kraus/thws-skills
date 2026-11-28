@@ -15,7 +15,7 @@
 - Englische Kurse: britisches Englisch (Schreibung und Wortwahl: *recognise*, *programme*, *per cent*), Locale `en-GB`.
 - Kurze Sätze, aktiv, eine Aussage pro Satz. Der Text erklärt das *Warum*; das *Was* steht im Bild.
 - Zahlen im Text = Zahlen im Bild, gleiche Rundung.
-- Tempo: rund 2,7 Wörter pro Sekunde (gemessen an zwei fertigen Videos). 90 Wörter pro Szene sind die Obergrenze; darüber teilen.
+- Tempo: rund 2,8 Wörter pro Sekunde (gemessen an drei fertigen Videos: 2,7 bis 2,9). 90 Wörter pro Szene sind die Obergrenze; darüber teilen.
 - Bei Aufgaben eine ausdrückliche Pause-Aufforderung („Pause the video for a moment and …“), danach im Bild ein Pause-Hinweis.
 - Intro: worum es geht und was man danach kann, ohne das Ergebnis zu verraten. Outro: eine Merkregel oder der Hinweis, wo es im Kurs weitergeht. Kein „In this video we will …“, kein „I hope this helps“.
 - Anrede: direkt („you“), freundlich, sachlich. Keine Witze über die Zuschauer.

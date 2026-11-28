@@ -85,6 +85,24 @@ Hinweise: genau **ein** gesetzter Fehler, sonst wird es Rätselraten. Korrekturz
 
 Hinweise: Prüfungsreihenfolge und Merkmale aus der Quelle des Kurses übernehmen, nicht frei formulieren; Normen am Originaltext prüfen. Höchstens fünf Prüfschritte. `refs` verbindet jeden Schritt mit den Sätzen des Sachverhalts.
 
+## Herleitung (`herleitung.html`)
+
+**Wofür:** Formeln und Modelle, bei denen man sehen soll, *warum* das Ergebnis so ist (Portfoliovarianz und Diversifikation, Leverage-Effekt, Zinseszins, Elastizitäten, Break-even). Für Zuschauer, die beeindruckende Mathe sehen sollen, ohne den Faden zu verlieren.
+
+| Szene | Bild | Sprechtext-Kern |
+|---|---|---|
+| Intro | Avatar | ein Rätsel mit Alltagsbezug, Ergebnis nicht verraten |
+| Angaben | Karten mit beschrifteten Werten, Punkte im Diagramm | alle Größen einführen, die später vorkommen; die Aufgabe |
+| (Begriffe) | z. B. kleine Verlaufsdiagramme, Balken | nur wenn es kein Übungsblatt vorher gibt: Gewichte, Korrelation o. Ä. erklären |
+| Herleitung | Formel baut sich Term für Term auf, Schlüsselterm leuchtet | jeden Term in Worten, dann sagen, welcher die Geschichte trägt |
+| Spezialfall | Parameter einsetzen, Formel fällt zusammen (z. B. binomische Formel), Kurve zeichnet sich | was in diesem Fall passiert und warum das langweilig ist |
+| Sweep | Regler läuft, Kurvenschar mit Geisterkurven, Gewinn als Pfeil | was sich ändert, während der Parameter läuft |
+| Ergebnis | Formel mit eingesetzten Zahlen, Markierung auf der Kurve, Zoom auf die entscheidende Stelle, Vergleichskarte | das überraschende Ergebnis mit Zahl, Fachbegriff erklären |
+| Kontrollfrage, Antwort | Frage mit Pause-Hinweis, dann Bedingung und Gegenbeispiel im Diagramm | Grenze des Ergebnisses |
+| Outro | Avatar | Merkregel |
+
+Hinweise: Formeln mit KaTeX (`E.tex`), im Bild dieselbe Notation wie im Kapitel. Das Diagramm ist eine Kurvenschar `point(p, s)` mit Parameter `p` und Kurvenposition `s`; der Zoom zeigt Unterschiede, die im vollen Diagramm nur wenige Pixel ausmachen (2,85 % gegen 3 %). Spezialfälle mit extremen Parameterwerten (ρ = −1) als Grenzfall benennen und danach zu einem realistischen Wert zurückkehren. Vollständiges Beispiel mit Begriffsszene: `beispiele/portfolio.html` (Finance Master Kap. 6, 3:13, 9 Credits).
+
 ## Folienvideo (ohne Animation)
 
 **Wofür:** schnelle Videos, wenn MARP-Folien schon existieren oder die Zahl der Schritte klein ist.

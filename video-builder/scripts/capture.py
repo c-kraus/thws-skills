@@ -3,12 +3,12 @@
 Usage (always with python3 -I):
   python3 -I capture.py ANIM.html check  OUTDIR             end frame of every scene, contact sheet, layout warnings
   python3 -I capture.py ANIM.html stills OUTDIR "s,t" ...   one PNG per (scene, time)
-  python3 -I capture.py ANIM.html clips  OUTDIR [scene ...]  one MP4 per scene (30 fps, H.264, 1920x1080)
+  python3 -I capture.py ANIM.html clips  OUTDIR [scene ...]  one MP4 per scene (30 fps, H.264, 1920x1080) + OUTDIR/scenes.json
 
 Needs: Python Playwright, Google Chrome (system install), ffmpeg on PATH.
 The animation must define window.render(scene, t) and window.SCENES (see assets/anim/engine.js).
 """
-import math, os, pathlib, shutil, subprocess, sys
+import json, math, os, pathlib, shutil, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 CHROME = os.environ.get("CHROME_PATH", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -75,6 +75,11 @@ def main():
                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", str(mp4))
                 shutil.rmtree(fdir)
                 print(f"{name}: {n + 1} frames, {dur} s -> {mp4}", flush=True)
+            # timing for studio.py: clip length and end of the last motion per clip
+            tj = out / "scenes.json"
+            timing = json.loads(tj.read_text()) if tj.exists() else {}
+            timing.update({scenes[s]["name"]: {"dur": scenes[s]["dur"], "last": scenes[s].get("last")} for s in want})
+            tj.write_text(json.dumps(timing, indent=1))
         else:
             sys.exit(f"unknown mode {mode!r}\n" + __doc__)
         br.close()

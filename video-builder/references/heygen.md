@@ -40,6 +40,7 @@ Standbild (Folie) mit Stimme: wie `video`, aber `"type": "image"` und ohne `play
 
 - Geklonte Stimmen (Instant Clone) mit Engine `heygen_voice`, Modell `heygen-voice-1`.
 - **Englisch immer mit `locale: "en-GB"`**. Ohne Locale spricht die Klon-Stimme mit deutlich stärkerem deutschem Akzent; im A/B/C/D-Vergleich (2026-11) war britisches Englisch klar am besten. Ähnlichkeit auf dem Standard des Klons lassen.
+- Tempo: gemessen 2,7 bis 2,9 Wörter pro Sekunde (Portfolio-Video 2,86). `words_per_second` in `cast.json` steht auf 2,8; `studio.py` rechnet für die Warnung zur letzten Bewegung mit 8 % schnellerer Stimme.
 - Deutsch: bisher nicht getestet. Erst einen kurzen Testclip (mit Freigabe) machen und dabei ohne Locale und mit `de-DE` vergleichen.
 - `voice_id` immer explizit übergeben, auch wenn die Avatar-Gruppe eine Standardstimme hat; eine gelöschte Standardstimme führt sonst zu 404.
 
@@ -56,6 +57,7 @@ Standbild (Folie) mit Stimme: wie `video`, aber `"type": "image"` und ohne `play
 | Testclip Avatar | 15 s | ca. 4 |
 | Folienvideo mit 2 Avatar-Szenen | 2:53 | ca. 9 |
 | Animationsvideo mit 2 Avatar-Szenen | 2:18–2:27 | 6–9 |
+| Herleitung (Portfolio), 2 Avatar-Szenen, 8 Clips | 3:13 | 9 |
 
 Faustregel im Skript: 3 Credits pro Minute (`credits_per_minute` in `cast.json`). Avatar-Szenen sind der teure Teil; reine Stimmszenen kosten wenig.
 

@@ -16,6 +16,7 @@
   const LOC = document.documentElement.lang || 'en-GB';
   const items = [];          // every element created via el()
   const resetHooks = [];
+  const afterHooks = [];      // run after every render(), e.g. to redraw an SVG chart from state
   const SC = [];
 
   // ---------- numbers ----------
@@ -94,6 +95,8 @@
   // scene(name, dur, tweens): dur is the clip length in seconds; narration may run longer, the last frame holds
   function scene(name, dur, tw) { SC.push({ name, dur, tw }); return SC.length - 1; }
   function onReset(fn) { resetHooks.push(fn); }
+  // afterRender(fn): fn() runs at the end of every render(); use it to draw SVG charts from state set by tweens
+  function afterRender(fn) { afterHooks.push(fn); }
   function reset() {
     for (const e of items) {
       e.style.opacity = e._base.opacity; e.style.transform = e._base.transform; e.style.background = '';
@@ -110,6 +113,7 @@
         if (i < s) tw.fn(1);
         else if (t >= tw.start) tw.fn(clamp((t - tw.start) / tw.dur));
       }
+    afterHooks.forEach(f => f());
   }
   // check(): layout warnings for the current frame (visible elements only)
   function check() {
@@ -125,11 +129,19 @@
     return out;
   }
   function start() {
-    g.render = render; g.SCENES = SC.map(s => ({ name: s.name, dur: s.dur }));
+    // last = end of the last tween in the scene; studio.py warns when it sits too close to the end of the narration
+    g.render = render; g.SCENES = SC.map(s => ({ name: s.name, dur: s.dur, last: Math.max(0, ...s.tw.map(w => w.start + w.dur)) }));
     const q = new URLSearchParams(location.search);
     render(+(q.get('s') ?? SC.length - 1), +(q.get('t') ?? 999));
   }
 
-  g.E = { stage, el, line, centre, centreAt, fmt, clamp, ease, lerp, T, fade, fadeOut, dim, slideIn, growX, growY, count, type, setHTML,
+  // tex(parent, cls, src, css): element with a KaTeX formula (needs katex.min.js/.css in the page)
+  function tex(parent, cls, src, css, opt) {
+    const e = el(parent, cls, '', css, opt);
+    if (g.katex) g.katex.render(src, e, { throwOnError: false }); else e.textContent = src;
+    return e;
+  }
+
+  g.E = { stage, el, tex, afterRender, line, centre, centreAt, fmt, clamp, ease, lerp, T, fade, fadeOut, dim, slideIn, growX, growY, count, type, setHTML,
     flash, mark, move, place, pulse, pop, flip, rotate, draw, addClass, call, scene, onReset, render, check, start };
 })(window);
