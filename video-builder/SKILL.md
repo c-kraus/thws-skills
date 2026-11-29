@@ -1,6 +1,6 @@
 ---
 name: video-builder
-description: "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Six formats with their own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons on a balance, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step legal or rule test), Herleitung (derivation: formula built term by term with KaTeX, special case, parameter sweep over a family of curves, zoom on the result); plus a quick slide video from MARP stills. Avatar cast with several looks per person and an optional second person for dialogues, kept in a local file outside the repo. Workflow: source → format → storyboard (approved) → animation → check sheet → clips → upload → studio plan with cost estimate and timing warnings → render only after confirmation → AI disclosure label and final check → MP4. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Video zur Aufgabe', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'erklär das im Video', 'Video zu Exercise X', 'Herleitung als Video', 'Mathe mit Animation', also when the user wants calculation steps, concepts or trade-offs from a chapter or tutorial explained on video."
+description: "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Six formats with their own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons on a balance, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step legal or rule test), Herleitung (derivation: formula built term by term with KaTeX, special case, parameter sweep over a family of curves, zoom on the result); plus a quick slide video from MARP stills. Avatar cast with several looks per person and an optional second person for dialogues, kept in a local file outside the repo. Workflow: source → format → storyboard (approved) → animation → check sheet → clips → upload → studio plan with cost estimate and timing warnings → render only after confirmation → AI disclosure label and final check → MP4 → optional upload to Nextcloud with a public link to embed in Moodle or Quarto. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Video zur Aufgabe', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'erklär das im Video', 'Video zu Exercise X', 'Herleitung als Video', 'Mathe mit Animation', 'Video in Nextcloud', 'Video einbinden', also when the user wants calculation steps, concepts or trade-offs from a chapter or tutorial explained on video."
 ---
 
 # Video Builder
@@ -19,6 +19,7 @@ Zwei Grundsätze tragen alles:
 | HeyGen-Connector | Tools `mcp__…__create_video_from_studio` vorhanden | Connector-Karte anbieten (`suggest_connectors`), nicht selbst anmelden |
 | Besetzung | `~/.config/thws-video/cast.json` | aus [references/cast.example.json](references/cast.example.json) anlegen; IDs mit `list_avatar_groups`, `list_avatar_looks`, `list_voices` holen und mit der Lehrperson abstimmen |
 | Chrome, Playwright, ffmpeg | `python3 -I -c "import playwright"`, `ffmpeg -version` | Chrome-Pfad per `CHROME_PATH` setzen |
+| Nextcloud (optional, für die Ablage) | `python3 -I scripts/nextcloud.py check` | `nextcloud.py login`, die Lehrperson meldet sich im Browser selbst an |
 
 Die Besetzung enthält Avatar- und Voice-IDs und bleibt **lokal**. Dieses Repo ist öffentlich: keine IDs, keine Kontodaten in Skill-Dateien, Commits oder Beispielen.
 
@@ -105,7 +106,17 @@ Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als
 
 ### 8. Ablage
 
-Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren, bei Wunsch eine Kopie nach `~/Downloads`. Videos kommen **nicht** in Git-Repos. Die Lehrperson lädt sie auf ihre Videoplattform; den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen.
+Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren. Videos kommen **nicht** in Git-Repos.
+
+Ist Nextcloud eingerichtet (`~/.config/thws-video/nextcloud.json` existiert), lädt man das fertige Video mit Hinweis hoch:
+
+```bash
+python3 -I <skill>/scripts/nextcloud.py upload <final>.mp4 --dir <Kurs> --note storyboard.md
+```
+
+Das Skript legt `Lehrvideos/<Kurs>/` an, lädt hoch (gleicher Name überschreibt, der Link bleibt) und erzeugt einen schreibgeschützten öffentlichen Link oder nimmt den vorhandenen. Der Direktlink endet auf `/download/<datei>.mp4`: Moodle zeigt dafür seinen Player, in HTML und Quarto geht er als `<video controls preload="metadata" src="…">`. Mit `--expire JJJJ-MM-TT` läuft ein neuer Link ab, z. B. zum Semesterende. Ein öffentlicher Link heißt: Wer ihn hat, sieht das Video. Ein Ablaufdatum nur auf Wunsch der Lehrperson setzen, denn danach ist das Video in Moodle tot.
+
+Einrichtung einmalig mit `nextcloud.py login`: Der Browser öffnet die Nextcloud-Anmeldung, die Lehrperson meldet sich selbst an und gewährt den Zugriff, das App-Passwort geht direkt in den macOS-Schlüsselbund. Nie selbst Zugangsdaten eingeben. `nextcloud.py check` prüft die Verbindung. Ohne Nextcloud lädt die Lehrperson das Video auf ihre Videoplattform. Den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen. Links mit Token gehören nicht in öffentliche Repos.
 
 ## Avatare und Abwechslung
 
