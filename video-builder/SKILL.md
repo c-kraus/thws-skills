@@ -51,6 +51,8 @@ Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage
 - Vorwissen klären: Gibt es ein Übungsblatt oder Kapitel, das die Zuschauer vorher kennen? Wenn nicht, muss das Video sich selbst erklären. Dann jede Größe und jeden Begriff im Sprechtext einführen, bevor er benutzt wird (z. B. Standardabweichung als Risiko, Korrelation, MVP), und Werte im Bild beschriften, nicht nur als Zahl zeigen.
 - Fachliche Prüfung am besten von einem Subagenten mit `accounting-qa`, der Storyboard und Kapitel unabhängig liest. Im Portfolio-Video fand er keine Rechenfehler, aber elf unsaubere Formulierungen, z. B. „zero correlation = no connection“ (Unkorreliertheit ist nicht Unabhängigkeit) oder „safe fund“ (klingt nach risikoloser Anlage).
 
+- Dichte prüfen: neue Begriffe, Größen und Gedankenschritte je Minute zählen und im Storyboard nennen (z. B. „9 neue Begriffe in 4:30“). Mehr als etwa zwei neue Begriffe pro Minute, mehrere Szenen hintereinander ohne Rückgriff aufs Beispiel oder ein Video über 3 Minuten sind Warnzeichen. Dann bei der Freigabe **ausdrücklich fragen**, ob es zu dicht ist, und Alternativen anbieten: kürzen, eine Wiederholungs- oder Beispielszene einbauen, Sprechpausen zulassen oder auf zwei Videos teilen.
+
 Storyboard der Lehrperson zeigen und **auf Freigabe warten**. Änderungen jetzt sind billig, nach dem Rendern kosten sie Credits.
 
 ### 3. Animation bauen

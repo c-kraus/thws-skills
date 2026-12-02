@@ -4,6 +4,7 @@ Quelle: `<pfad/zur/datei.qmd>`, <Abschnitt oder Aufgabe>
 Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Herleitung | Essay | Folienvideo>
 Besetzung: <Person>/<Look Intro>, <Person>/<Look Outro> · Sprache <en (en-GB) | de> · 16:9, 1080p
 Länge: ca. <m:ss> · geschätzte Credits: ca. <n>
+Dichte: <n neue Begriffe / Gedankenschritte in m:ss; bei der Freigabe gefragt: zu dicht? ja/nein>
 Vorwissen: <Übungsblatt/Kapitel vorher bekannt | nichts vorher, Video erklärt sich selbst>
 
 ## Die Idee
