@@ -85,3 +85,19 @@ Eigene Zustände, die `reset()` nicht kennt (z. B. `maxHeight`, Drehwinkel), mit
 CSS-Klassen: `.eh` (Titel in Versalien), `.rule` (oranger Strich), `.esub`, `.def` (Definition/Zitat kursiv), `.qmark`, `.src`, `.word`, `.small`, `.veil` (Schleier, mit `E.growY` herablassen), `.bubble` (Denkblase), `.parrow` (Papierpfeil, mit `E.growX`; Richtung über `style.rotate`).
 
 Feste Schräglage immer über die CSS-Eigenschaft `rotate` (`o.rot`), nicht über `transform`: Tweens überschreiben `transform`, `rotate` bleibt stehen. Große Gruppen für `zoom` als `el(null, 'grp', '', null, {visible: true})` anlegen und mit `[0, y, s]` statt negativem x verschieben, sonst meldet `check` den Rahmen der Gruppe als außerhalb des Bildes.
+
+### Zwei Sprachen, Zeiten aus dem Sprechtext (Muster aus dem Non-Identity-Video)
+
+Für EN und DE die Tableaus in eine gemeinsame Datei (z. B. `nonid.js`) legen; jede Sprachfassung ist eine kleine HTML-Datei mit `lang`, Bildtexten (`TXT.img`), dem Sprechtext je Clip (`TXT.say`, aus dem Storyboard erzeugt, damit Plan und Animation denselben Text haben) und Stichwörtern (`TXT.cue`: Schlüssel → Wortanfang im Sprechtext, `"ask#2"` = zweites Vorkommen). Eine Hilfsfunktion rechnet daraus Zeiten:
+
+```js
+function sc(name) {                       // per clip: duration and cue times from the narration
+  const words = TXT.say[name].split(/\s+/).map(norm);
+  const narr = words.length / WPS, limit = narr / 1.08 - 1.2;      // last motion ends 1.2 s before a fast voice
+  const at = (key, d) => clamp(indexOf(words, TXT.cue[name][key]) / WPS / 1.04, .3, limit - d);
+  return { dur: narr - .6, tw: (key, d, fn, off = 0) => T(at(key, d) + off, d, fn) };
+}
+// s.tw('dent', .6, pop(dent))  -> the star pops when the voice says "dent" / "verbeulen"
+```
+
+So passen sich Cliplängen und Bewegungen beider Sprachen von selbst an; `WPS` je Sprache setzen (EN 2,8, DE 2,3). Elemente mit langer Übersetzung (Zitat) an einer Kante verankern (`bottom`), nicht beim Aufbau messen: Beim Aufbau ist die Webschrift oft noch nicht geladen. Farben für `.bar` u. ä. über CSS-Klassen setzen; `background: var(--…)` im Inline-Style von `el()` ging verloren.

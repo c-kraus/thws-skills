@@ -10,6 +10,7 @@ PLAN.json:
 {
   "title": "BUA1 Tutorial 2 – Exercise 3",
   "lang": "en",                         # en -> the person's English locale (en-GB), de -> none
+  "locale": "en-US",                    # optional: overrides the cast locale (check get_video_voice_capabilities: heygen_voice has none for German)
   "format": "rechenweg",                # picks the look whose "formats" list contains it
   "assets": "clips/assets.json",        # optional, written by upload.py
   "scenes": [
@@ -72,12 +73,13 @@ def main():
 
     def voice(p):
         vs = {"engine_settings": p["voice_engine"]}
-        loc = p.get("locales", {}).get(plan.get("lang", "en"))
+        loc = plan.get("locale") or p.get("locales", {}).get(plan.get("lang", "en"))
         if loc:
             vs["locale"] = loc
         return vs
 
-    wps = d.get("words_per_second", 2.8)
+    # measured 2026-12: English (en-GB) 2.7-2.9 words/s, German (no locale) 2.33 words/s; plan may override
+    wps = plan.get("words_per_second") or (2.3 if plan.get("lang") == "de" else d.get("words_per_second", 2.8))
     fast = wps * 1.08          # the clone sometimes speaks faster (measured 2.7 to 2.9 words/s)
     timing = {}                # clips/scenes.json from capture.py: end of the last motion per clip
     for sc in plan["scenes"]:
