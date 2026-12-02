@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- Format: Essay (concepts, thinkers, thought experiments; paper collage on warm paper).
+     Arc: title -> the usual view vs the thinker's turn -> everyday case -> thought experiment -> the surprise -> term + definition
+     -> quote -> what it means for your own work. One idea per tableau, one or two cut-outs, lots of empty paper.
+     Copy engine.js, engine.css, essay.js, essay.css next to this file. Edit CONFIG for the text cards;
+     the tableaux (people, cake, veil, bars) are the worked example (Values ch. 6, Rawls) and get replaced per topic,
+     reusing the building blocks of essay.js. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<link rel="stylesheet" href="essay.css">
+<style>
+  .grp { left: 0; top: 0; width: 1920px; height: 1080px; }
+  .bar { width: 76px; box-sizing: border-box; }
+  .bar.rich { background: var(--ink); }
+  .bar.mid { background: var(--stone); }
+  .bar.poor { background: var(--cream); }
+  .bar.hot { background: var(--o); }
+  .val { font-size: 30px; font-weight: 600; width: 120px; text-align: center; }
+  .sw { width: 38px; height: 38px; }
+  .leg { font-size: 30px; white-space: nowrap; font-variant-numeric: normal; }
+  .card { width: 200px; height: 280px; background: var(--ink); color: var(--cream); display: flex; align-items: center;
+    justify-content: center; font-size: 44px; font-weight: 800; letter-spacing: .03em; border: 0; border-radius: 14px; padding: 0; }
+  .card.o { background: var(--o); color: #fff; }
+  .sys { font-size: 38px; padding: 26px 44px; }
+</style></head><body>
+<div id="stage"></div>
+<script src="engine.js"></script>
+<script src="essay.js"></script>
+<script>
+// ===================== CONFIG =====================
+const CONFIG = {
+  title: 'The veil of ignorance',
+  sub: 'John Rawls · <i>A Theory of Justice</i> · 1971',
+  term: 'Maximin',
+  definition: 'Choose the order in which the worst position is as good as possible.',
+  quote: 'The principles of justice are chosen behind a veil of ignorance.',
+  source: 'John Rawls, <i>A Theory of Justice</i> (1971), § 3',
+  // thought experiment from the chapter: utility points, no unit; shares of the roles
+  roles: [['rich', 'rich', '10%'], ['mid', 'middle class', '60%'], ['poor', 'poor', '30%']],
+  shares: [.1, .6, .3],
+  orders: { A: [300, 110, 5], B: [120, 90, 80], C: [70, 70, 70] },
+};
+// ==================================================
+const { el, T, fade, fadeOut, dim, slideIn, pop, flip, growX, setHTML, addClass, pulse, line, draw, centreAt, fmt, call } = E;
+const { person, tag, cutout, drop, swing, away, tilt, nod, wobble, rise, zoom } = P;
+const avg = v => v.reduce((s, x, i) => s + x * CONFIG.shares[i], 0);
+
+// ---------- e01 title ----------
+const title = el(null, 'eh', CONFIG.title, { top: '390px' });
+const rule = el(null, 'rule', '', { left: '890px', top: '512px' });
+const sub = el(null, 'esub', CONFIG.sub, { top: '556px' });
+
+// ---------- e02 good or evil ----------
+const q = tag(null, '?', { x: 960, y: 470, cls: 'o', css: { fontSize: '90px', padding: '6px 40px' }, rot: -4 });
+const hobbes = person(null, { x: 1400, y: 800, h: 340, acc: 'horns', label: 'Thomas Hobbes' });
+const rousseau = person(null, { x: 520, y: 800, h: 340, acc: 'halo', fill: 'stone', label: 'Jean-Jacques Rousseau' });
+const plain = person(null, { x: 960, y: 820, h: 380 });
+const t1 = tag(null, 'reasonable', { x: 640, y: 420, rot: -5 });
+const t2 = tag(null, 'keen on their own advantage', { x: 1350, y: 380, cls: 'k', rot: 4 });
+
+// ---------- e03 cake ----------
+const R = 190, CX = 960, CY = 560;
+const half = side => `<svg width="${R + 10}" height="${2 * R + 20}" viewBox="${side < 0 ? -5 : -5} -10 ${R + 10} ${2 * R + 20}">
+  <path d="${side < 0 ? `M${R} 0 A${R} ${R} 0 0 0 ${R} ${2 * R} Z` : `M0 0 A${R} ${R} 0 0 1 0 ${2 * R} Z`}" fill="var(--cream)" stroke="var(--stone)" stroke-width="14"/>
+  ${[0.25, 0.5, 0.75].map(f => `<circle cx="${side < 0 ? R - 70 : 70}" cy="${2 * R * f}" r="16" fill="var(--o)"/>`).join('')}</svg>`;
+const cakeL = cutout(null, half(-1), { css: { left: (CX - R - 5) + 'px', top: (CY - R - 10) + 'px' } });
+const cakeR = cutout(null, half(1), { css: { left: (CX - 5) + 'px', top: (CY - R - 10) + 'px' } });
+const cutLine = line(CX, CY - R - 30, CX, CY + R + 30, { stroke: 'var(--ink)', width: 5 });
+const knife = cutout(null, `<svg width="60" height="340" viewBox="0 0 60 340"><path d="M18 0 L42 0 L42 210 L18 230 Z" fill="#cfd3d6" stroke="var(--cream)" stroke-width="6" paint-order="stroke"/>
+  <rect x="12" y="228" width="36" height="112" rx="10" fill="var(--ink)"/></svg>`, { css: { left: (CX - 30) + 'px', top: '40px' } });
+const kidL = person(null, { x: 470, y: 860, h: 240, fill: 'stone' });
+const kidR = person(null, { x: 1450, y: 860, h: 240, fill: 'stone' });
+const bubL = el(null, 'bubble cut', '?'); centreAt(bubL, 520, 470);
+const bubR = el(null, 'bubble cut', '?'); centreAt(bubR, 1500, 470);
+
+// ---------- e04 veil ----------
+const me = person(null, { x: 760, y: 860, h: 360 });
+const unknown = [['class', 560, 330, -6], ['gender', 980, 300, 5], ['talents', 520, 610, 4], ['health', 1010, 560, -4]]
+  .map(([w, x, y, r]) => tag(null, w, { x, y, rot: r }));
+const veil = el(null, 'veil', '', { left: '400px', top: '190px', width: '740px', height: '720px' });
+const veilLab = el(null, 'word', 'You do not know', { left: '400px', width: '740px', top: '920px', textAlign: 'center' });
+const known = [['how society and the economy work', 1490, 420, 3], ['goods are scarce', 1490, 590, -3]]
+  .map(([w, x, y, r]) => tag(null, w, { x, y, rot: r, cls: 'k' }));
+const knownLab = el(null, 'word', 'You do know', { left: '1190px', width: '600px', top: '230px', textAlign: 'center' });
+
+// ---------- e05–e07 choose an order ----------
+const chart = el(null, 'grp', '', null, { visible: true });
+const head = el(chart, 'word', 'Choose a society', { left: '150px', top: '150px' });
+const BASE = 790, K = 1.4, GX = { A: 760, B: 1080, C: 1400 }, OFF = [-90, 0, 90];
+const legend = CONFIG.roles.map(([cls, name, share], i) => {
+  const row = el(chart, 'leg', `<span class="sw cut bar ${cls}" style="display:inline-block;vertical-align:-6px;margin-right:16px"></span>${name} · ${share}`,
+    { left: '150px', top: (330 + i * 70) + 'px' });
+  return row;
+});
+const note = el(chart, 'small', 'points = utility, no unit', { left: '150px', top: '560px' });
+const groups = Object.fromEntries(Object.entries(CONFIG.orders).map(([k, vals]) => {
+  const bars = vals.map((v, i) => {
+    const h = Math.max(6, v * K), x = GX[k] + OFF[i];
+    const b = el(chart, `bar cut ${CONFIG.roles[i][0]}`, '', { left: (x - 38) + 'px', top: (BASE - h) + 'px', height: h + 'px' });
+    const lab = el(chart, 'val', fmt(v), { left: (x - 60) + 'px', top: (BASE - h - 46) + 'px' });
+    return { b, lab };
+  });
+  const name = tag(chart, 'Order ' + k, { x: GX[k], y: BASE + 58, rot: k === 'B' ? 2 : -2 });
+  const a = avg(vals);
+  const av = tag(chart, `average ${fmt(a, a % 1 ? 1 : 0)}`, { x: GX[k], y: BASE + 150, css: { fontSize: '28px' } });
+  return [k, { bars, name, av }];
+}));
+const drawCard = el(null, 'card cut', '?'); centreAt(drawCard, 1680, 430);
+
+// ---------- e07 maximin ----------
+const term = el(null, 'eh', CONFIG.term, { left: '1060px', width: '760px', top: '250px' });
+const rule2 = el(null, 'rule', '', { left: '1370px', top: '372px' });
+const def = el(null, 'def', CONFIG.definition, { left: '1080px', width: '720px', top: '430px', fontSize: '44px' });
+const beats = tag(null, 'B beats C for every role', { x: 1440, y: 760, cls: 'k', rot: -2 });
+
+// ---------- e08 quote ----------
+const qm = el(null, 'qmark', '“'); centreAt(qm, 960, 290);
+const quote = el(null, 'def', CONFIG.quote, { top: '420px' });
+const src = el(null, 'src', CONFIG.source, { top: '620px' });
+
+// ---------- e09 design method ----------
+const sys = tag(null, 'algorithm: allocates university places', { x: 860, y: 230, cls: 'k sys', rot: -1 });
+const APP = [560, 860, 1160];
+const arrows = APP.map(x => { const a = el(null, 'parrow cut', '', { width: '200px', left: x + 'px', top: '290px' }); a.style.rotate = '90deg';
+  a.style.transformOrigin = '0 50%'; return a; });
+const apps = APP.map((x, i) => person(null, { x, y: 900, h: 260, fill: i === 1 ? 'stone' : 'ink' }));
+const veil2 = el(null, 'veil', '', { left: '380px', top: '560px', width: '960px', height: '400px' });
+const bub = el(null, 'bubble cut', 'Would I accept<br>this rule?', { fontSize: '38px' }); centreAt(bub, 1590, 560);
+
+// ---------- scenes (durations = clip length; narration may run a little longer, the last frame holds) ----------
+E.scene('e01_title', 7, [T(.3, 1.0, drop(title, -300, -3)), T(1.3, .7, growX(rule)), T(1.9, .8, fade(sub))]);
+
+E.scene('e02_good_or_evil', 18, [
+  ...[title, rule, sub].map(e => T(.2, .6, fadeOut(e))),
+  T(1.0, .9, drop(q)),
+  T(5.8, 1.0, swing(hobbes, 700, 8)), T(7.3, 1.0, swing(rousseau, -700, -8)), T(8.3, .8, nod(rousseau.head, 7)),
+  T(9.2, .9, away(hobbes, 900)), T(9.3, .9, away(rousseau, -900)), T(9.4, .8, away(q, 0, -700)),
+  T(10.4, 1.0, drop(plain, -500, 4)), T(12.0, .8, drop(t1, -300, -8)), T(13.4, .8, drop(t2, -300, 8)), T(14.6, 1.0, nod(plain.head, 6))]);
+
+E.scene('e03_cake', 14, [
+  ...[plain, t1, t2].map((e, i) => T(.2 + i * .1, .8, away(e, 0, 900))),
+  T(1.4, 1.0, drop(cakeL, -500, 0)), T(1.4, 1.0, drop(cakeR, -500, 0)),
+  T(2.6, .9, swing(kidL, -600)), T(2.8, .9, swing(kidR, 600, 8)),
+  T(4.8, .8, drop(knife, -400, 0)), T(6.2, 1.2, draw(cutLine)),
+  T(8.2, 1.0, call(p => { const d = 46 * E.ease(p); cakeL.style.transform = `translateX(${-d}px)`; cakeR.style.transform = `translateX(${d}px)`; })),
+  T(8.2, .6, fadeOut(knife)), T(8.4, .6, fadeOut(cutLine)),
+  T(9.6, 1.0, tilt(kidL.head, 0, 10)), T(11.4, .7, pop(bubL)), T(12.0, .7, pop(bubR)), T(12.2, 1.0, tilt(kidR.head, 0, -10))]);
+
+E.scene('e04_veil', 14, [
+  ...[cakeL, cakeR, kidL, kidR, bubL, bubR].map((e, i) => T(.2 + i * .05, .8, away(e, 0, 1000))),
+  T(.6, 1.0, drop(me, -500, 3)),
+  ...unknown.map((e, i) => T(1.4 + i * .35, .7, drop(e, -300, 10))),
+  T(5.0, 1.6, E.growY(veil)), T(6.0, .8, fade(veilLab)),
+  ...unknown.map((e, i) => T(7.0 + i * .9, .8, wobble(e, 6))),
+  T(11.4, .7, fade(knownLab)), T(12.0, .7, drop(known[0], -300, 6)), T(12.8, .7, drop(known[1], -300, -6))]);
+
+const ord = k => groups[k];
+E.scene('e05_choose', 19, [
+  ...[me, veil, veilLab, knownLab, ...unknown, ...known].map(e => T(.2, .7, fadeOut(e))),
+  T(.9, .8, fade(head)), ...legend.map((e, i) => T(2.0 + i * .5, .6, slideIn(e, -40))), T(3.8, .6, fade(note)),
+  ...ord('A').bars.flatMap(({ b, lab }, i) => [T(6.8 + i * 2.0, 1.0, rise(b)), T(7.5 + i * 2.0, .5, fade(lab))]),
+  T(6.4, .7, drop(ord('A').name, -200, -6)),
+  T(12.6, .7, drop(ord('B').name, -200, 6)),
+  ...ord('B').bars.flatMap(({ b, lab }, i) => [T(13.2 + i * .7, .8, rise(b)), T(13.7 + i * .7, .5, fade(lab))]),
+  T(16.6, .7, drop(ord('C').name, -200, -6)),
+  ...ord('C').bars.flatMap(({ b, lab }, i) => [T(17.0 + i * .2, .7, rise(b)), T(17.4 + i * .2, .4, fade(lab))])]);
+
+E.scene('e06_turn', 13, [
+  ...['A', 'B', 'C'].map((k, i) => T(1.2 + i * .3, .6, slideIn(ord(k).av, 0, 30))),
+  T(3.4, .8, wobble(ord('A').av, 5)), T(3.4, .1, addClass(ord('A').av, 'o')),
+  T(5.4, .9, drop(drawCard, -500, 12)),
+  T(7.3, .1, setHTML(drawCard, 'POOR')), T(7.3, .1, addClass(drawCard, 'o')), T(7.3, .7, flip(drawCard)),
+  ...['A', 'B', 'C'].map((k, i) => T(8.3 + i * .15, .1, addClass(ord(k).bars[2].b, 'hot'))),
+  T(9.4, .8, pulse(ord('A').bars[2].lab, .5)),
+  T(10.8, .8, pulse(ord('B').bars[2].lab, .5)), T(10.8, .1, addClass(ord('B').name, 'o'))]);
+
+E.scene('e07_maximin', 14, [
+  T(.2, .5, fadeOut(drawCard)), T(.2, .5, fadeOut(head)),
+  T(.3, 1.3, zoom(chart, [0, 0, 1], [0, 170, .66])),
+  T(1.4, 1.0, drop(term, -300, -3)), T(2.3, .7, growX(rule2)), T(3.0, 1.0, slideIn(def, 0, 30)),
+  T(7.2, .8, wobble(ord('B').name, 6)),
+  T(9.8, .8, drop(beats, -300, 6))]);
+
+E.scene('e08_quote', 8.5, [
+  ...[chart, term, rule2, def, beats].map(e => T(.2, .7, fadeOut(e))),
+  T(1.0, .9, drop(qm, -300, 0)), T(1.6, 1.2, slideIn(quote, 0, 30)), T(3.0, .8, fade(src))]);
+
+E.scene('e09_design', 12.5, [
+  ...[qm, quote, src].map(e => T(.2, .6, fadeOut(e))),
+  T(2.0, .9, drop(sys, -300, -4)),
+  ...arrows.map((a, i) => T(3.4 + i * .2, .7, growX(a))),
+  ...apps.map((a, i) => T(4.6 + i * .3, .8, drop(a, -400, i % 2 ? 5 : -5))),
+  T(7.2, 1.5, E.growY(veil2)),
+  T(9.0, .8, pop(bub))]);
+
+E.start();
+</script>
+</body></html>

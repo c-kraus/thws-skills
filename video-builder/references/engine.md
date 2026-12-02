@@ -64,3 +64,24 @@ Eigene Zustände, die `reset()` nicht kennt (z. B. `maxHeight`, Drehwinkel), mit
 - **`.one` für Einzeiler** (Badges, Hinweise): `check` meldet, wenn der Text nicht in seine Box passt.
 - **Tabellenziffern nur für Zahlen.** Inter verbreitert sonst Bindestriche in Überschriften; `engine.css` schaltet sie für Titel und Labels ab.
 - **Gruppen skalieren statt neu setzen.** Für „Konto A rückt zur Seite, Konto B kommt“ beide Konten in eigene Container und mit `place()` bewegen.
+
+## Bausteine für das Format Essay (`essay.js`, `essay.css`)
+
+`essay.js` nach `engine.js` laden, `essay.css` nach `engine.css`. Es stellt `P` bereit:
+
+| Funktion | Zweck |
+|---|---|
+| `person(parent, {x, y, h, fill, acc, label, rot})` | Piktogramm-Figur als Papierschnitt; `y` = Füße, `h` = Höhe; `fill`: `ink`, `stone`, `orange`, `cream`; `acc`: `halo`, `horns`, `hat`, `cap`; liefert `.head` und `.body` für Puppenbewegungen |
+| `tag(parent, html, {x, y, cls, rot})` | Papierzettel mit Wort; `cls` `o` (orange) oder `k` (dunkel) |
+| `cutout(parent, html, {x, y, rot})` | beliebiges SVG oder Bild mit Schnittschatten |
+| `drop(e, dy, r)` | fällt herein, federt nach, Drehung legt sich |
+| `swing(e, dx, r)` | wird seitlich hereingeschoben |
+| `away(e, dx, dy)` | wird aus dem Bild geschoben |
+| `tilt(part, a, b)`, `nod(part, amp, n)` | Kopf neigen bzw. nicken/schütteln (Teil wird jedes Frame zurückgesetzt) |
+| `wobble(e, amp)` | kurzes Wackeln statt Hervorhebungsrahmen |
+| `rise(e)` | Balken wächst von unten |
+| `zoom(e, [x,y,s], [x,y,s])` | ganze Szene verschieben und skalieren (wie `place`) |
+
+CSS-Klassen: `.eh` (Titel in Versalien), `.rule` (oranger Strich), `.esub`, `.def` (Definition/Zitat kursiv), `.qmark`, `.src`, `.word`, `.small`, `.veil` (Schleier, mit `E.growY` herablassen), `.bubble` (Denkblase), `.parrow` (Papierpfeil, mit `E.growX`; Richtung über `style.rotate`).
+
+Feste Schräglage immer über die CSS-Eigenschaft `rotate` (`o.rot`), nicht über `transform`: Tweens überschreiben `transform`, `rotate` bleibt stehen. Große Gruppen für `zoom` als `el(null, 'grp', '', null, {visible: true})` anlegen und mit `[0, y, s]` statt negativem x verschieben, sonst meldet `check` den Rahmen der Gruppe als außerhalb des Bildes.

@@ -103,6 +103,33 @@ Hinweise: Prüfungsreihenfolge und Merkmale aus der Quelle des Kurses übernehme
 
 Hinweise: Formeln mit KaTeX (`E.tex`), im Bild dieselbe Notation wie im Kapitel. Das Diagramm ist eine Kurvenschar `point(p, s)` mit Parameter `p` und Kurvenposition `s`; der Zoom zeigt Unterschiede, die im vollen Diagramm nur wenige Pixel ausmachen (2,85 % gegen 3 %). Spezialfälle mit extremen Parameterwerten (ρ = −1) als Grenzfall benennen und danach zu einem realistischen Wert zurückkehren. Vollständiges Beispiel mit Begriffsszene: `beispiele/portfolio.html` (Finance Master Kap. 6, 3:13, 9 Credits).
 
+## Essay (`essay.html`, mit `essay.js` und `essay.css`)
+
+**Wofür:** begriffliche und ethische Inhalte ohne Rechenweg: Denker, Begriffe, Gedankenexperimente, Dilemmata (Werteseminar, Values: Schleier des Nichtwissens, kategorischer Imperativ, Tugend, Verantwortung, Alignment). Stilvorbild sind erzählende Philosophie-Erklärvideos: eine These, ein Alltagsfall, eine Wendung, ein Zitat, ruhige Collage auf Papier.
+
+| Szene | Bild | Sprechtext-Kern |
+|---|---|---|
+| Intro | Avatar | Provokation oder Gedankenspiel in zwei, drei Sätzen; die These anreißen, nicht erklären |
+| Titel | Titel in Versalien, kurzer orangefarbener Strich, Denker · Werk · Jahr | ein Satz: wer, wann, welche Frage |
+| Übliche Sicht | zwei Cut-out-Figuren mit Attribut (Heiligenschein, Hörner …), Fragezeichen | was man gewöhnlich denkt, dann die Wendung des Denkers |
+| Alltagsfall | ein banales Objekt als Papierschnitt (Kuchen, Kaffeetasse, Ampel) und ein, zwei Figuren | der Fall trägt das Argument, noch ohne Fachbegriff |
+| Gedankenexperiment | Figur, Zettel mit Begriffen, ein Bildzeichen für die Idee (z. B. Schleier) | die Methode des Denkers, an den Fall angeschlossen |
+| Probe | einfaches Bild mit Zahlen oder Varianten (Balken, Karten) | die Zuschauer entscheiden lassen, rhetorisch („Which would you pick?“), keine Pause |
+| Wendung | eine Karte wird gezogen, ein Detail leuchtet orange | warum die naheliegende Antwort nicht reicht |
+| Begriff | Begriff in Versalien, Definition kursiv, das Bild klein daneben | Begriff nennen und sofort übersetzen („That is, …“) |
+| Zitat | großes Anführungszeichen, Zitat kursiv, Quelle grau | ein kurzes, wörtliches Zitat mit Fundstelle |
+| Anwendung | Bezug zur eigenen Arbeit (Ingenieurpraxis, Unternehmen, Design) | was man morgen damit anders machen kann |
+| Outro | Avatar | milde Pointe, offene Frage oder Kritik als Ausblick aufs Kapitel |
+
+Hinweise:
+
+- **Bildsprache:** warmer Papiergrund, alles als Papierschnitt mit weißem Rand und Schatten, leicht gedreht. Pro Tableau ein oder zwei Objekte und viel leeres Papier. Orange markiert genau das, worauf es gerade ankommt (die gezogene Karte, die schlechteste Position, der Schleier). Text nur für Titel, Begriff, Definition, Zitat und kurze Zettel.
+- **Bewegung wie auf dem Tisch:** Cut-outs fallen herein (`drop`), werden hereingeschoben (`swing`) und wieder hinausgeschoben (`away`); Köpfe nicken oder neigen sich (`nod`, `tilt`); Gruppen zoomen (`zoom`). Etwa alle 3 bis 5 Sekunden passiert etwas, aber nie zwei Dinge gleichzeitig.
+- **Figuren** sind neutrale Piktogramme (`person` mit `acc`: `halo`, `horns`, `hat`, `cap`). Keine Porträts realer Personen, keine Bilder oder Figuren aus fremden Videos. Gemeinfreie Abbildungen (z. B. Stiche aus Wikimedia Commons mit PD-Vermerk) dürfen mit `cutout(…, '<img src="…">')` aus dem Arbeitsordner kommen, nie aus dem Repo; Quelle im Storyboard notieren.
+- **Zahlen und Zitate** aus dem Kapitel übernehmen und prüfen: Zahlen per Python, Zitate am Originaltext oder an einer zuverlässigen Ausgabe, mit Fundstelle im Bild.
+- Länge 2,5 bis 3,5 Minuten, sieben bis zehn Tableaus. Mehr als eine These pro Video: teilen.
+- Vollständiges Beispiel: `essay.html` selbst (Values Kap. 6, Rawls: Schleier des Nichtwissens, Ordnungen A/B/C, Maximin). Für ein neues Thema CONFIG ändern und die Tableaus mit den Bausteinen aus `essay.js` neu zusammensetzen ([engine.md](engine.md)).
+
 ## Folienvideo (ohne Animation)
 
 **Wofür:** schnelle Videos, wenn MARP-Folien schon existieren oder die Zahl der Schritte klein ist.

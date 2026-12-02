@@ -1,0 +1,55 @@
+/* Format Essay: paper collage on warm paper, THWS orange as the only accent.
+   Load after engine.css. Building blocks in essay.js. */
+:root {
+  --paper: #f3ead9;          /* warm paper ground */
+  --ink: #1d1a16;            /* text and dark cut-outs */
+  --stone: #8b8172;          /* neutral cut-outs */
+  --cream: #fffaf0;          /* light cut-outs, labels */
+}
+html, body {
+  background-color: var(--paper);
+  /* paper grain: static SVG noise, no animation, so frames stay deterministic */
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.35), rgba(120,90,40,.10) 85%);
+  color: var(--ink);
+}
+
+/* every cut-out carries the same shadow, as if it lay a few millimetres above the paper */
+.cut { filter: drop-shadow(0 7px 7px rgba(70, 45, 10, .28)) drop-shadow(0 1px 1px rgba(70, 45, 10, .25)); }
+
+/* chapter title: bold capitals, short orange rule below */
+.eh { left: 0; width: 1920px; text-align: center; font-size: 92px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: -.01em; line-height: 1.02; font-variant-numeric: normal; }
+.esub { left: 0; width: 1920px; text-align: center; font-size: 34px; color: var(--stone); font-variant-numeric: normal; }
+.rule { height: 8px; width: 140px; background: var(--o); border-radius: 2px; }
+
+/* definitions and quotes: calm, centred, italic; the only long text in the video */
+.def { left: 360px; width: 1200px; text-align: center; font-size: 50px; font-style: italic; line-height: 1.32; font-variant-numeric: normal; }
+.qmark { font-family: Georgia, 'Times New Roman', serif; font-size: 300px; font-weight: 800; color: var(--o); line-height: 1; }
+.src { left: 0; width: 1920px; text-align: center; font-size: 30px; color: var(--stone); font-variant-numeric: normal; }
+
+/* paper label: a slip of paper with a word on it */
+.tag { box-sizing: border-box; background: var(--cream); padding: 12px 26px; font-size: 34px; font-weight: 600;
+  white-space: nowrap; font-variant-numeric: normal; }
+.tag.o { background: var(--o); color: #fff; }
+.tag.k { background: var(--ink); color: var(--cream); }
+.word { font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; font-variant-numeric: normal; }
+.small { font-size: 26px; color: var(--stone); white-space: nowrap; font-variant-numeric: normal; }
+
+/* veil: translucent orange cloth with folds, hangs from a rod */
+.veil { box-sizing: border-box; transform-origin: 50% 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.0) 0 38px, rgba(255,255,255,.22) 46px, rgba(120,40,0,.10) 70px, rgba(255,255,255,0) 84px),
+    linear-gradient(180deg, rgba(255,106,0,.86), rgba(255,106,0,.74));
+  border-bottom: 10px solid rgba(200,80,0,.55); }
+.veil::before { content: ""; position: absolute; left: -24px; right: -24px; top: -12px; height: 16px; border-radius: 8px; background: var(--ink); }
+
+/* thought bubble */
+.bubble { box-sizing: border-box; background: var(--cream); border-radius: 50%; padding: 34px 46px; text-align: center;
+  font-size: 40px; font-weight: 800; white-space: nowrap; }
+.bubble::after { content: ""; position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--cream);
+  left: 22%; bottom: -46px; box-shadow: -34px 34px 0 -8px var(--cream); }
+
+/* paper arrow */
+.parrow { height: 44px; background: var(--o); clip-path: polygon(0 30%, 78% 30%, 78% 0, 100% 50%, 78% 100%, 78% 70%, 0 70%); transform-origin: 0 50%; }

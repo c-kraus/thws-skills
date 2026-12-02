@@ -1,7 +1,7 @@
 # Storyboard: <Kurs> <Kapitel/Tutorium>, <Aufgabe> – <Titel>
 
 Quelle: `<pfad/zur/datei.qmd>`, <Abschnitt oder Aufgabe>
-Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Folienvideo>
+Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Herleitung | Essay | Folienvideo>
 Besetzung: <Person>/<Look Intro>, <Person>/<Look Outro> · Sprache <en (en-GB) | de> · 16:9, 1080p
 Länge: ca. <m:ss> · geschätzte Credits: ca. <n>
 Vorwissen: <Übungsblatt/Kapitel vorher bekannt | nichts vorher, Video erklärt sich selbst>
@@ -27,6 +27,8 @@ Sekunden = Wörter ÷ 2,8, aufgerundet.
 
 - <jede Zahl aus Bild und Text, mit Rechenweg; per Python geprüft>
 - <bei Normen: Fundstelle im Originaltext>
+- <bei Zitaten (Essay): Wortlaut und Fundstelle geprüft an …>
+- <Bildquellen (Essay): alles im Code gezeichnet | gemeinfreie Abbildung, Quelle und Lizenz>
 
 ## Ergebnis (nach dem Rendern)
 
