@@ -18,7 +18,8 @@
       "default_look": "office",
       "looks": {
         "office": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["rechenweg", "fehlersuche"]},
-        "study":  {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["konzept", "abwaegung", "pruefschema"]}
+        "study":  {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["konzept", "abwaegung", "pruefschema"]},
+        "library": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["essay"]}
       }
     },
     "guest": {

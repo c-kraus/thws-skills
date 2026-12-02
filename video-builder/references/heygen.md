@@ -58,6 +58,7 @@ Standbild (Folie) mit Stimme: wie `video`, aber `"type": "image"` und ohne `play
 | Folienvideo mit 2 Avatar-Szenen | 2:53 | ca. 9 |
 | Animationsvideo mit 2 Avatar-Szenen | 2:18–2:27 | 6–9 |
 | Herleitung (Portfolio), 2 Avatar-Szenen, 8 Clips | 3:13 | 9 |
+| Essay (Rawls, Schleier), 2 Avatar-Szenen, 9 Clips | 2:34 | 9 |
 
 Faustregel im Skript: 3 Credits pro Minute (`credits_per_minute` in `cast.json`). Avatar-Szenen sind der teure Teil; reine Stimmszenen kosten wenig.
 

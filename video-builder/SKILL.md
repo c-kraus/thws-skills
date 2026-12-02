@@ -18,7 +18,7 @@ Zwei Grundsätze tragen alles:
 |---|---|---|
 | HeyGen-Connector | Tools `mcp__…__create_video_from_studio` vorhanden | Connector-Karte anbieten (`suggest_connectors`), nicht selbst anmelden |
 | Besetzung | `~/.config/thws-video/cast.json` | aus [references/cast.example.json](references/cast.example.json) anlegen; IDs mit `list_avatar_groups`, `list_avatar_looks`, `list_voices` holen und mit der Lehrperson abstimmen |
-| Chrome, Playwright, ffmpeg | `python3 -I -c "import playwright"`, `ffmpeg -version` | Chrome-Pfad per `CHROME_PATH` setzen; ohne Playwright im System-Python: `uv run --with playwright python -I scripts/capture.py …` (nutzt das installierte Chrome, lädt keinen Browser) |
+| Chrome, Playwright, ffmpeg | `python3 -I -c "import playwright"`, `ffmpeg -version` | Chrome-Pfad per `CHROME_PATH` setzen; ohne Playwright im System-Python: `uv run --with playwright python -I scripts/capture.py …` (ebenso `finish.py`, das den KI-Hinweis mit Playwright setzt) (nutzt das installierte Chrome, lädt keinen Browser) |
 | Nextcloud (optional, für die Ablage) | `python3 -I scripts/nextcloud.py check` | `nextcloud.py login`, die Lehrperson meldet sich im Browser selbst an |
 
 Die Besetzung enthält Avatar- und Voice-IDs und bleibt **lokal**. Dieses Repo ist öffentlich: keine IDs, keine Kontodaten in Skill-Dateien, Commits oder Beispielen.
