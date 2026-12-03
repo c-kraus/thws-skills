@@ -125,6 +125,7 @@ Befunde direkt in den Quelldateien korrigieren; was eine Entscheidung braucht, g
 ## Phase 5 — Render-Check
 
 - Buch: `quarto render` einmal komplett, fehlerfrei; `grep -c '?@' _site/*.html` muss überall 0 sein (unaufgelöste Querverweise).
+- Seitengröße: `ls -lh _site/*.html` — keine Seite größer als ein paar MB. Wächst die Größe von Kapitel zu Kapitel, fehlt beim Format `moodle-html` in `_quarto.yml` `post-render: _extensions/c-kraus/moodle/strip_prev_links.ts` (Skript ab moodle-html 1.1.0, sonst `quarto add c-kraus/thws_quarto`); ist ein einzelnes Kapitel riesig, steckt meist ein Video ohne `data-external="1"` darin.
 - Tutorien: zuerst Angabe (`-M show_solutions:false -o tut_NN_slug_questions.pdf`), dann Lösung; PDFs ansehen.
 - Teaching Notes: `--to handout-typst`.
 - Folien (falls vorhanden): Overflow-Scan aus `marp-slides`. Moodle-XML: `xmllint --noout`.

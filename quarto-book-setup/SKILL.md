@@ -66,6 +66,7 @@ Use this template (adapt chapter structure, title, author, repo URL, and format)
 project:
   type: book
   output-dir: _site
+  post-render: _extensions/c-kraus/moodle/strip_prev_links.ts   # moodle-html only, see Step 5
 
 lang: de
 number-sections: true
@@ -155,6 +156,8 @@ If the user provides a source path: copy the entire extension directory.
 - `addEventListener('scroll')` + `window.pageYOffset` (robust scroll handling)
 - `#custom-header img, #custom-header svg` selectors (correct logo sizing)
 - Widget iframe auto-resize via `postMessage`
+
+**moodle-html in a book: the post-render line is required.** Quarto puts `<link rel="prev">` to the previous page in every page head; the self-contained format embeds it as a data: URI, so each page carries the whole previous page and pages grow chapter by chapter (a 12-chapter book reached 99 MB in chapter 12, 126 MB in the appendix). The script `strip_prev_links.ts` ships with moodle-html **1.1.0** (`thws_quarto` v2.0.5) and restores the plain link after rendering. Check `version:` in `_extensions/c-kraus/moodle/_extension.yml`; if it is older or the script is missing, update with `quarto add c-kraus/thws_quarto`. For `uninovis-html` leave the line out unless that extension ships the same script.
 
 ---
 
@@ -257,6 +260,7 @@ excalidraw.log
    Settings → Pages → Source: GitHub Actions
 2. Run `quarto render` locally to verify output
 3. Commit and push — the Action will deploy automatically
+4. After the first full render: `ls -lh _site/*.html` — no page should exceed a few MB
 
 ### Known GitHub requirement
 The Actions workflow needs Pages set to "GitHub Actions" source
@@ -273,4 +277,6 @@ The Actions workflow needs Pages set to "GitHub Actions" source
 | `excalidraw.log` committed | Unrelated binary blob pollutes the repo | Add to `.gitignore` |
 | `output-dir: _book` vs `_site` | GitHub Pages Action uploads wrong folder | Use `_site` and match in `path: 'book/_site'` |
 | `quarto-dev/quarto-actions/render@v2` with no `to:` | Renders to default format, not the branded extension | Always set `to: [FORMAT]` explicitly |
+| `post-render` script missing (moodle-html, self-contained) | Pages grow chapter by chapter (each embeds the previous page via `<link rel="prev">`); CI may run out of memory | `post-render: _extensions/c-kraus/moodle/strip_prev_links.ts` (moodle-html ≥ 1.1.0) |
+| `<video src="https://…mp4">` without `data-external="1"` | The whole MP4 is base64-embedded into the page | `<video data-external="1" controls preload="metadata" …>` |
 | Dynamic `img src` in JS pointing to extension assets | Image missing on GitHub Pages with `self-contained: true` | Embed as base64 via Lua filter at render time (already done in uninovis extension) |
