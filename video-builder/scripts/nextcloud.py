@@ -12,7 +12,7 @@ Usage (always with python3 -I):
 - check: tests the connection and shows the quota.
 - upload: creates <folder>/<--dir>/ if needed, uploads the file (same name overwrites), then creates a read-only
   public link, or reuses the existing one, and prints the direct link. It ends in /download/<file>.mp4, so Moodle
-  shows its video player for it; in HTML or Quarto use it as <video src=...>. --expire sets an end date for a new
+  shows its video player for it; in HTML or Quarto use it as <video data-external="1" src=...> (data-external stops self-contained builds from embedding the MP4). --expire sets an end date for a new
   link, --note appends the links to a file (e.g. the storyboard).
 
 The app password opens the whole Nextcloud account; this script only ever touches <folder>. Never put the config
@@ -169,7 +169,7 @@ def upload():
     print(f"{'new' if new else 'existing'} public link (read-only, expires: {exp})")
     print(f"  share page : {url}")
     print(f"  direct link: {direct}")
-    print(f'  HTML/Quarto: <video controls preload="metadata" style="width:100%" src="{direct}"></video>')
+    print(f'  HTML/Quarto: <video data-external="1" controls preload="metadata" style="width:100%" src="{direct}"></video>')
     if note:
         with open(note, "a") as f:
             f.write(f"\nNextcloud: `{remote}` · Link {url} · direkt {direct} · Ablauf {exp}\n")
