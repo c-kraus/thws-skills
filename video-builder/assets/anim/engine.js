@@ -60,7 +60,7 @@
   function centreAt(e, x, y) { e.style.left = (x - e.offsetWidth / 2) + 'px'; e.style.top = (y - e.offsetHeight / 2) + 'px'; }
 
   // ---------- tweens ----------
-  const clamp = x => Math.max(0, Math.min(1, x));
+  const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
   const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   const lerp = (a, b, p) => a + (b - a) * p;
   const T = (start, dur, fn) => ({ start, dur, fn });
