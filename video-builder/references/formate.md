@@ -134,7 +134,7 @@ Hinweise:
 
 **Wofür:** Konzepte, deren Kern ein Mechanismus ist: Eine Anlage, ein Gerät oder ein Regelkreis mit beweglichen Teilen, und eine Zahl entsteht aus dem Mechanismus (Engpass und Durchsatz an einer Fließlinie, Übersetzung im Stirnradgetriebe, Kanban-Regelkreis, Meldebestand und Sicherheitsbestand, Bullwhip-Effekt, Füllstandsregler, Break-even als Balkenwaage). **Nicht** für Rechenwege mit vielen Zwischenschritten (Rechenweg), Abwägungen oder Begriffe ohne Mechanismus (Konzept, Essay).
 
-Die Figur ist eine isometrische SVG-Zeichnung mit eigener Simulation. Sie entsteht nicht aus einer Vorlage in `assets/anim/`, sondern im Fork `~/Dev/anatomy-thws` (GitHub `c-kraus/anatomy`, Zweig `thws-stil`). Vorlage dort: `examples/foerderband/` (Modell `model.mjs`, Bau `build.mjs`). Die Videofassung erfüllt denselben Vertrag wie `engine.js` (`window.render(s, t)`, `window.SCENES`, `E.check()`, `?s=&t=`), darum laufen `capture.py check`, `stills` und `clips` unverändert.
+Die Figur ist eine isometrische SVG-Zeichnung mit eigener Simulation. Sie entsteht nicht aus einer Vorlage in `assets/anim/`, sondern im Fork `~/Dev/anatomy-thws` (GitHub `c-kraus/anatomy`, Zweig `main`; einrichten mit `git clone https://github.com/c-kraus/anatomy ~/Dev/anatomy-thws`). Vorlagen dort: `examples/foerderband/` (Fluss mit Puffer) und `examples/venturi/` (Drehkörper, Teilchenströmung), je mit Modell `model.mjs` und Bau `build.mjs`. Die Videofassung erfüllt denselben Vertrag wie `engine.js` (`window.render(s, t)`, `window.SCENES`, `E.check()`, `?s=&t=`), darum laufen `capture.py check`, `stills` und `clips` unverändert.
 
 | Szene | Bild | Sprechtext-Kern |
 |---|---|---|
