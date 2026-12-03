@@ -1,7 +1,7 @@
 # Storyboard: <Kurs> <Kapitel/Tutorium>, <Aufgabe> – <Titel>
 
 Quelle: `<pfad/zur/datei.qmd>`, <Abschnitt oder Aufgabe>
-Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Herleitung | Essay | Folienvideo>
+Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Herleitung | Essay | Aufbau | Folienvideo>
 Besetzung: <Person>/<Look Intro>, <Person>/<Look Outro> · Sprache <en (en-GB) | de> · 16:9, 1080p
 Länge: ca. <m:ss> · geschätzte Credits: ca. <n>
 Dichte: <n neue Begriffe / Gedankenschritte in m:ss; bei der Freigabe gefragt: zu dicht? ja/nein>
@@ -12,6 +12,13 @@ Vorwissen: <Übungsblatt/Kapitel vorher bekannt | nichts vorher, Video erklärt 
 <Zwei bis vier Sätze: Was sieht man, und warum versteht man es so besser als im Text?>
 
 **Zahlen:** <Herkunft: aus der Aufgabe | illustrativ, im Tutorium nicht vorgegeben>
+
+## Figur (nur Format Aufbau)
+
+- **Objekt:** <Anlage/Gerät in einem Satz; Fork-Beispiel `examples/<figur>/`, neu oder vorhanden>
+- **Teileliste:** <Baugruppen mit Funktion, 40–80 Teile; welches Teil in welcher Szene orange leuchtet>
+- **Modell:** <Parameter und Formeln in `model.mjs`, z. B. Taktzeiten 1,0/2,0/1,5 s, Durchsatz = 60 ÷ größte Taktzeit; Schwellen und Kapazitäten>
+- **Zustände der Zeitleiste:** <z. B. `on`, `focus`, `mode`, `c2`, `ov_<karte>`, mit Stichwort im Sprechtext, an dem sie wechseln>
 
 ## Szenen
 
@@ -28,6 +35,7 @@ Sekunden = Wörter ÷ 2,8, aufgerundet.
 
 - <jede Zahl aus Bild und Text, mit Rechenweg; per Python geprüft>
 - <bei Normen: Fundstelle im Originaltext>
+- <bei Aufbau: Modell simuliert, Anzeige in jedem Endbild = Sprechtext>
 - <bei Zitaten (Essay): Wortlaut und Fundstelle geprüft an …>
 - <Bildquellen (Essay): alles im Code gezeichnet | gemeinfreie Abbildung, Quelle und Lizenz>
 

@@ -130,6 +130,36 @@ Hinweise:
 - Länge 2,5 bis 3,5 Minuten, sieben bis zehn Tableaus. Mehr als eine These pro Video: teilen.
 - Vollständiges Beispiel: `essay.html` selbst (Values Kap. 6, Rawls: Schleier des Nichtwissens, Ordnungen A/B/C, Maximin). Für ein neues Thema CONFIG ändern und die Tableaus mit den Bausteinen aus `essay.js` neu zusammensetzen ([engine.md](engine.md)).
 
+## Aufbau (Anatomie-Figur aus dem Fork `anatomy-thws`)
+
+**Wofür:** Konzepte, deren Kern ein Mechanismus ist: Eine Anlage, ein Gerät oder ein Regelkreis mit beweglichen Teilen, und eine Zahl entsteht aus dem Mechanismus (Engpass und Durchsatz an einer Fließlinie, Übersetzung im Stirnradgetriebe, Kanban-Regelkreis, Meldebestand und Sicherheitsbestand, Bullwhip-Effekt, Füllstandsregler, Break-even als Balkenwaage). **Nicht** für Rechenwege mit vielen Zwischenschritten (Rechenweg), Abwägungen oder Begriffe ohne Mechanismus (Konzept, Essay).
+
+Die Figur ist eine isometrische SVG-Zeichnung mit eigener Simulation. Sie entsteht nicht aus einer Vorlage in `assets/anim/`, sondern im Fork `~/Dev/anatomy-thws` (GitHub `c-kraus/anatomy`, Zweig `thws-stil`). Vorlage dort: `examples/foerderband/` (Modell `model.mjs`, Bau `build.mjs`). Die Videofassung erfüllt denselben Vertrag wie `engine.js` (`window.render(s, t)`, `window.SCENES`, `E.check()`, `?s=&t=`), darum laufen `capture.py check`, `stills` und `clips` unverändert.
+
+| Szene | Bild | Sprechtext-Kern |
+|---|---|---|
+| Intro | Avatar | Rätsel aus der Praxis mit Zahl („bought two thirds more capacity, output went up by only a third“), Auflösung nicht verraten |
+| a01 Totale | Figur steht, die besprochene Baugruppe leuchtet orange, Anzeige mit den Kennwerten | was man sieht, ein Satz pro Baugruppe, Fachbegriff einmal und übersetzt |
+| a02 Mechanismus | Anlage läuft (Simulation), ein Teil leuchtet, Anzeige zählt (Puffer, Füllstand) | was im Mechanismus passiert, in Zahlen pro Sekunde oder Stück |
+| a03 Gesetz | Fokus auf das bestimmende Teil, Formelkarte oben rechts | wie aus dem Mechanismus die Zahl wird, Rechnung mit denselben Zahlen wie in der Karte |
+| a04 Eingriff | ein Parameter ändert sich per Tween (Taktzeit, Übersetzung, Kartenzahl) | was der Eingriff verspricht, als Erwartung formuliert („on its own, it could do fifty“) |
+| a05 Überraschung | Wirkung an anderer Stelle (Engpass wandert, Bestand schwingt), zweite Formelkarte | die eigentliche Einsicht, mit Zahl |
+| a06 Merkregel | Figur gedimmt, Merksatz-Karte | Regel in ein, zwei Sätzen |
+| Outro | Avatar | Frage für die Praxis oder Hinweis aufs Kapitel |
+
+Hinweise:
+
+- **Eine Figur, ein Kamerastandpunkt.** Bewegung kommt aus dem Mechanismus, nicht aus Kamerafahrten. Genau ein Teil leuchtet orange: das, worüber gerade gesprochen wird; Erledigtes geht zurück auf Grau.
+- **Zahlen aus einem Modell.** Sprechtext, Anzeige, Formelkarten und Simulation rufen dasselbe `model.mjs` auf. Beim Nachrechnen das Modell selbst laufen lassen (z. B. Durchsatz im 5-s-Mittel), nicht nur die Formel.
+- **Keine Wörter in der Zeichnung** außer höchstens einer Gravur (`S1`…`S3`). Beschriftungen stehen im Untertitel der Szene, in der Anzeige oder in einer Karte (`overlays`).
+- **Dramaturgie im Arbeitsordner, nicht im Fork.** `anim/story.js` setzt `const STORY = { state, scenes, overlays }`; die Zeiten kommen mit `sc()`/`tw()` aus dem Sprechtext ([engine.md](engine.md)). Gebaut wird mit
+  `node ~/Dev/anatomy-thws/examples/<figur>/build.mjs --video --lang en --story anim/story.js --out anim/<slug>.html`.
+  Eine neue Figur (neues Thema) entsteht im Fork als `examples/<figur>/` nach dem Muster `foerderband` und wird dort committet; der Arbeitsordner bekommt nur `story.js`.
+- **Simulation über die globale Zeit.** Die Anlage läuft über alle Szenen weiter, Clip 2 beginnt genau beim letzten Bild von Clip 1. `last` in `scenes.json` ist das Ende der letzten Tween-Bewegung, nicht das Ende der Simulation; Dauerbewegung braucht keinen Abstand zum Schnitt. Den Clip trotzdem nicht länger als den Sprechtext planen, sonst steht das Band im Standbild still.
+- **Sichtbar machen, was gesagt wird:** Puffer, Lampen und Kennzahlen müssen auf 1080p lesbar sein (Linien 1,5 px im Video). Die Figur füllt bei langen Anlagen nur rund 60 % der Kartenhöhe; Details, die nur wenige Pixel groß sind, im Sprechtext nicht zum Beweis machen.
+- **Beigabe:** Dieselbe Figur gibt es als interaktive Seite (Hover, Tastatur, Deutsch/Englisch) für Moodle oder Quarto. Das rechtfertigt die Bauzeit: eine Figur mittlerer Größe braucht rund eine Stunde, eine dichte Anlage zwei bis vier.
+- Länge 1:45 bis 2:30, sechs Animationsszenen. Vollständiges Beispiel: „Why the slowest station sets the pace“ (Förderband, Theory of Constraints, en-GB, 1:51, 7 Credits; Arbeitsordner `~/Movies/THWS-Videos/Operations/bottleneck/`). Die Stimme sprach dort 3,0 Wörter/s statt der geplanten 2,8, das Video wurde entsprechend kürzer als geschätzt.
+
 ## Folienvideo (ohne Animation)
 
 **Wofür:** schnelle Videos, wenn MARP-Folien schon existieren oder die Zahl der Schritte klein ist.

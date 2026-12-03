@@ -17,7 +17,7 @@
       "locales": {"en": "en-GB", "de": null},
       "default_look": "office",
       "looks": {
-        "office": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["rechenweg", "fehlersuche"]},
+        "office": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["rechenweg", "fehlersuche", "aufbau"]},
         "study":  {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["konzept", "abwaegung", "pruefschema"]},
         "library": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["essay"]}
       }
