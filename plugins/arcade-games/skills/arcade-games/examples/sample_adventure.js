@@ -1,5 +1,5 @@
 /* Sample adventure (demo story, invented company): "Der geschönte Prüfbericht" / "The polished test report".
-   Shows every building block: props with clues, a locked door, claims, proof steps, a waiting step and the final decision.
+   Shows every building block: the frame story (intro), props with clues, a locked door, claims, proof steps, a waiting step and the final decision.
    t(de, en) marks a bilingual text; loc() picks one language. Course stories are written the same way. */
 const GAME_KEY = 'sample-adventure';
 const t = (de, en) => ({ de, en });
@@ -8,8 +8,14 @@ const opt = (de, en, whyDe, whyEn, ok) => ({ label: t(de, en), why: t(whyDe, why
 
 const STORY = {
   start: 'office',
-  intro: t('Dein dritter Tag in der Qualitätssicherung von Lumo. Morgen geht eine Lieferung Bremssensoren raus, und alle weichen dem Prüfbericht aus.',
-           'Your third day in quality assurance at Lumo. Tomorrow a batch of brake sensors ships, and everyone avoids the test report.'),
+  intro: [
+    t('Du bist seit drei Tagen in der Qualitätssicherung von Lumo, einem Mittelständler, der Bremssensoren für Lastenräder baut. Deine Aufgabe: Prüfberichte gegenlesen, bevor Ware das Haus verlässt.',
+      'You have been in quality assurance at Lumo for three days, a mid-sized company that builds brake sensors for cargo bikes. Your job: to check test reports before goods leave the building.'),
+    t('Morgen geht die bisher größte Lieferung an einen neuen Kunden. Der Prüfbericht dazu ist fertig, aber niemand will mit dir darüber reden, und die Messwerte sehen zu schön aus.',
+      'Tomorrow the biggest delivery so far goes to a new customer. The test report is done, but nobody wants to talk to you about it, and the readings look too good.'),
+    t('Finde heraus, was mit dem Bericht passiert ist, und sorge dafür, dass die richtige Person davon erfährt, bevor der Lastwagen kommt.',
+      'Find out what happened to the report, and make sure the right person hears about it before the lorry arrives.'),
+  ],
   outro: t('Die Lieferung wird verschoben und neu gemessen. Der Kunde ist verärgert, aber er bleibt.', 'The delivery is postponed and measured again. The customer is annoyed, but stays.'),
   goals: [
     { until: 'badge', text: t('Jemand im Büro hat die Messung gemacht.', 'Someone in the office did the measuring.') },

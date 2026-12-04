@@ -17,15 +17,15 @@
 const GT = {
   en: { rules: '<ul class="rules"><li>Tap on things and people: the robot walks there, looks, takes or talks.</li><li>In a talk, pick your reply. A weak reply costs <b>trust</b> (♥) and shows the rule.</li><li>Clues you find appear below the scene. Some people only move when you show the right clue.</li><li>Keys: arrows walk, space or Enter acts on the thing with the orange label. In talks: arrows choose, space or Enter confirms, or press 1 to 3.</li></ul>',
         fire:'OK', next:'Continue ▸', inv:'Clues', noInv:'none yet', goal:'Goal', found:'Found: ', right:'Right! ', wrong:'Weak reply. ', wrongItem:'That does not prove it. ', trust:'+1 ♥ trust',
-        loseSub:'Nobody wants to talk to you any more.', life:'−1 ♥', tap:'tap a label or the floor', talk:'OK acts on the orange label', you:'You', idle:'Look around and talk to people.', tip:'💡 Hint', far:'Nothing in reach. Walk up to something first.' },
+        loseSub:'Nobody wants to talk to you any more.', life:'−1 ♥', tap:'tap a label or the floor', talk:'OK acts on the orange label', you:'You', idle:'Look around and talk to people.', begin:'LET\'S GO', brief:'📖 Story', how:'Look around, talk to people and collect clues. Tap 📖 below the scene to read this again.', tip:'💡 Hint', far:'Nothing in reach. Walk up to something first.' },
   de: { rules: '<ul class="rules"><li>Tippe auf Dinge und Figuren: Der Roboter geht hin, sieht nach, nimmt mit oder redet.</li><li>Im Gespräch wählst du deine Antwort. Eine schwache Antwort kostet <b>Vertrauen</b> (♥) und zeigt die Regel.</li><li>Gefundene Hinweise stehen unter der Szene. Manche Figuren bewegen sich erst, wenn du den richtigen Hinweis vorlegst.</li><li>Tasten: Pfeile gehen, Leertaste oder Enter handelt mit dem orange markierten Ding. Im Gespräch: Pfeile wählen, Leertaste oder Enter bestätigt, oder 1 bis 3 drücken.</li></ul>',
         fire:'OK', next:'Weiter ▸', inv:'Hinweise', noInv:'noch keine', goal:'Ziel', found:'Gefunden: ', right:'Richtig! ', wrong:'Schwache Antwort. ', wrongItem:'Das belegt es nicht. ', trust:'+1 ♥ Vertrauen',
-        loseSub:'Mit dir will niemand mehr reden.', life:'−1 ♥', tap:'Schild oder Boden antippen', talk:'OK handelt mit dem orangen Schild', you:'Du', idle:'Sieh dich um und rede mit den Leuten.', tip:'💡 Tipp', far:'Nichts in Reichweite. Geh erst zu etwas hin.' },
+        loseSub:'Mit dir will niemand mehr reden.', life:'−1 ♥', tap:'Schild oder Boden antippen', talk:'OK handelt mit dem orangen Schild', you:'Du', idle:'Sieh dich um und rede mit den Leuten.', begin:'LOS GEHT\'S', brief:'📖 Geschichte', how:'Sieh dich um, rede mit den Leuten und sammle Hinweise. Mit 📖 unter der Szene liest du das hier noch einmal.', tip:'💡 Tipp', far:'Nichts in Reichweite. Geh erst zu etwas hin.' },
 };
 const SPEED = 300, X0 = 40, X1 = 600, Y0 = 132, Y1 = 440, PR = 16, REACH = 26;
 const RAD = { desk: 60, printer: 42, plant: 28, coffee: 46, table: 56, server: 46, box: 42, shelf: 54 };      // furniture is solid: circle radius in board units
 const TINT = S => S.NEON ? ['#141a4a', '#2a1642', '#0d2b33', '#33200f'] : ['#dfe6f1', '#efe6de', '#dfece6', '#f1e9d6'];
-let story, room, roomG, hs, me, pl, flags, inv, prog, dlg, qp, tagBox, seen, wait, goHs, speaker, focus;
+let story, room, roomG, hs, me, pl, flags, inv, prog, dlg, qp, tagBox, seen, wait, goHs, speaker, focus, introOpen;
 const _ray = new THREE.Raycaster(), _v = new THREE.Vector3(), _plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 function legend() { return '<span class="a">' + esc(G('tap')) + '</span><span class="sep">◆</span><span class="b">' + esc(G('talk')) + '</span>'; }
@@ -49,6 +49,7 @@ function setupScene() {
     const o = e.target.closest('[data-i]'), it = e.target.closest('[data-item]');
     if (o && dlg && run.state === 'play') choose(+o.dataset.i);
     else if (it) setMsg('info', item(it.dataset.item).name + ': ' + item(it.dataset.item).look);
+    else if (e.target.closest('[data-brief]')) showIntro();
     else if (e.target.closest('[data-tip]')) { const g = (story.goals || []).find(g => !flags[g.until]); if (g) setMsg('info', G('goal') + ': ' + g.text); }
   });
   addEventListener('keydown', e => {
@@ -58,7 +59,7 @@ function setupScene() {
   });
   addEventListener('keyup', e => { if (e.key === 'Enter') release('fire'); });
   $('stage').addEventListener('pointerdown', e => {
-    if (run.state !== 'play' || dlg || wait || e.target.closest('.hud, #overlay, button')) return;
+    if (run.state !== 'play' || dlg || wait || introOpen || e.target.closest('.hud, #overlay, button')) return;
     const tg = e.target.closest('.tag'); if (tg) { const h = hs.find(x => x.tag === tg); if (h) return go(h); }
     const st = $('stage').getBoundingClientRect(), px = e.clientX - st.left, py = e.clientY - st.top;
     // generous picking: the nearest thing within 46 px of the tap (figure or its middle), so small objects are easy to hit
@@ -124,7 +125,7 @@ function panel() {
   if (dlg) h = '<div class="qt"><small>' + esc(dlg.who) + '</small>' + esc(dlg.text) + '</div><div class="qa"' + (dlg.opts.length !== 3 || $('stage').clientWidth < 560 ? ' style="grid-template-columns:repeat(' + ($('stage').clientWidth < 560 ? 1 : Math.min(dlg.opts.length, 2)) + ',1fr)"' : '') + '>' +
     dlg.opts.map((o, i) => '<span data-i="' + i + '" class="' + (o.tried ? 'no' : i === dlg.sel ? 'cur' : '') + '">' + esc(o.label) + '</span>').join('') + '</div>';
   else h = '<div class="qt" style="margin:0"><small>' + esc(room.name) + '</small>' + esc(G('idle')) + '</div>';
-  qp.innerHTML = h + '<div class="inv">' + (goal && !dlg ? '<span data-tip="1">' + esc(G('tip')) + '</span>' : '') + '<b>' + esc(G('inv')) + '</b>' + (inv.length ? inv.map(id => '<span data-item="' + esc(id) + '">' + esc((item(id).icon || '📄') + ' ' + item(id).name) + '</span>').join('') : '<i>' + esc(G('noInv')) + '</i>') + '</div>';
+  qp.innerHTML = h + '<div class="inv">' + (story.intro && !dlg ? '<span data-brief="1">' + esc(G('brief')) + '</span>' : '') + (goal && !dlg ? '<span data-tip="1">' + esc(G('tip')) + '</span>' : '') + '<b>' + esc(G('inv')) + '</b>' + (inv.length ? inv.map(id => '<span data-item="' + esc(id) + '">' + esc((item(id).icon || '📄') + ' ' + item(id).name) + '</span>').join('') : '<i>' + esc(G('noInv')) + '</i>') + '</div>';
   qp.hidden = run.state !== 'play';
 }
 function say(who, text, next) { dlg = { who, text, sel: 0, opts: [{ label: G('next'), ok: true, fn: next }] }; panel(); }
@@ -185,10 +186,20 @@ function collide() {
   pl.x = clamp(pl.x, X0, X1); pl.y = clamp(pl.y, Y0, Y1); return hit;
 }
 
-function resetBoard() { story = D().story; flags = {}; inv = []; prog = {}; seen = {}; dlg = null; wait = null; speaker = null; enterRoom(story.start); if (qp) qp.hidden = true; }
-function startGame() { resetRun(); run.state = 'play'; resetBoard(); seen[room.id] = 1; banner(room.name); setMsg('info', story.intro || ''); panel(); }
+function resetBoard() { introOpen = false; story = D().story; flags = {}; inv = []; prog = {}; seen = {}; dlg = null; wait = null; speaker = null; enterRoom(story.start); if (qp) qp.hidden = true; }
+/* the frame story before the first step (and again via the 📖 chip): who you are, what is going on, what you are after */
+function showIntro() {
+  if (!story.intro) return; introOpen = true;
+  const paras = [].concat(story.intro);
+  showOverlay('<h2 style="margin-bottom:10px">' + esc(D().title) + '</h2>' + paras.map(p => '<p style="text-align:left;line-height:1.5;margin:0 0 10px">' + esc(p) + '</p>').join('') +
+    '<p class="sub" style="margin-top:4px">' + esc(G('how')) + '</p><div class="btns"><button id="introGo" class="btn">' + esc(G('begin')) + '</button></div>');
+  $('introGo').onclick = closeIntro; $('introGo').focus(); qp.hidden = true;
+}
+function closeIntro() { if (!introOpen) return; introOpen = false; hideOverlay(); if (!seen[room.id]) { seen[room.id] = 1; banner(room.name); } panel(); }
+function startGame() { resetRun(); resetBoard(); run.state = 'play'; hud(room.name); setMsg('', ''); if (story.intro) showIntro(); else { seen[room.id] = 1; banner(room.name); panel(); } }
 
 function update(dt) {
+  if (introOpen) return;
   if (wait) { wait.t -= dt; if (wait.t <= 0) { const f = wait.fn; wait = null; f(); } return; }
   if (dlg) { if (took('left') || took('up')) moveSel(-1); if (took('right') || took('down')) moveSel(1); if (took('fire')) choose(dlg.sel); pl.moving = false; return; }
   const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0), v = SPEED * speedF() * dt;
@@ -234,11 +245,11 @@ function draw(dt) {
       if (h.d.to) { const locked = h.d.needs && !flags[h.d.needs]; h.obj.userData.lamp.material = h.obj.userData.lampM[locked ? 1 : 0]; h.tag.classList.toggle('lock', !!locked); }
       if (h.d.gives && !has(h.d.gives)) h.obj.position.y = Math.abs(Math.sin(t * 3 + h.x)) * 0.015;
     }
-    const p = S.toScreen(S.at(h.x, h.y, h.top, _v)); h.tag.style.left = p.x + 'px'; h.tag.style.top = p.y + 'px'; h.tag.style.display = play ? '' : 'none'; h.tag.classList.toggle('cur', focus === h && !dlg);
+    const p = S.toScreen(S.at(h.x, h.y, h.top, _v)); h.tag.style.left = p.x + 'px'; h.tag.style.top = p.y + 'px'; h.tag.style.display = play && !introOpen ? '' : 'none'; h.tag.classList.toggle('cur', focus === h && !dlg);
   }
   if (!play) qp.hidden = true;
 }
 function testState() {
-  return { get busy() { return !!wait; }, get dlg() { return dlg && dlg.opts.map(o => ({ ok: o.ok, tried: !!o.tried })); }, choose,
+  return { get busy() { if (introOpen) closeIntro(); return !!wait; }, get intro() { return introOpen; }, closeIntro, get dlg() { return dlg && dlg.opts.map(o => ({ ok: o.ok, tried: !!o.tried })); }, choose,
     hotspots: () => hs.map(h => h.d.id), act: id => { const h = hs.find(x => x.d.id === id); if (h) { pl.x = h.x; pl.y = h.y + 90; collide(); use(h); } }, get pl() { return pl; }, get focus() { return focus && focus.d.id; }, screen: id => { const h = hs.find(x => x.d.id === id); return S.toScreen(S.at(h.x, h.y, h.top * 0.5)); }, get room() { return room.id; }, get flags() { return flags; }, go: id => go(hs.find(x => x.d.id === id)) };
 }
