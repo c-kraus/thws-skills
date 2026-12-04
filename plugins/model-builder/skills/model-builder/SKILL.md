@@ -43,6 +43,7 @@ Kapitel oder Aufgabe lesen. Dann in zwei, drei Sätzen festhalten: Welcher Mecha
 Ein Ordner pro Modell, z. B. `~/Movies/THWS-Videos/<Kurs>/<slug>/model/` (mit Film) oder neben den Widgets des Kurses (nur Widget). Darin `model.js`, bei Bedarf `werkstatt.py`. Als Vorlage das passende Beispiel kopieren:
 
 - `assets/examples/foerderband/model.js`: Basis, Simulation mit Zustand (Ereignisse, Warteschlangen), Parameter-Slider, Klick mit Live-Kennzahlen, Film mit Parameteränderung über die Zeit
+- `assets/examples/getriebe/model.js`: Basis, Kinematik aus Zähnezahlen, Slider bauen Teile neu (`K.clear`), Balkendiagramme, Röntgenblick auf verdeckte Teile, Bauchbinden aus dem CALC-Block, Panel je Einstellung
 - `assets/examples/viertakter/model.js`: Kino, geschlossene Kinematik (Kurbeltrieb, Nocken), Partikelgas mit Flammenfront, Explosionsansicht, p-V-Diagramm, Ton, Blender-Asset, sieben Einstellungen
 
 Aufbau der Modelldatei und alle Kit-Funktionen: [references/kit-api.md](references/kit-api.md).
@@ -109,6 +110,8 @@ Kamera, Schnitt, Timing und Overlays: [references/regie.md](references/regie.md)
 - **Zahl im Sprechtext passt nicht zur Anzeige.** Messgrößen aus der Simulation schwanken (Durchsatz im 10-s-Fenster zeigte 24 statt 26). Im Film die theoretische Größe zeigen und die Messung nur, wenn sie das Argument trägt (z. B. Warteschlange vor dem Engpass).
 - **Namen im `stage`-Objekt verwechselt:** `stage.far` ist die Kamera der Explosionsansicht, die Clipping-Ebenen heißen `stage.clip`.
 - **Zustand außerhalb von `pose`.** Was nur in `tick` oder in Event-Handlern passiert, fehlt im Film. Alles Sichtbare aus `t` ableiten.
+- **Das Thema ist verdeckt.** Beim Getriebe sitzt die zweite Stufe koaxial hinter Rad 2 und ist von vorn unsichtbar. Vor dem Kamerabau prüfen, ob jedes Thema-Teil aus der geplanten Richtung zu sehen ist; sonst Röntgenblick ([references/regie.md](references/regie.md)).
+- **Teile sind gleich grau und verschwimmen.** Teile in verschiedenen Ebenen mit zwei Grautönen (`steel`, `frame`) absetzen, im Basis-Look `K.edges` an überlappende Teile.
 - **Titel deckt das Modell.** Die Kamera der Titeleinstellung so legen, dass das Modell in der unteren Hälfte oder rechts steht (Ziel höher oder seitlich setzen), und erst nach dem Ausblenden des Titels in die Totale fahren.
 - **Bloom auf hellen Flächen.** Die Schwelle liegt bei 3,0: Nur Farben über 1 (z. B. `new THREE.Color(6, 1.9, 0.35)`) leuchten. Kein GTAO verwenden, es streift auf großen Schnittflächen.
 - **Film ohne Ton.** Der Motorsound ist nur im Widget (Web Audio). Für den Film kommt der Ton aus dem Sprechtext; Geräusche gehören, wenn überhaupt, in den Schnitt.

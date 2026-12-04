@@ -46,6 +46,12 @@ Die gebaute Seite erfüllt denselben Vertrag wie die Animationen des video-build
 | Panel | eine bis zwei Zahlen, oben rechts | dieselben Zahlen wie im Sprechtext, aus CALC |
 | Diagramm | Karte aus `cards`, unten rechts | am Ende, wenn die Zahl aus dem Mechanismus wird |
 
+`panel(t, shot)` bekommt den Namen der Einstellung, so zeigt jede Einstellung ihre eigenen Zahlen.
+
+## Verdeckte Teile: Röntgenblick
+
+Liegt das Thema hinter einem anderen Teil (zweite Getriebestufe hinter Rad 2, Laufrad im Gehäuse), die davorliegenden Teile in dieser Einstellung durchscheinend machen statt die Kamera zu verrenken: eine Kopie des Materials mit `transparent:true, opacity:0.18, depthWrite:false`, in `pose` abhängig von `ctx.shot` bzw. dem angeklickten Teil zuweisen. Die dünnen Kanten des Basis-Looks bleiben sichtbar und zeichnen die Umrisse wie eine Röntgenaufnahme. Im Widget dieselbe Regel für den Klick, damit beide gleich erklären.
+
 Keine Wörter ins 3D-Bild außer Stations- oder Teileschildern; Erklärungen gehören in Bauchbinde und Sprechtext.
 
 ## Übergabe

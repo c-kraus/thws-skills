@@ -54,7 +54,7 @@ Wird über die Kit-Texte gelegt (`view, explode, assemble, soundOn, soundOff, pl
 - `say:{ shotName:'Sprechtext' }`, `lower:{ shotName:'Bauchbinde' }`
 - Einheiten und Labels, die `speed.unit`, `params[].label/unit`, `cards[].title` per Schlüssel nennen
 
-Zahlen immer mit `K.nf(wert, nachkommastellen)` formatieren (de-DE bzw. en-GB).
+Zahlen immer mit `K.nf(wert, nachkommastellen)` formatieren (de-DE bzw. en-GB). Texte mit Zahlen (Bauchbinden, Formeln) nicht von Hand in `i18n` schreiben, sondern in `build(K)` aus dem CALC-Block füllen, z. B. aus einer Vorlage `lowerTpl` mit Platzhaltern `{i1}` nach `T.lower` (Muster: Getriebe).
 
 ## Teile (parts.js)
 
@@ -62,6 +62,7 @@ Zahlen immer mit `K.nf(wert, nachkommastellen)` formatieren (de-DE bzw. en-GB).
 |---|---|
 | `K.group(name, ex=[0,0,0])` | Teilegruppe = Klickziel; `ex` ist ihr Versatz in der Explosionsansicht. Liegt in `K.P[name]`. |
 | `K.mesh(geo, mat, part, pos, parent)` | Mesh mit Schatten, klickbar als `part` (Standard: Gruppe des Elternteils) |
+| `K.clear(name)` | Gruppe leeren (Meshes, Schilder, Klickziele), um sie neu aufzubauen, z. B. wenn ein Slider Zähnezahlen ändert; in `pose` prüfen, ob sich der Schlüssel geändert hat, und dann neu bauen |
 | `K.off(name, e)` | Explosionsversatz als Vector3, in `pose` zur Position addieren |
 | `K.explodeStatic(names, e)` | Gruppen ohne eigene Bewegung auf ihren Versatz setzen |
 | `K.label(group, part, pos)` | Name aus `T.parts`, nur in der Explosionsansicht sichtbar |
@@ -119,7 +120,7 @@ Die Zeit steht, solange die Explosionsansicht offen ist.
 
 ## Film (film.js)
 
-Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), ap, settle, title, chip, lower, panel, chart, fov}]`, `film:{clock(g), chart}`, `panel(t)`, `K.cue(name, wort)`, `K.shotStart(name)`.
+Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), ap, settle, title, chip, lower, panel, chart, fov}]`, `film:{clock(g), chart}`, `panel(t, shotName)`, `K.cue(name, wort)`, `K.shotStart(name)`.
 
 ## Asset (parts.js)
 

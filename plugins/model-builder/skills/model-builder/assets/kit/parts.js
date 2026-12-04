@@ -17,6 +17,15 @@ K.mesh = function (geo, mat, part, pos = [0, 0, 0], parent = K.scene) {
   m.userData.part = part ?? parent.userData.part;
   parent.add(m); if (m.userData.part) K.clickable.push(m); return m;
 };
+// empty a group so its parts can be rebuilt (e.g. a slider changes tooth counts): meshes, labels, click targets
+K.clear = function (name) {
+  const g = K.P[name], gone = new Set();
+  g.traverse(o => { if (o !== g) gone.add(o); });
+  [...g.children].forEach(c => { g.remove(c); c.traverse(o => { o.geometry?.dispose(); if (o.isCSS2DObject) o.element.remove(); }); });
+  K.clickable = K.clickable.filter(o => !gone.has(o));
+  const dead = new Set([...gone].filter(o => o.isCSS2DObject).map(o => o.element));
+  K.partLabels = K.partLabels.filter(d => !dead.has(d));
+};
 // offset of a group in the exploded view (e = 0 assembled, 1 fully exploded)
 K.off = (name, e) => new THREE.Vector3(...(K.EX[name] || [0, 0, 0])).multiplyScalar(e);
 // groups without own motion: just place them at their exploded offset
