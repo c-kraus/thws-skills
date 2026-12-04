@@ -54,7 +54,15 @@ K.setup = function (M) {
 
   K.makeStage(M.stage || {});
   K.M = K.materials();
+  if (window.katex) {                                                 // warm up the KaTeX fonts so capture.py waits for them
+    const w = document.createElement('div'); w.style.cssText = 'position:absolute;left:-9999px;top:0';
+    w.innerHTML = K.tex('\\frac{\\partial L}{\\partial w}\\,\\sigma(z)=\\tfrac{1}{2}(\\hat y-y)^2\\;\\eta\\,\\delta\\leftarrow\\mathbf{x}\\,\\text{Ab}', true);
+    document.body.appendChild(w);
+  }
 };
+
+// formula as HTML (KaTeX). build.mjs loads KaTeX when the model uses K.tex; without it the source text is shown.
+K.tex = (src, display = false) => window.katex ? katex.renderToString(src, { throwOnError:false, displayMode:display, output:'html' }) : src;
 
 K.makeStage = function (S) {
   const stage = K.stageEl = document.getElementById('stage');

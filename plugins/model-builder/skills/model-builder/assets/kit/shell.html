@@ -77,6 +77,12 @@
   .fpanel { right:4vw; top:4vw; font-size:1.3vw; color:var(--g); text-align:right; background:var(--panel); border-radius:.5vw; padding:.8vw 1.2vw; line-height:1.35; }
   .fpanel b { display:block; font-size:3vw; color:var(--k); font-variant-numeric:tabular-nums; font-weight:800; }
   .fpanel b.hot { color:var(--o); }
+  .fpanel .katex { font-size:1.45em; color:var(--k); }
+  .fpanel .tex { display:block; margin:.35vw 0; text-align:right; }
+  .fpanel .tex.dim .katex { color:var(--g); }
+  .fpanel .tex.hot .katex, .fpanel .katex .hot { color:var(--o); }
+  .fpanel svg { display:block; margin:.4vw 0 0 auto; }
+  .plbl .katex { font-size:1.05em; }
   .fchart { right:4vw; bottom:4.5vw; width:24vw; background:var(--panel); border:1px solid var(--line); border-radius:.5vw; padding:.8vw; }
   .fchart h5 { margin:0 0 .4vw; font-size:1vw; color:var(--g); }
   .fchart canvas { width:100%; height:15vw; display:block; }

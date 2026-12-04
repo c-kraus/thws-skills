@@ -66,6 +66,10 @@ if (opt.glb) {
   if (!b64) { console.error('no base64 data in ' + g); process.exit(1); }
   head.push(`<script>window.MODEL_GLB = "${b64}";</script>`);
 }
+if (/K\.tex\(/.test(modelSrc)) {                                   // formulas in overlays: KaTeX from the CDN (also with --offline)
+  const KX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+  head.push(`<link rel="stylesheet" href="${KX}katex.min.css">`, `<script src="${KX}katex.min.js"></script>`);
+}
 let importMap;
 if (!opt.offline) importMap = { imports:{ three:CDN + 'build/three.module.js', 'three/addons/':CDN + 'examples/jsm/' } };
 else importMap = { imports:await inlineThree() };

@@ -1,6 +1,6 @@
 {
   "name": "model-builder",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Builds zoomable, rotatable 3D models of technical processes and machines as one standalone HTML file (three.js) for Moodle or Quarto, and on request short films from the same model for the video-builder. Two levels: Basis (THWS look: white, grey, one orange part) and Kino (PBR studio light, bloom, depth of field, particles, optional Blender workshop for real sections with baked ambient occlusion). One model file holds a node-testable CALC block, parts, pose(t), exploded view, shots and DE/EN texts; build.mjs bundles kit and model into a single page that is widget and film at once.",
   "author": {
     "name": "Christian Kraus"

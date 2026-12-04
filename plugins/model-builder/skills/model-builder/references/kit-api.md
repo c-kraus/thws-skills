@@ -126,6 +126,10 @@ Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), 
 
 `asset:{ hide:['case', ...], map:{ Blenderobjekt:'gruppe' | ['gruppe','klickteil'] } }`. Beim Laden blendet das Kit die einfachen Meshes der `hide`-Gruppen aus, hängt die GLB-Objekte in die Gruppen und tauscht die Materialien gegen die Kit-Rollen (Name `rolle__Objekt`), die AO-Textur bleibt. `?asset=0` zeigt den Zustand ohne GLB. `window.ASSET_READY` wird `true`, wenn fertig.
 
+## Formeln (core.js)
+
+`K.tex(quelle, display)` setzt eine Formel mit KaTeX und gibt HTML zurück, z. B. für `panel(t, shot)` oder ein Schild (`K.tag`). Sobald die Modelldatei `K.tex(` enthält, lädt `build.mjs` KaTeX vom CDN (auch mit `--offline`), und das Kit lädt die Schriften beim Start vor, damit `capture.py` auf sie wartet. Quelle am besten als `String.raw` schreiben; Dezimalkomma als `0{,}54`, Orange über `\textcolor{#ff6a00}{…}`. Im Panel: `<span class="tex">…</span>` je Zeile, `tex dim` für Erledigtes. Muster: Backpropagation-Film (Kettenregel mit eingesetzten Zahlen).
+
 ## Helfer (core.js)
 
 `K.rad, K.clamp, K.smooth(a,b,x), K.ease(u), K.easeIn(u,k), K.easeOut(u,k), K.lerp, K.lv(a,b,u)` (Arrays), `K.win(u,a,b)` (Teilfenster), `K.wrap(a,p)`. Im CALC-Block eigene Helfer definieren, weil er ohne Kit laufen muss.
