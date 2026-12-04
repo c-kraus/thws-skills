@@ -1,6 +1,6 @@
 ---
 name: arcade-games
-description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, jump'n'run, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
+description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, jump'n'run, debate duel, falling-cards sorter, Frogger river crossing, Pac-Man maze) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
 ---
 
 # Arcade Games for Knowledge Checks (engine v3, 3D, bilingual)
@@ -21,8 +21,8 @@ Mini-games that test a chapter's key ideas. One game = one self-contained `.html
 
 | Engine | Folder | Types | When |
 |---|---|---|---|
-| **v3 (3D, default)** | `engine3/` | invaders, kart, jump, hopper | every new game whose type is ported |
-| v2 (2D canvas, retro) | `engine/` | drop, maze, breakout, meter (and the old invaders, hopper) | types not yet ported to v3; rebuilding old games unchanged |
+| **v3 (3D, default)** | `engine3/` | invaders, kart, jump, hopper, duel | every new game whose type is ported |
+| v2 (2D canvas, retro) | `engine/` | drop, maze (and the old invaders, hopper) | types not yet ported to v3; rebuilding old games unchanged |
 
 The data file contract is identical in v2 and v3, so an existing `_src/*.data.js` builds with either engine. When a v2 type gets ported, rebuild that course's games of that type with v3 after asking the user.
 
@@ -48,12 +48,11 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | drop | `levels: [{ name, lanes: ['A','B',...] (2–5), items: [[card, laneIndex, why], ...] (>= 8) }]` (1–3 levels) |
 | hopper | `rounds: [{ name, rows: [{ prompt, options: [{label, ok, why}, ...] (>= 3, exactly one ok) }] (6–8 rows) }]` |
 | maze | `rounds: [{ target, items: [{label, ok, why}, ...] (4–5 ok + 4–6 wrong, <= 12, labels <= 22 characters) }]` (3 rounds) |
-| meter | `axis: ['TOO LITTLE','TOO MUCH']`, `rounds: [{ situation, mean: 0-4, options: [{label, why} x5] }]` (>= 8 rounds, `mean` varied) |
-| breakout | `prompts: [{ prompt, options: [{label, ok, why}, ...] (>= 4, exactly one ok) }]` (>= 8) |
-| kart (v3 only) | same `prompts` as breakout (>= 10 for a full race, >= 3 options, labels <= ~24 characters, prompt <= ~110); per question the right option and two random wrong ones go onto the three lanes |
-| jump (v3 only) | same `rounds` as hopper (rows keep their order, so a round can be a sequence of steps; every finished round gives a life back) or `prompts` as breakout; labels <= ~24 characters. One station per row, so 18 to 20 rows are a long game (3 to 4 minutes) |
+| kart (v3 only) | `prompts: [{ prompt, options: [{label, ok, why}, ...] (>= 4, exactly one ok) }]` (>= 10 for a full race, >= 3 options, labels <= ~24 characters, prompt <= ~110); per question the right option and two random wrong ones go onto the three lanes |
+| jump (v3 only) | same `rounds` as hopper (rows keep their order, so a round can be a sequence of steps; every finished round gives a life back) or `prompts` as kart; labels <= ~24 characters. One station per row, so 18 to 20 rows are a long game (3 to 4 minutes) |
+| duel (v3 only) | same `rounds` as hopper. `name` is the opponent (<= 18 characters, e.g. "Der Zyniker"), every `prompt` is a claim the opponent throws (<= ~130 characters), the options are replies (labels <= ~40). Per claim the right reply and two random wrong ones are shown. 3 to 4 opponents with 3 to 5 claims each |
 
-**Two games from one data file:** `DATA[lang].as = { kart: { title, keys } }` overrides title, subtitle and keys when the file is built as another type (e.g. a breakout file as a kart race). The high-score key then gets the type as suffix automatically.
+**Two games from one data file:** `DATA[lang].as = { kart: { title, keys } }` overrides title, subtitle and keys when the file is built as another type (e.g. a hopper file as a duel). The high-score key then gets the type as suffix automatically.
 
 ## Choosing the mechanic
 
@@ -63,8 +62,8 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | Items to classify into categories | drop |
 | Steps in order, or situation → category | **jump** (first choice), hopper |
 | Collect everything that fits a category, avoid the rest | maze |
-| Match a question or definition to the right answer (multiple choice) | **kart** (first choice), breakout |
-| Find the appropriate degree between too little and too much | meter |
+| Match a question or definition to the right answer (multiple choice) | **kart** |
+| Contradict a claim, spot the flaw in an argument, answer an objection | **duel** |
 | End of course | invaders with statements from all chapters ("Boss Level") |
 
 ## Choosing the questions (before any data file is written)
@@ -134,6 +133,14 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 - Only the row of the current question shows its answer signs; later rows are bare logs. Signs of the next row were otherwise read as answers to the current question.
 - A solved row becomes a green bridge the robot walks on; the wrong logs sink. The bridge colour is NOT HDR: a glowing plane across the whole board washes out every sign (first build).
 - The robot is the shared figure `S.makeBot()` (also used by jump).
+
+## Debate duel (notes)
+
+- Two robots at lecterns, side view. The opponent throws a claim (a glowing ball that takes 12 to 18 seconds, longer for longer texts and in slow mode); the player picks one of three replies with ← → and ↑ or by tapping it. A right reply flies back and staggers the opponent, a wrong one or none costs a life and shows the rule. When all claims of an opponent are answered, the opponent tumbles off the podium and the next one steps up (other colour, other hat).
+- Content: it is the funny one, so write the claims as things a person would really say, in quotation marks and with attitude ("Gewinn ist Gewinn, egal wie."), and give the opponents telling names. The humour sits in the claims and names; the replies and explanations stay precise. The question rules below apply unchanged: a reply is a sentence a student would say, wrong replies are typical misconceptions (the best wrong reply agrees with the right verdict for a wrong reason).
+- A wrong reply stays greyed out and the same claim comes again, so with three options the third try is always right.
+- On narrow screens (< 560 px) the claim panel moves below the stage, otherwise it covers the figures.
+- Retired types: breakout and meter were removed on the author's wish (12/2026); do not offer or rebuild them. Old breakout content plays as kart, a meter topic needs new questions for another type.
 
 ## Porting a v2 type to v3
 

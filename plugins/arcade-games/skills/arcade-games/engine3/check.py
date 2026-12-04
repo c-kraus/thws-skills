@@ -52,6 +52,10 @@ PLAYERS = {
         "perfect": HOP_BOT.replace("PICK", "l.o.ok"),
         "bad": HOP_BOT.replace("PICK", "!l.o.ok"),
     },
+    "duel": {
+        "perfect": "if (g.phase === 'fly' && g.orb.u > 0.3) g.answer(g.order.findIndex(o => o.ok));",
+        "bad": "if (g.phase === 'fly') { const i = g.order.findIndex(o => !o.ok && !o.tried); g.answer(i >= 0 ? i : g.order.findIndex(o => o.ok)); }",
+    },
     "kart": {
         "perfect": "if (g.gate) g.kart.lane = g.gate.okLane;",
         "bad": "if (g.gate) g.kart.lane = (g.gate.okLane + 1) % 3;",
