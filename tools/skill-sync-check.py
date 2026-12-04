@@ -353,8 +353,8 @@ def main():
         other = [r for r in drift if r[0] not in old + upload + unknown]
         print(f"Skill-Abgleich mit claude.ai ({source}):")
         if old:
-            print(f"  alte Uploads, jetzt über den Marketplace (auf claude.ai unter "
-                  f"„My Uploads“ löschen): {', '.join(old)}")
+            print(f"  alte Uploads, jetzt über den Marketplace (auf claude.ai unter Plugins → "
+                  f"„Deine Plugins“ den Eintrag „Von dir“ über ⋯ entfernen): {', '.join(old)}")
         if upload:
             print(f"  hochladen: {', '.join(upload)}")
         if unknown:
