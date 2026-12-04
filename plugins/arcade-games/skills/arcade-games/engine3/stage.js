@@ -199,6 +199,18 @@ S.makeBot = function () {
   return g;
 };
 
+/* dress a robot: body colour and one of three hats (0 top hat, 1 mortarboard, 2 party cone; null = none) */
+S.dress = function (bot, color, hat) {
+  const body = bot.userData.inner.children[0]; body.material = body.material.clone(); body.material.color.set(color);
+  if (hat == null) return bot;
+  const g = new THREE.Group(), dark = S.mat('dark'); g.position.y = 0.21; bot.userData.head.add(g);
+  const add = (geo, y, m = dark) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); };
+  if (hat % 3 === 0) { add(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 24), 0.015); add(new THREE.CylinderGeometry(0.2, 0.22, 0.26, 24), 0.16); add(new THREE.CylinderGeometry(0.225, 0.225, 0.05, 24), 0.06, S.glow('accent')); }
+  else if (hat % 3 === 1) { add(new THREE.BoxGeometry(0.62, 0.035, 0.62), 0.09); add(new THREE.CylinderGeometry(0.2, 0.22, 0.09, 20), 0.04); }
+  else { add(new THREE.ConeGeometry(0.2, 0.42, 20), 0.21, S.mat('paint')); add(new THREE.SphereGeometry(0.05, 10, 8), 0.44, S.glow('info')); }
+  return bot;
+};
+
 /* ---- particles: one shader-driven point cloud, per-point colour (HDR ok), size and fade ---- */
 S.makeParticles = function (n) {
   const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 4), size = new Float32Array(n);

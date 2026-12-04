@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VER = '0.170.0';
 const CDN = `https://cdn.jsdelivr.net/npm/three@${VER}/`;
-const TYPES = ['invaders', 'kart', 'jump', 'hopper', 'duel'];                      // games ported to v3; the others still use ../engine (v2)
+const TYPES = ['invaders', 'kart', 'jump', 'hopper', 'duel', 'adventure'];                      // games ported to v3; the others still use ../engine (v2)
 const ADDONS = {                                 // spec -> names imported by the game script
   'geometries/RoundedBoxGeometry.js': ['RoundedBoxGeometry'],
   'environments/RoomEnvironment.js': ['RoomEnvironment'],
@@ -72,9 +72,10 @@ const pads = {
   lr: '<button data-k="left" aria-label="left">◀</button><button data-k="fire" class="fire">FIRE</button><button data-k="right" aria-label="right">▶</button>',
   steer: '<button data-k="left" aria-label="left" style="width:130px">◀</button><button data-k="right" aria-label="right" style="width:130px">▶</button>',
   jump: '<button data-k="left" aria-label="left">◀</button><button data-k="right" aria-label="right">▶</button><button data-k="up" class="fire" aria-label="jump" style="margin-left:28px;font-size:22px">▲</button>',
+  adv: '<button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button><button data-k="fire" class="fire" style="margin-left:16px">OK</button>',
   all: '<button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button>',
 };
-const pad = { invaders: 'lr', kart: 'steer', jump: 'jump', hopper: 'jump', duel: 'jump' }[opt.type] || 'all';
+const pad = { invaders: 'lr', kart: 'steer', jump: 'jump', hopper: 'jump', duel: 'jump', adventure: 'adv' }[opt.type] || 'all';
 const html = E('shell.html')
   .replace('{{LOOK}}', JSON.stringify(opt.look || 'neon'))
   .replace('{{PAD}}', pads[pad])

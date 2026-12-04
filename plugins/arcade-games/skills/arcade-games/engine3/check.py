@@ -56,6 +56,10 @@ PLAYERS = {
         "perfect": "if (g.phase === 'fly' && g.orb.u > 0.3) g.answer(g.order.findIndex(o => o.ok));",
         "bad": "if (g.phase === 'fly') { const i = g.order.findIndex(o => !o.ok && !o.tried); g.answer(i >= 0 ? i : g.order.findIndex(o => o.ok)); }",
     },
+    "adventure": {      # random walk over all hotspots; in talks the right (or a wrong) option
+        "perfect": "if (g.busy) return; if (g.dlg) g.choose(g.dlg.findIndex(o => o.ok)); else { const h = g.hotspots(); g.act(h[Math.floor(Math.random() * h.length)]); }",
+        "bad": "if (g.busy) return; if (g.dlg) { const i = g.dlg.findIndex(o => !o.ok && !o.tried); g.choose(i >= 0 ? i : g.dlg.findIndex(o => o.ok)); } else { const h = g.hotspots(); g.act(h[Math.floor(Math.random() * h.length)]); }",
+    },
     "kart": {
         "perfect": "if (g.gate) g.kart.lane = g.gate.okLane;",
         "bad": "if (g.gate) g.kart.lane = (g.gate.okLane + 1) % 3;",

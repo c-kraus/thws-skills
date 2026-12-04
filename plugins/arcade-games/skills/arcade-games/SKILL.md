@@ -1,6 +1,6 @@
 ---
 name: arcade-games
-description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, jump'n'run, debate duel, falling-cards sorter, Frogger river crossing, Pac-Man maze) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
+description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, jump'n'run, debate duel, point-and-click adventure, falling-cards sorter, Frogger river crossing, Pac-Man maze) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
 ---
 
 # Arcade Games for Knowledge Checks (engine v3, 3D, bilingual)
@@ -21,7 +21,7 @@ Mini-games that test a chapter's key ideas. One game = one self-contained `.html
 
 | Engine | Folder | Types | When |
 |---|---|---|---|
-| **v3 (3D, default)** | `engine3/` | invaders, kart, jump, hopper, duel | every new game whose type is ported |
+| **v3 (3D, default)** | `engine3/` | invaders, kart, jump, hopper, duel, adventure | every new game whose type is ported |
 | v2 (2D canvas, retro) | `engine/` | drop, maze (and the old invaders, hopper) | types not yet ported to v3; rebuilding old games unchanged |
 
 The data file contract is identical in v2 and v3, so an existing `_src/*.data.js` builds with either engine. When a v2 type gets ported, rebuild that course's games of that type with v3 after asking the user.
@@ -51,6 +51,7 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | kart (v3 only) | `prompts: [{ prompt, options: [{label, ok, why}, ...] (>= 4, exactly one ok) }]` (>= 10 for a full race, >= 3 options, labels <= ~24 characters, prompt <= ~110); per question the right option and two random wrong ones go onto the three lanes |
 | jump (v3 only) | same `rounds` as hopper (rows keep their order, so a round can be a sequence of steps; every finished round gives a life back) or `prompts` as kart; labels <= ~24 characters. One station per row, so 18 to 20 rows are a long game (3 to 4 minutes) |
 | duel (v3 only) | same `rounds` as hopper. `name` is the opponent (<= 18 characters, e.g. "Der Zyniker"), every `prompt` is a claim the opponent throws (<= ~130 characters), the options are replies (labels <= ~40). Per claim the right reply and two random wrong ones are shown. 3 to 4 opponents with 3 to 5 claims each |
+| adventure (v3 only) | `story: { intro, outro, start, goals, items, rooms: [{ id, name, tint, props, people }] }`; the full contract stands at the top of `engine3/games/adventure.js`, a complete bilingual story in `examples/sample_adventure.js` (copy it and rewrite) |
 
 **Two games from one data file:** `DATA[lang].as = { kart: { title, keys } }` overrides title, subtitle and keys when the file is built as another type (e.g. a hopper file as a duel). The high-score key then gets the type as suffix automatically.
 
@@ -64,6 +65,7 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | Collect everything that fits a category, avoid the rest | maze |
 | Match a question or definition to the right answer (multiple choice) | **kart** |
 | Contradict a claim, spot the flaw in an argument, answer an objection | **duel** |
+| Work through a case: who knows what, who is responsible, what to do, in which order | **adventure** (one per course or block, not per chapter: it needs a story) |
 | End of course | invaders with statements from all chapters ("Boss Level") |
 
 ## Choosing the questions (before any data file is written)
@@ -141,6 +143,17 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 - A wrong reply stays greyed out and the same claim comes again, so with three options the third try is always right.
 - On narrow screens (< 560 px) the claim panel moves below the stage, otherwise it covers the figures.
 - Retired types: breakout and meter were removed on the author's wish (12/2026); do not offer or rebuild them. Old breakout content plays as kart, a meter topic needs new questions for another type.
+
+## Adventure (notes)
+
+- A small point-and-click story of 8 to 10 minutes: 3 to 4 rooms as dioramas, 3 to 4 people, 4 to 6 clues. The robot walks where the player taps, looks at things, takes clues and talks. Learning sits in the talks: a person makes a **claim** and the player picks one of three replies, or a person asks for **proof** and the player picks the right clue from those collected. Wrong replies cost trust (the three hearts), a person who is through gives one heart back. Doors can need a flag or clue, people can wait for one, so there is an order without dead ends.
+- It is an original game in the genre. Never take characters, rooms, puzzles, jokes or the look of an existing adventure game, also not when the user names one as inspiration.
+- **Proposal before the data file** (in addition to the question rules below): (1) the case in three sentences and the learning objectives it serves, (2) a table of the claims and proof steps: person, claim, right reply, two wrong replies, objective, difficulty, (3) the route: which room, which clue, what unlocks what. Wait for approval, then write the story file. 6 to 9 claims or proof steps carry a story; more makes it a quiz with walking.
+- Writing: people talk like people, with an attitude and a reason for it. Dry jokes go into the things you can look at (the coffee machine, the plant), never into right answers or explanations. Every room has two or three such things besides the ones the story needs. Invented companies only.
+- A proof step needs at least two other clues in the bag to be a choice, so place it late and add one clue that looks right but proves something else (in the sample: the printed report against the raw data).
+- Layout: props stand at the back wall (y 70 to 100, x 90 to 570, about 110 apart, door names short), people in the room (y 280 to 330), nothing in front of y 350 (the camera crops the front). Prop kinds: desk, printer, plant, coffee, table, board, server, box, shelf, door. `goals` gives the line "what to do next"; every flag used there must be set by a step or a clue.
+- Texts: person names <= ~28 characters, claims <= ~130, replies <= ~70, look texts one sentence.
+- Check: the scripted players of `check.py` walk at random over all hotspots, so a passed check also proves that the story can be finished. Also run it in the second language.
 
 ## Porting a v2 type to v3
 

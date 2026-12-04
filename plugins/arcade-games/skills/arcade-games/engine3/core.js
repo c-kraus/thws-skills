@@ -162,7 +162,7 @@ function applyStatic() {
   $('pauseT').textContent = U('paused'); $('pauseH').textContent = U('pauseHint');
   $('legend').innerHTML = typeof legend === 'function' ? legend() : '';
   document.title = D().title;
-  document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.setAttribute('aria-label', U('pad')[k] || k); if (k === 'fire') b.textContent = U('fireLabel'); });
+  document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.setAttribute('aria-label', U('pad')[k] || k); if (k === 'fire') b.textContent = GT[lang].fire || U('fireLabel'); });
   if (!$('msg').className) $('msg').textContent = U('feedback0');
   hud();
 }
