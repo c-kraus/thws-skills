@@ -65,8 +65,9 @@ K.film = function (M) {
     } else fChip.style.opacity = 0;
     const low = (T.lower || {})[S.name];
     if (S.lower && low) { fLower.innerHTML = low; fLower.style.opacity = inOut(t, S.dur, 0.4, 0.3, 0.5); } else fLower.style.opacity = 0;
-    fPanel.style.opacity = S.panel ? inOut(t, S.dur, 0.3, 0.25, 0.2) : 0;
-    if (S.panel) fPanel.innerHTML = M.panel(mt, S.name);
+    const ph = S.panel ? M.panel(mt, S.name) : '';
+    if (ph) fPanel.innerHTML = ph;
+    fPanel.style.opacity = ph ? inOut(t, S.dur, 0.3, 0.25, 0.2) : 0;     // no empty box while the panel has nothing to say
     fChart.style.opacity = S.chart ? K.smooth(1.0, 1.8, t) : 0;
     if (S.chart && chartCard) chartCard.draw(fChart.querySelector('canvas'), mt, true);
     K.draw();
