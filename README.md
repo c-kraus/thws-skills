@@ -126,12 +126,16 @@ Die Repos sind maßgeblich, claude.ai erhält Kopien (Upload über *Anpassungen 
 
 Skills in `claude-ai-only.txt` werden von `install.sh` nicht nach `~/.claude/skills` verlinkt, weil sie über claude.ai bereits aktiv sind (sonst sieht Claude sie doppelt). `skill-sync-check.py` vergleicht sie direkt mit dem Repo-Ordner.
 
-`tools/skill-sync-check.py` vergleicht jeden Skill in `~/.claude/skills` mit der Kopie, die die Claude-Desktop-App von deinen claude.ai-Skills anlegt, und meldet je Skill: *gleich*, *Repo neuer* (hochladen), *claude.ai neuer* (ins Repo holen) oder *nur claude.ai*.
+`tools/skill-sync-check.py` vergleicht jeden Repo-Skill mit dem Stand auf claude.ai. Vergleichsbasis ist die Kopie, die die Claude-Desktop-App von deinen claude.ai-Skills anlegt, solange sie dort auch eigene Skills ablegt. Seit Ende 2026 spiegelt die App nur noch die Anthropic-Skills, dann vergleicht das Skript mit dem Upload-Protokoll `~/.claude/skill-upload-log.json`, in dem der Stand jedes Skills beim letzten Hochladen steht. Gemeldet wird je Skill *gleich* bzw. *hochgeladen*, *Repo neuer* (hochladen), *claude.ai neuer* (ins Repo holen), *nur claude.ai* oder *Upload-Stand unbekannt*.
 
 ```bash
-python3 tools/skill-sync-check.py          # vollständiger Bericht
-python3 tools/skill-sync-check.py --all    # inkl. Skills, die nur lokal existieren
-python3 tools/skill-sync-check.py --hook   # nur Abweichungen (für den SessionStart-Hook)
+python3 tools/skill-sync-check.py                       # vollständiger Bericht
+python3 tools/skill-sync-check.py --all                 # inkl. Skills, die nur lokal existieren
+python3 tools/skill-sync-check.py --hook                # nur Handlungsbedarf (SessionStart-Hook)
+python3 tools/skill-sync-check.py --package             # ZIPs nach ~/Downloads/skill-uploads-<Datum>/
+python3 tools/skill-sync-check.py --mark-uploaded NAME  # nach dem Hochladen ins Protokoll eintragen
 ```
 
-Als SessionStart-Hook in `~/.claude/settings.json` meldet der Check Abweichungen beim Start jeder Claude-Code-Session. Skills, die bewusst nicht abgeglichen werden, kommen zeilenweise in `~/.claude/skill-sync-ignore`. Die Kopie der Desktop-App wird erst nach deren nächster Synchronisierung aktuell — frische Uploads erscheinen also ggf. noch als „Repo neuer“.
+Ablauf mit Upload-Protokoll: `--package` packt alle Skills mit Handlungsbedarf aus dem letzten Commit, du lädst sie auf claude.ai hoch, danach trägt `--mark-uploaded NAME …` den Stand ein. Das Hochladen geht nur von Hand, Claude in Chrome darf die Customize-Seiten von claude.ai nicht bedienen.
+
+Als SessionStart-Hook in `~/.claude/settings.json` meldet der Check Handlungsbedarf beim Start jeder Claude-Code-Session. Skills, die bewusst nicht abgeglichen werden, kommen zeilenweise in `~/.claude/skill-sync-ignore`.
