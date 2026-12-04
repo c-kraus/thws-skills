@@ -1,6 +1,6 @@
 ---
 name: arcade-games
-description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
+description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, three-lane kart race, jump'n'run, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
 ---
 
 # Arcade Games for Knowledge Checks (engine v3, 3D, bilingual)
@@ -20,7 +20,7 @@ Mini-games that test a chapter's key ideas. One game = one self-contained `.html
 
 | Engine | Folder | Types | When |
 |---|---|---|---|
-| **v3 (3D, default)** | `engine3/` | invaders, kart | every new game whose type is ported |
+| **v3 (3D, default)** | `engine3/` | invaders, kart, jump | every new game whose type is ported |
 | v2 (2D canvas, retro) | `engine/` | drop, hopper, maze, breakout, meter, invaders | types not yet ported to v3; rebuilding old games unchanged |
 
 The data file contract is identical in v2 and v3, so an existing `_src/*.data.js` builds with either engine. When a v2 type gets ported, rebuild that course's games of that type with v3 after asking the user.
@@ -50,6 +50,7 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | meter | `axis: ['TOO LITTLE','TOO MUCH']`, `rounds: [{ situation, mean: 0-4, options: [{label, why} x5] }]` (>= 8 rounds, `mean` varied) |
 | breakout | `prompts: [{ prompt, options: [{label, ok, why}, ...] (>= 4, exactly one ok) }]` (>= 8) |
 | kart (v3 only) | same `prompts` as breakout (>= 10 for a full race, >= 3 options, labels <= ~24 characters, prompt <= ~110); per question the right option and two random wrong ones go onto the three lanes |
+| jump (v3 only) | same `rounds` as hopper (rows keep their order, so a round can be a sequence of steps; every finished round gives a life back) or `prompts` as breakout; labels <= ~24 characters. One station per row, so 18 to 20 rows are a long game (3 to 4 minutes) |
 
 **Two games from one data file:** `DATA[lang].as = { kart: { title, keys } }` overrides title, subtitle and keys when the file is built as another type (e.g. a breakout file as a kart race). The high-score key then gets the type as suffix automatically.
 
@@ -59,7 +60,7 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 |---|---|
 | Statements to judge true/false, misconceptions | invaders |
 | Items to classify into categories | drop |
-| Steps in order, or situation → category | hopper |
+| Steps in order, or situation → category | **jump** (first choice), hopper |
 | Collect everything that fits a category, avoid the rest | maze |
 | Match a question or definition to the right answer (multiple choice) | **kart** (first choice), breakout |
 | Find the appropriate degree between too little and too much | meter |
@@ -97,6 +98,14 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 - Reading time decides the distance to the next gate (4.5 s + 0.28 s per word, 6.5 to 11 s at normal speed; slow mode stretches it by 1/0.6). No clock, no opponents.
 - Right lane: boost (speed, wider camera angle, exhaust flames). Wrong lane: spin-out, minus one life, the right card turns green and the feedback names the right answer.
 - Moving worlds use `const STAGE = { floor, fog, fov, far, shadow }` in the game file, set `S.camHome` / `S.camLook` in `draw()` and call `S.follow(point)` so floor, grid, shadow light and stars travel along. Sky colour = fog colour (`S.C.bg0`), otherwise a seam shows at the horizon.
+
+## Jump'n'run (notes)
+
+- Own game in the genre: own robot and world. No characters, blocks or look of existing platformers.
+- At every station the question stands in the HTML panel; three answer boxes hang over the path. Bumping the right one from below opens the barrier; a wrong one costs a life and drops away, the others stay.
+- Platforming is for fun, not for punishment: falling into a gap costs nothing and puts the robot back on the station floor in front of the last opened barrier (never behind it: the gap may start right there; `check.py` has a fall test for this). Jump buffer and coyote time make jumps forgiving; slow mode slows the whole physics.
+- Physics runs in 1/120 s substeps on plain boxes `{x0, x1, top, bot, kind}`; gaps at most 3 m, steps 1 m (jump: 4.8 m far, 2.4 m high).
+- The floor plane lies 9 m below the path as the bottom of the gaps; in the studio look it is darker than the path, otherwise a gap does not read as depth.
 
 ## Porting a v2 type to v3
 

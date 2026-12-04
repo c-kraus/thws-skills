@@ -9,6 +9,23 @@ from playwright.sync_api import sync_playwright
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
+JUMP_BOT = """
+          const p = g.pl, st = g.stations[g.cur]; A.keys.left = A.keys.right = false;
+          const solid = q => !(q.kind === 'gate' && q.open) && !(q.kind === 'box' && q.state < 0);
+          if (st && !st.done && p.x > st.x0 - 1) {
+            const b = PICK;
+            const tx = (b.x0 + b.x1) / 2;
+            if (Math.abs(p.x - tx) < 0.2) { if (p.on) A.pressed.up = true; } else A.keys[p.x < tx ? 'right' : 'left'] = true;
+          } else {
+            A.keys.right = true;
+            if (p.on) {
+              const ahead = g.plats.some(q => solid(q) && q.kind !== 'box' && q.x0 <= p.x + 0.75 && q.x1 >= p.x + 0.75 && Math.abs(q.top - p.y) < 0.05);
+              const wall = g.plats.some(q => solid(q) && q.kind !== 'box' && q.kind !== 'gate' && q.x0 > p.x && q.x0 < p.x + 1.0 && q.top > p.y + 0.05 && q.top <= p.y + 2.3);
+              if (!ahead || wall) A.pressed.up = true;
+            }
+          }
+        """
+
 # per game: JS run before every step; `g` = ARCADE.game, `A` = ARCADE. Must set keys/ship for the scripted player.
 PLAYERS = {
     "invaders": {
@@ -20,6 +37,10 @@ PLAYERS = {
           if (tgt) { g.ship.x = tgt.x + g.CARD_W / 2; g.ship.vx = 0; A.keys.fire = true; } else A.keys.fire = false;
         """,
         "bad": "A.keys.fire = false;",
+    },
+    "jump": {
+        "perfect": JUMP_BOT.replace("PICK", "st.boxes[st.okI]"),
+        "bad": JUMP_BOT.replace("PICK", "(st.boxes.find(b => b.state === 0 && !b.o.ok) || st.boxes[st.okI])"),
     },
     "kart": {
         "perfect": "if (g.gate) g.kart.lane = g.gate.okLane;",
@@ -73,6 +94,16 @@ def main():
             want_win = name == "perfect"
             if res.get("state") != "end" or (want_win and res.get("lives", 0) < 3) or (not want_win and res.get("lives", 1) > 0):
                 ok = False; print(f"  !! {name} player did not end as expected")
+        if kind == "jump":                             # fall test: walk into the first gap, the respawn must be on solid ground
+            pg.goto(url); pg.wait_for_function("window.ARCADE", timeout=15000)
+            r = pg.evaluate("""() => { const A = ARCADE; A.start(); const g = () => A.game, st = g().stations[0], b = st.boxes[st.okI];
+              for (let n = 0; n < 3000 && !st.done; n++) { const p = g().pl, tx = (b.x0 + b.x1) / 2; A.keys.left = p.x > tx + 0.15; A.keys.right = p.x < tx - 0.15; if (!A.keys.left && !A.keys.right && p.on) A.pressed.up = true; A.step(1/60); }
+              A.keys.left = false; A.keys.right = true; let falls = 0, lastY = 0;
+              for (let n = 0; n < 1200; n++) { A.step(1/60); const p = g().pl; if (p.y < -5 && lastY >= -5) falls++; lastY = p.y; if (falls) A.keys.right = false; }
+              return { falls, y: g().pl.y, on: g().pl.on, lives: A.run.lives }; }""")
+            print("fall     ->", r)
+            if r["falls"] != 1 or not r["on"] or r["lives"] != 3:
+                ok = False; print("  !! respawn after a fall is not on solid ground (or costs a life)")
         br.close()
     if errors:
         ok = False; print("JS errors:", *errors[:10], sep="\n  ")

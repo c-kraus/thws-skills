@@ -98,6 +98,17 @@ function hud(mid) {
   $('hMid').innerHTML = esc(hudMid) + (run.streak > 1 ? ' &nbsp;<span class="streak">×' + Math.min(run.streak, 6) + '</span>' : '');
   $('hLives').innerHTML = '♥'.repeat(Math.max(run.lives, 0)) + '<i>' + '♥'.repeat(Math.max(3 - run.lives, 0)) + '</i>';
 }
+/* question panel over the stage (HTML, always readable): <div class="qt">question</div><div class="qa"><span>answer</span> x3</div>; chip classes cur | ok | no */
+function qPanel() {
+  if (!$('qpStyle')) { const st = document.createElement('style'); st.id = 'qpStyle'; st.textContent =
+    '.qp{left:12px;right:12px;top:52px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}' +
+    '.qp[hidden]{display:none}.qp .qt{font-weight:800;font-size:clamp(14px,2.5vw,18px);line-height:1.3;margin-bottom:8px}' +
+    '.qp .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qp .qa span{border:2px solid var(--line);border-radius:10px;padding:6px 4px;font-weight:700;font-size:clamp(12px,2.1vw,15px);line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:38px;transition:all .15s}' +
+    '.qp .qa span.cur{border-color:var(--o);box-shadow:0 0 0 2px var(--o),0 0 18px rgba(255,106,0,.45);transform:translateY(2px) scale(1.03)}' +
+    '.qp .qa span.ok{background:var(--good);border-color:var(--good);color:#04130a}.qp .qa span.no{background:var(--bad);border-color:var(--bad);color:#fff}';
+    document.head.appendChild(st); }
+  const q = document.createElement('div'); q.className = 'ui qp'; q.hidden = true; $('stage').appendChild(q); return q;
+}
 function banner(t) { const b = $('banner'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 
 function showOverlay(html) { const o = $('overlay'); o.innerHTML = '<div class="ov">' + html + '</div>'; o.hidden = false; o.scrollTop = 0; $('hud').hidden = true; }
