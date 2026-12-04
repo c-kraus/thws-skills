@@ -1,6 +1,6 @@
 {
   "name": "exam-builder-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Create complete university exams combining pedagogically rigorous case studies (following Kupp & Mueller methodology) with the exam-typst Quarto extension. Generates exam-ready `.qmd` files with professional cover pages, automatic point summation, and structured tasks. Works in both German and…",
   "author": {
     "name": "Christian Kraus"

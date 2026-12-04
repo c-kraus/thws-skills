@@ -1,6 +1,6 @@
 ---
 name: moodle-questions
-description: "Generiert valides Moodle-XML aus Lehrinhalt, Fallstudien oder Konzepten — direkt importierbar in Moodle 4.x/5.x. Unterstützt alle Fragetypen: Multiple Choice, Zuordnung (match), Numerisch, Lückentext (cloze), Freitext (essay), Wahr/Falsch. Immer verwenden wenn: Moodle-Fragen oder Prüfungsfragen benötigt werden, Lehrinhalt in ein Quiz umgewandelt werden soll, Moodle-XML exportiert werden soll, oder Klausuraufgaben erstellt werden sollen. Trigger-Phrasen: 'Erstelle Moodle-Fragen', 'mach mir Prüfungsfragen', 'Klausuraufgaben für Moodle', 'Quiz aus dem Kapitel', 'Generate Moodle XML', 'Export as Moodle XML', 'Fragen für die Klausur', 'erstell mir ein Quiz', 'Testfragen zu', 'baue Übungsfragen', 'Moodle-Quiz', 'Prüfungsfragen exportieren'."
+description: "Generiert valides Moodle-XML aus Lehrinhalt, Fallstudien oder Konzepten — direkt importierbar in Moodle 4.x/5.x. Unterstützt alle Fragetypen: Multiple Choice, Zuordnung (match), Numerisch, Lückentext (cloze), Freitext (essay), Wahr/Falsch. Immer verwenden wenn: Moodle-Fragen oder Prüfungsfragen benötigt werden, Lehrinhalt in ein Quiz umgewandelt werden soll, Moodle-XML exportiert werden soll, oder Klausuraufgaben erstellt werden sollen. Trigger-Phrasen: 'Erstelle Moodle-Fragen', 'mach mir Prüfungsfragen', 'Klausuraufgaben für Moodle', 'Quiz aus dem Kapitel', 'Generate Moodle XML', 'Export as Moodle XML', 'Fragen für die Klausur', 'erstell mir ein Quiz', 'Testfragen zu', 'baue Übungsfragen', 'Moodle-Quiz', 'Prüfungsfragen exportieren', 'Fragen für EvaExam', 'EvaExam-Pool'. Fragen werden aus den Lernzielen gewählt und vor dem Export als Liste mit Antworten und Distraktoren zur Freigabe vorgelegt."
 ---
 
 # Moodle Question Generator
@@ -20,7 +20,7 @@ Bevor du XML generierst, prüfe ob diese Parameter bekannt sind. Wenn mindestens
 | **Fragetyp** | Kein Typ erwähnt, Inhalt nicht eindeutig | Auto-Detect (siehe unten) |
 | **Schwierigkeitsgrad** | Mehrere Niveaus möglich | Mittel (Bachelor-Niveau) |
 
-Wenn alle Parameter klar sind (z.B. „5 deutsche MC-Fragen zu IFRS 15"), direkt zur Generierung springen — keine Rückfrage.
+Wenn alle Parameter klar sind (z.B. „5 deutsche MC-Fragen zu IFRS 15"), keine Rückfrage zu den Parametern: direkt die Fragenliste vorschlagen (Schritt 0c).
 
 ---
 
@@ -44,6 +44,22 @@ Wenn alle Parameter klar sind (z.B. „5 deutsche MC-Fragen zu IFRS 15"), direkt
 | Buchungssätze, Lückentexte | `cloze` |
 | Diskussion, Analyse, offene Fragen | `essay` |
 | Alles andere | `multichoice` (Default) |
+
+---
+
+## Schritt 0c: Fragen auswählen und als Liste vorschlagen (vor jedem XML)
+
+Gilt für Moodle-Fragen und genauso für Klausurfragen-Pools für EvaExam (Multiple Choice als CSV; das Spaltenformat aus der vorhandenen Pool-Datei des Kurses übernehmen, z. B. `BUA3_Exam_Questions_EvaExam.csv`). Anlass: Fragen mit zu viel Detailwissen und bloßem Namedropping (Rückmeldung des Autors 12/2026, zuerst bei den Arcade-Spielen).
+
+1. **Von den Lernzielen ausgehen.** Jede Frage prüft genau ein Lernziel (Schritt 0a). Was zu keinem Lernziel passt, entfällt, auch wenn die Tatsache schön ist.
+2. **Keine Quote.** Ein Lernziel bekommt so viele Fragen, wie es trägt: ein kleiner Gedanke eine, ein gewichtiges Ziel mehrere. Nicht auf eine feste Zahl oder feste Stufenanteile auffüllen; das erzeugt konstruierte Fragen. Ein Lernziel, das sich im gewählten Fragetyp nicht prüfen lässt, wird im Vorschlag benannt statt mit einer schwachen Frage bedient.
+3. **Kein Detailwissen, kein Namedropping.** Nicht zulässig, außer ein Lernziel verlangt genau das: wer etwas gesagt oder geschrieben hat, Jahreszahlen, Buchtitel, Anzahlen („Wie viele Prinzipien …“), Wortlaut einer Definition, Paragrafennummern ohne Anwendung, Beispiele aus einer Randbemerkung. Probe: Lässt sich die Frage beantworten, indem man sich an einen Namen oder ein Stichwort erinnert, ohne die Idee verstanden zu haben? Dann zum kleinen Fall umbauen („Ein Unternehmen tut X. Welcher Grundsatz ist verletzt?“) oder streichen.
+4. **Jede Frage steht für sich.** Alle nötigen Angaben stehen im Fragetext oder im mitgelieferten Fall. Kein Verweis auf „die Tabelle im Kapitel“, eine Übung oder eine frühere Frage (Moodle und EvaExam mischen die Reihenfolge). Rechnen ist hier erlaubt und erwünscht, wenn das Lernziel es verlangt; die Zahlen stehen dann vollständig in der Frage.
+5. **Die richtige Antwort ist ein Satz, den Studierende so sagen würden.** Ein halber Satz aus dem Kapitel ist Detailwissen in anderer Verpackung. Probe: die richtige Antwort ohne die Frage laut lesen; klingt sie kryptisch, die Frage neu schreiben.
+6. **Schwierigkeit mischen:** leicht = einen Begriff vom Nachbarbegriff unterscheiden; mittel = eine kurze Situation aus der Praxis oder eine Standardrechnung; schwer = eine Situation, in der eine falsche Begründung naheliegt, oder eine Rechnung mit einer typischen Falle. Überwiegend mittel. Die Stufe steht im Vorschlag an jeder Frage.
+7. **Distraktoren sind typische Fehler.** Jede falsche Option ist eine Fehlvorstellung, die Studierende wirklich haben, ein Nachbarbegriff oder bei Rechenfragen das Ergebnis eines typischen Rechenfehlers (ungewichtet statt gewichtet, falsche Periode, Vorzeichen), in gleicher Form und Länge wie die richtige. Keine Scherzoptionen, kein „alle genannten“, keine formal falschen Optionen.
+8. **Sprache:** im Deutschen „Unternehmen“, nicht „Firma“ (die Firma ist nur der Name, unter dem ein Kaufmann auftritt).
+9. **Vorschlagsliste an den Autor, dann warten.** Als Tabelle im Chat, nach Lernziel sortiert: Nr., Schwierigkeit, Fragetyp, Frage, richtige Antwort, Distraktoren. Darunter: was bewusst fehlt und warum, und die Fragen, bei denen du selbst unsicher bist. Feedbacktexte und XML bzw. CSV entstehen erst nach Freigabe oder Korrektur der Liste. Ausnahme: Der Autor verlangt ausdrücklich das XML ohne Vorschau, oder die Fragen sind von ihm wörtlich vorgegeben.
 
 ---
 
@@ -288,8 +304,8 @@ Jede Antwort braucht Feedback, das erklärt **warum** sie richtig oder falsch is
 
 Wenn ein `.qmd`-Kapitel als Quelle angegeben wird:
 1. Kapitel lesen; Lernziele mit kursweiter Nummer aus `_curriculum.md` übernehmen (nur wenn es keins gibt, aus der Lernziel-Box des Kapitels)
-2. Pro Lernziel mindestens eine Frage, jede mit LO-Nummer im Namen und als Tag
-3. Mix aus Wissens-, Verständnis- und Anwendungsfragen (Bloom-Taxonomie)
+2. Fragen nach Schritt 0c auswählen und vorschlagen; jede mit LO-Nummer im Namen und als Tag
+3. Schwierigkeit mischen (leicht, mittel, schwer), keine feste Quote je Lernziel
 4. Fachterminologie aus dem Kapitel wörtlich übernehmen; Fallzahlen und -daten aus `_running_case.md`
 
 ---

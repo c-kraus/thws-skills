@@ -266,11 +266,22 @@ exam:
 - "Compare..."
 - "Recommend..."
 
+## Choosing the tasks (before the exam is written)
+
+Author's rule since 12/2026, after questions with too much detail knowledge and name-dropping:
+
+1. **Start from the learning objectives** (`_curriculum.md`, else the chapter's objectives box). Every task and subtask tests one objective; note it. No quota: an objective gets as many tasks as it carries, and the 30/40/30 split is a guide for the whole exam, not a number to fill per case.
+2. **No detail knowledge, no name-dropping** unless an objective asks for it: who said what, years, titles, counts, the wording of a definition, section numbers without application. Test: can the task be answered by remembering a name or keyword without having understood the idea? Then turn it into an application on the case or drop it.
+3. **Every task stands on its own:** all data in the case or the task, nothing that only the lecture slides contain.
+4. **Multiple-choice parts** (also question pools for EvaExam, built with the moodle-questions skill): the right answer is a sentence a student would say; distractors are typical misconceptions or results of typical calculation errors.
+5. **German wording:** „Unternehmen“, not „Firma“, for the organisation.
+6. **Propose first:** a table with case, task, objective, difficulty, points and the expected answer in one line; below it what is left out and what you are unsure about. Write the exam and the solutions only after the author has approved or corrected the list.
+
 ## Workflow: From Teaching Material to Exam
 
 ### Step 1: Identify Topics
 - Review course content (lecture .qmd files)
-- Select 3-4 core concepts
+- Select 3-4 core concepts from the learning objectives and propose the task list (see "Choosing the tasks")
 - Ensure coverage of Trinity of Depth (Theory, Norms, Practice)
 
 ### Step 2: Create Case Leads

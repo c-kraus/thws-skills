@@ -1,6 +1,6 @@
 {
   "name": "moodle-questions",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Generiert valides Moodle-XML aus Lehrinhalt, Fallstudien oder Konzepten — direkt importierbar in Moodle 4.x/5.x. Unterstützt alle Fragetypen: Multiple Choice, Zuordnung (match), Numerisch, Lückentext (cloze), Freitext (essay), Wahr/Falsch. Immer verwenden wenn: Moodle-Fragen oder Prüfungsfragen…",
   "author": {
     "name": "Christian Kraus"
