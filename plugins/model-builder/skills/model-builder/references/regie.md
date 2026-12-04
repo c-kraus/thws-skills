@@ -48,6 +48,25 @@ Die gebaute Seite erfüllt denselben Vertrag wie die Animationen des video-build
 
 `panel(t, shot)` bekommt den Namen der Einstellung, so zeigt jede Einstellung ihre eigenen Zahlen.
 
+## Formel-Flug
+
+Wenn eine Zahl aus dem Modell in eine Rechnung eingeht, soll man das sehen: Die Zahl löst sich vom Schild im Modell, fliegt im Bogen in die Formel und landet in einer Lücke, die bis dahin leer bleibt. So wird aus „hier steht eine Formel“ ein „dieser Wert wird hier eingesetzt“.
+
+```js
+// Panel: die Stelle markieren
+f += R_`\cdot ` + K.slot('sp', n2(EX.sp));
+// Einstellung: woher, wann
+{ name:'s09_produkt', …, fly:[{ id:'sp', from:() => tags.k2, at:'steigung' }] }
+```
+
+- Nur Zahlen fliegen lassen, die vorher im Bild standen. Eine Zahl, die erst in der Formel entsteht (das Ergebnis), erscheint dort an ihrem eigenen Stichwort.
+- Höchstens drei Flüge pro Satz; mehrere Faktoren derselben Zeile mit `delay` um 0,4 bis 0,6 s versetzen.
+- Keine Kamerafahrt während eines Flugs (Regel „keine Fahrt während einer Zahl im Panel“).
+
+## Ton
+
+Der Film selbst bleibt stumm, die Stimme kommt aus HeyGen. Nach `finish.py` legt `sound.py` des video-builder ein leises Musikbett und Effekte darunter: weiches Rauschen bei Kamerafahrten, ein kurzer Ton bei jeder neuen Formelzeile, ein Klick bei geänderten Werten, ein tiefer Schlag mit Glocke beim Kapitelwechsel. Die Marken liefert `window.filmEvents()` aus denselben Funktionen, die das Bild machen; deshalb sitzen sie auf dem Frame, auch wenn die Stimme schneller sprach als geplant. Fehlt eine Marke an einer wichtigen Stelle, sie mit `sfx` in der Einstellung ergänzen, statt den Effektpegel anzuheben.
+
 ## Verdeckte Teile: Röntgenblick
 
 Liegt das Thema hinter einem anderen Teil (zweite Getriebestufe hinter Rad 2, Laufrad im Gehäuse), die davorliegenden Teile in dieser Einstellung durchscheinend machen statt die Kamera zu verrenken: eine Kopie des Materials mit `transparent:true, opacity:0.18, depthWrite:false`, in `pose` abhängig von `ctx.shot` bzw. dem angeklickten Teil zuweisen. Die dünnen Kanten des Basis-Looks bleiben sichtbar und zeichnen die Umrisse wie eine Röntgenaufnahme. Im Widget dieselbe Regel für den Klick, damit beide gleich erklären.

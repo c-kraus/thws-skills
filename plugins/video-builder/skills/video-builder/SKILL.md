@@ -110,6 +110,16 @@ Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als
 - `*.ends.png` mit dem letzten Bild vor jedem Schnitt. Ansehen: Zeigt jede Animation dort ihr Endbild? Ein Bild mitten in der Bewegung heißt, die nächste Szene hat sie abgeschnitten.
 - `*.sheet.png` mit einem Bild alle 3 s. Ansehen: Steht der Hinweis nur auf dem Avatar? Kostet keine Credits. Zusätzlich in der Beschreibung auf der Videoplattform kennzeichnen.
 
+### 7b. Ton (optional, ohne Credits)
+
+Für Filme aus dem model-builder (Kit ab 1.1) legt `sound.py` ein leises Musikbett und Effekte unter das gekennzeichnete Video:
+
+```bash
+python3 -I <skill>/scripts/sound.py <name>.mp4 <name>_ton.mp4 --plan plan.json --page <seite>.html
+```
+
+Das Skript holt die Tonmarken aus `window.filmEvents()` der Seite, sucht jeden Clip über seine ersten Sekunden im HeyGen-Video und prüft, dass jeder Schnitt in einer Sprechpause liegt (sonst Warnung). Die Musik ist ein selbst erzeugtes Pad in Moll (`--key`), sie wird unter der Stimme um weitere 6 dB abgesenkt; mit `--music datei` stattdessen ein lizenzierter Titel, mit `--no-music` nur Effekte. Pegel über `--music-db` (Standard −24) und `--sfx-db` (−12), Lautheit am Ende −16 LUFS. `<name>_ton.cues.json` zeigt, wo jeder Clip und jede Marke gelandet ist. Erst eine Hörprobe schneiden und der Lehrperson schicken, dann das ganze Video ausliefern.
+
 ### 8. Ablage
 
 Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren. Videos kommen **nicht** in Git-Repos.

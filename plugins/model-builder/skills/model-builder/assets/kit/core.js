@@ -62,7 +62,10 @@ K.setup = function (M) {
 };
 
 // formula as HTML (KaTeX). build.mjs loads KaTeX when the model uses K.tex; without it the source text is shown.
-K.tex = (src, display = false) => window.katex ? katex.renderToString(src, { throwOnError:false, displayMode:display, output:'html' }) : src;
+K.tex = (src, display = false) => window.katex ? katex.renderToString(src, { throwOnError:false, displayMode:display, output:'html',
+  trust:c => c.command === '\\htmlData', strict:false }) : src;
+// target of a flying number in a formula (film.js, shot.fly): K.tex(String.raw`h_1 = ` + K.slot('h1', '0{,}54'))
+K.slot = (id, src) => `\\htmlData{fly=${id}}{${src}}`;
 
 K.makeStage = function (S) {
   const stage = K.stageEl = document.getElementById('stage');

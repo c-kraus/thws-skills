@@ -120,7 +120,11 @@ Die Zeit steht, solange die Explosionsansicht offen ist.
 
 ## Film (film.js)
 
-Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), ap, settle, title, chip, lower, panel, chart, fov}]`, `film:{clock(g), chart}`, `panel(t, shotName)`, `K.cue(name, wort)`, `K.shotStart(name)`.
+Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), ap, settle, title, chip, lower, panel, chart, fov, fly, sfx}]`, `film:{clock(g), chart}`, `panel(t, shotName)`, `K.cue(name, wort)`, `K.shotStart(name)`.
+
+- `fly:[{id, from, at, delay, dur}]`: Zahl fliegt aus dem Modell in die Formel. `id` nennt die Stelle `K.slot(id, …)` im Panel, `from` ist ein Punkt `[x,y,z]`, ein Object3D (z. B. das CSS2DObject eines Schilds), ein DOM-Element oder eine Funktion `(mt) => …`, `at` ein Stichwort, `['wort', n]` oder ein u. Die Stelle bleibt leer, bis die Zahl ankommt (Standard 0,7 s), dann leuchtet sie kurz orange nach.
+- `sfx:[[at, 'pop' | 'tick' | 'hit' | 'swish'], …]`: zusätzliche Tonmarken, falls die automatische Erkennung eine wichtige Stelle nicht sieht.
+- `window.filmEvents()` liefert die Tonmarken des ganzen Films aus einem Trockenlauf ohne Zeichnen: Kamerafahrten (`move` mit Dauer und Tempo), neue Panelzeilen (`pop`), geänderte Werte in Panel oder Schildern (`tick`), Flüge (`swish`, `land`), Kapitelwechsel (`chapter`), Titel. `sound.py` im video-builder legt Musik und Effekte darauf. Schilder zählen nur, wenn sie mit `K.tag` angelegt sind.
 
 ## Asset (parts.js)
 
@@ -128,7 +132,7 @@ Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), 
 
 ## Formeln (core.js)
 
-`K.tex(quelle, display)` setzt eine Formel mit KaTeX und gibt HTML zurück, z. B. für `panel(t, shot)` oder ein Schild (`K.tag`). Sobald die Modelldatei `K.tex(` enthält, lädt `build.mjs` KaTeX vom CDN (auch mit `--offline`), und das Kit lädt die Schriften beim Start vor, damit `capture.py` auf sie wartet. Quelle am besten als `String.raw` schreiben; Dezimalkomma als `0{,}54`, Orange über `\textcolor{#ff6a00}{…}`. Im Panel: `<span class="tex">…</span>` je Zeile, `tex dim` für Erledigtes. Muster: Backpropagation-Film (Kettenregel mit eingesetzten Zahlen).
+`K.tex(quelle, display)` setzt eine Formel mit KaTeX und gibt HTML zurück, z. B. für `panel(t, shot)` oder ein Schild (`K.tag`). Sobald die Modelldatei `K.tex(` enthält, lädt `build.mjs` KaTeX vom CDN (auch mit `--offline`), und das Kit lädt die Schriften beim Start vor, damit `capture.py` auf sie wartet. Quelle am besten als `String.raw` schreiben; Dezimalkomma als `0{,}54`, Orange über `\textcolor{#ff6a00}{…}`. `K.slot(id, quelle)` markiert eine Zahl in der Formel als Ziel eines Flugs (`shot.fly`). Im Panel: `<span class="tex">…</span>` je Zeile, `tex dim` für Erledigtes. Muster: Backpropagation-Film (Kettenregel mit eingesetzten Zahlen).
 
 ## Helfer (core.js)
 
