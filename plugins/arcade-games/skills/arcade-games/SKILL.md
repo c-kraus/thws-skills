@@ -20,8 +20,8 @@ Mini-games that test a chapter's key ideas. One game = one self-contained `.html
 
 | Engine | Folder | Types | When |
 |---|---|---|---|
-| **v3 (3D, default)** | `engine3/` | invaders, kart, jump | every new game whose type is ported |
-| v2 (2D canvas, retro) | `engine/` | drop, hopper, maze, breakout, meter, invaders | types not yet ported to v3; rebuilding old games unchanged |
+| **v3 (3D, default)** | `engine3/` | invaders, kart, jump, hopper | every new game whose type is ported |
+| v2 (2D canvas, retro) | `engine/` | drop, maze, breakout, meter (and the old invaders, hopper) | types not yet ported to v3; rebuilding old games unchanged |
 
 The data file contract is identical in v2 and v3, so an existing `_src/*.data.js` builds with either engine. When a v2 type gets ported, rebuild that course's games of that type with v3 after asking the user.
 
@@ -106,6 +106,12 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 - Platforming is for fun, not for punishment: falling into a gap costs nothing and puts the robot back on the station floor in front of the last opened barrier (never behind it: the gap may start right there; `check.py` has a fall test for this). Jump buffer and coyote time make jumps forgiving; slow mode slows the whole physics.
 - Physics runs in 1/120 s substeps on plain boxes `{x0, x1, top, bot, kind}`; gaps at most 3 m, steps 1 m (jump: 4.8 m far, 2.4 m high).
 - The floor plane lies 9 m below the path as the bottom of the gaps; in the studio look it is darker than the path, otherwise a gap does not read as depth.
+
+## Hopper / river crossing (notes)
+
+- Same data and rules as v2. The answers stand on billboarded signs on the logs; the question in the HTML panel. Rounds with more than 6 rows are split into two crossings so the signs stay large enough.
+- A solved row becomes a green bridge the robot walks on; the wrong logs sink. The bridge colour is NOT HDR: a glowing plane across the whole board washes out every sign (first build).
+- The robot is the shared figure `S.makeBot()` (also used by jump).
 
 ## Porting a v2 type to v3
 

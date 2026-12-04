@@ -67,26 +67,9 @@ function setupScene() {
     hill.position.set((i - 8.5) * 26 + rng() * 12, h / 2 - 10, -110 - rng() * 40); hill.rotation.y = rng() * 3; sky.add(hill);
     if (S.NEON) hill.add(new THREE.LineSegments(new THREE.EdgesGeometry(hill.geometry), new THREE.LineBasicMaterial({ color: new THREE.Color(1.5, 0.25, 1.4), fog: false })));
   }
-  bot = makeBot(); S.scene.add(bot);
+  bot = S.makeBot(); S.scene.add(bot);
   qp = qPanel();
   resetBoard();
-}
-
-function makeBot() {
-  const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
-  const paint = S.mat('paint'), dark = S.mat('dark'), hull = S.mat('hull');
-  const add = (geo, mat, x, y, z, parent = inner) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-  const RB = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 3, r);
-  add(RB(0.62, 0.5, 0.46, 0.14), paint, 0, 0.55, 0);                                     // body
-  add(RB(0.3, 0.16, 0.05, 0.02), dark, 0, 0.58, 0.235);                                  // chest plate
-  const head = add(RB(0.56, 0.42, 0.44, 0.14), hull, 0, 1.03, 0);
-  add(RB(0.44, 0.2, 0.06, 0.03), new THREE.MeshPhysicalMaterial({ color: '#0f1218', roughness: 0.1, clearcoat: 1 }), 0, 0.02, 0.215, head);
-  for (const x of [-0.1, 0.1]) add(new THREE.SphereGeometry(0.045, 12, 8), S.glow(S.NEON ? 'info' : 'accent'), x, 0.02, 0.25, head);
-  add(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6), dark, 0, 0.3, 0, head); add(new THREE.SphereGeometry(0.05, 12, 8), S.glow('accent'), 0, 0.42, 0, head);
-  const limb = (x, y, len, mat) => { const p = new THREE.Group(); p.position.set(x, y, 0); inner.add(p); add(RB(0.15, len, 0.17, 0.06), mat, 0, -len / 2, 0, p); return p; };
-  const legs = [limb(-0.16, 0.34, 0.34, dark), limb(0.16, 0.34, 0.34, dark)], arms = [limb(-0.39, 0.72, 0.36, hull), limb(0.39, 0.72, 0.36, hull)];
-  g.userData = { inner, head, legs, arms };
-  return g;
 }
 
 function buildWorld() {

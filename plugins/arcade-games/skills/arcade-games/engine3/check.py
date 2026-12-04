@@ -26,6 +26,12 @@ JUMP_BOT = """
           }
         """
 
+HOP_BOT = """
+          if (g.busy) return; const r = g.rows[g.cur]; if (!r) return;
+          const l = r.logs.find(l => PICK), x = g.logX(g.cur, l.k) + g.LOG_W / 2;
+          if (x > 30 && x < g.W - 30) { g.frog.x = x; A.pressed.up = true; }
+        """
+
 # per game: JS run before every step; `g` = ARCADE.game, `A` = ARCADE. Must set keys/ship for the scripted player.
 PLAYERS = {
     "invaders": {
@@ -41,6 +47,10 @@ PLAYERS = {
     "jump": {
         "perfect": JUMP_BOT.replace("PICK", "st.boxes[st.okI]"),
         "bad": JUMP_BOT.replace("PICK", "(st.boxes.find(b => b.state === 0 && !b.o.ok) || st.boxes[st.okI])"),
+    },
+    "hopper": {
+        "perfect": HOP_BOT.replace("PICK", "l.o.ok"),
+        "bad": HOP_BOT.replace("PICK", "!l.o.ok"),
     },
     "kart": {
         "perfect": "if (g.gate) g.kart.lane = g.gate.okLane;",
