@@ -69,6 +69,7 @@ function buildRiver() {
       const g = new THREE.Group(); riverObj.add(g); l.obj = g;
       const slab = new THREE.Mesh(new RoundedBoxGeometry(LOG_W * k, 0.14, SLAB * k, 3, 0.06), logM); slab.position.y = 0.07; slab.castShadow = true; slab.receiveShadow = true; g.add(slab);
       let size = 13, lines = S.wrap(l.o.label, LOG_W - 22, size, 750);
+      if (Math.max(...l.o.label.split(/\s+/).map(w => w.length)) > 14) size = 11.5;      // one long word must not run over the sign
       if (lines.length > 2) { size = 11; lines = S.wrap(l.o.label, LOG_W - 20, size, 750).slice(0, 4); }
       const c = S.card(lines, LOG_W - 8, ch, { size, lh: size * 1.2, weight: 750, align: 'center' }); g.add(c); c.position.set(0, 0.2 + ch * k * 0.36, -0.02); l.card = c;
     }
@@ -114,7 +115,7 @@ function draw(dt) {
       l.obj.scale.setScalar(Math.max(0.001, vis * (1 - l.sink * 0.4))); l.obj.visible = vis > 0.01 && l.sink < 1;
       const under = active && frog.x >= x && frog.x <= x + LOG_W;
       S.tone(l.card, r.solved && good ? 'good' : under ? 'accent' : null, r.solved && good ? 0 : under ? 0.6 + 0.4 * Math.sin(t * 8) : 0);
-      l.card.userData.txt.material.opacity = r.solved || active || i === cur + 1 ? 1 : 0.55;      // rows further away are dimmed: read one row at a time
+      l.card.visible = r.solved || active;      // only the row of the current question shows its answers: signs of later rows without their question were read as answers to this one
     }
     if (r.fx) { r.fx = false; r.bridge.visible = true; r.bridgeT = 0; const p = S.at(frog.x, y, 0.5); S.burst(p, 'good', 46, { speed: 3 }); S.ring(S.at(frog.x, y, 0.1), 'good', 1.6); S.popup('+' + r.pts, p, run.streak > 2 ? 'hot' : 'good'); }
     if (r.bridge.visible) { r.bridgeT = Math.min(1, r.bridgeT + dt * 3); r.bridge.position.copy(S.at(W / 2, y, 0.17)); r.bridge.scale.x = Math.max(0.01, r.bridgeT); r.bridge.material.opacity = (S.NEON ? 0.38 : 0.75) * r.bridgeT; }
