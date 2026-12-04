@@ -33,7 +33,9 @@ let lang = (function () {
   return ((navigator.language || 'en').toLowerCase().indexOf('de') === 0) ? 'de' : 'en';
 })();
 const U = k => UI[lang][k];
-const D = () => DATA[lang];
+/* content of the current language; DATA[lang].as[GAME_TYPE] may override title, subtitle, keys for a second game type built from the same data file */
+const _D = {};
+const D = () => _D[lang] || (_D[lang] = Object.assign({}, DATA[lang], (DATA[lang].as || {})[GAME_TYPE]));
 const G = k => GT[lang][k];
 
 /* ---- sound: small synth (square blips, noise bursts), off by default ---- */
@@ -180,7 +182,7 @@ function startTitle() {
   applyStatic();
 }
 function boot() {
-  run.hsKey = GAME_KEY;
+  run.hsKey = GAME_KEY.endsWith(GAME_TYPE) ? GAME_KEY : GAME_KEY.replace(/-[a-z]+$/, '') + '-' + GAME_TYPE;
   if (!S.init()) { $('view').innerHTML = '<div class="nogl">' + U('noGl') + '</div>'; return; }
   if (typeof setupScene === 'function') setupScene();
   startTitle();

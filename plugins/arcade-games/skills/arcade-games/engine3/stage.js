@@ -29,7 +29,9 @@ S.C = S.NEON ? {
 };
 S.col = c => Array.isArray(c) ? new THREE.Color(c[0], c[1], c[2]) : new THREE.Color(c);
 
+/* A game may define  const STAGE = { floor, fog:[near, far], fov, shadow, far }  for a large, moving world (kart). */
 S.init = function () {
+  const O = S.opt = typeof STAGE !== 'undefined' ? STAGE : {};
   const host = $('view');
   let r;
   try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
@@ -44,31 +46,35 @@ S.init = function () {
 
   const scene = S.scene = new THREE.Scene();
   scene.background = S.backdrop();
-  if (S.NEON) scene.fog = new THREE.Fog('#06051a', 11, 24);
+  if (O.fog) scene.fog = new THREE.Fog(S.C.bg0, O.fog[0], O.fog[1]);         // horizon colour of the backdrop
+  else if (S.NEON) scene.fog = new THREE.Fog('#06051a', 11, 24);
   const pm = new THREE.PMREMGenerator(r);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = S.NEON ? 0.35 : 0.55;
 
-  const cam = S.camera = new THREE.PerspectiveCamera(33, 4 / 3, 0.1, 80);
+  const cam = S.camera = new THREE.PerspectiveCamera(O.fov || 33, 4 / 3, 0.1, O.far || 80);
   S.camHome = new THREE.Vector3(0, 7.4, 6.0); S.camLook = new THREE.Vector3(0, 0, 0.18);
   cam.position.copy(S.camHome); cam.lookAt(S.camLook);
 
   scene.add(new THREE.HemisphereLight(S.NEON ? 0x6f6cff : 0xffffff, S.NEON ? 0x10081f : 0xbfc3c9, S.NEON ? 0.55 : 0.95));
   const key = S.key = new THREE.DirectionalLight(0xffffff, S.NEON ? 1.6 : 1.5);
   key.position.set(3.5, 9, 4.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
+  const sh = O.shadow || 5; Object.assign(key.shadow.camera, { left: -sh, right: sh, top: sh, bottom: -sh, near: 1, far: 40 });
+  S.keyOff = key.position.clone(); scene.add(key.target);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
   scene.add(key);
   if (S.NEON) {                                   // coloured rim lights: magenta left, cyan right
-    const a = new THREE.PointLight(0xff3df0, 11, 14, 1.6); a.position.set(-4.5, 2.2, -1.5); scene.add(a);
-    const b = new THREE.PointLight(0x2ad8ff, 11, 14, 1.6); b.position.set(4.5, 2.2, -1.5); scene.add(b);
+    const a = new THREE.PointLight(0xff3df0, 11, 14, 1.6); a.position.set(-4.5, 2.2, -1.5);
+    const b = new THREE.PointLight(0x2ad8ff, 11, 14, 1.6); b.position.set(4.5, 2.2, -1.5);
+    S.rims = new THREE.Group(); S.rims.add(a, b); scene.add(S.rims);
   }
 
   // floor: reflective dark plane (neon) or soft light plane (studio), grid, shadow catcher
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
+  const FS = O.floor || 40;
+  const floor = S.floor = new THREE.Mesh(new THREE.PlaneGeometry(FS, FS),
     new THREE.MeshStandardMaterial({ color: S.C.floor, roughness: S.NEON ? 0.32 : 0.9, metalness: S.NEON ? 0.55 : 0 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const grid = new THREE.GridHelper(40, 80, S.C.grid, S.C.grid2);
+  const grid = new THREE.GridHelper(FS, O.floor ? FS / 4 : 80, S.C.grid, S.C.grid2); S.cell = O.floor ? 4 : 0.5;
   grid.position.y = 0.002; grid.material.transparent = true; grid.material.opacity = S.NEON ? 0.55 : 0.6; scene.add(grid);
   S.grid = grid;
 
@@ -76,7 +82,8 @@ S.init = function () {
     const n = 500, p = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 60; p[i * 3 + 1] = 2 + Math.random() * 22; p[i * 3 + 2] = -14 - Math.random() * 20; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    S.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: S.C.star, size: 0.07, transparent: true, opacity: 0.8, fog: false }));
+    S.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: S.C.star, size: O.floor ? 0.5 : 0.07, transparent: true, opacity: 0.8, fog: false }));
+    if (O.floor) S.stars.scale.set(8, 6, 8);
     scene.add(S.stars);
   }
 
@@ -89,9 +96,8 @@ S.init = function () {
   comp.addPass(new OutputPass());
 
   S.particles = S.makeParticles(900);
-  S.shardPool = [];
   S.tweens = [];
-  S.trauma = 0;
+  S.trauma = 0; S.shakeOff = new THREE.Vector3();
 
   const stage = $('stage');
   const resize = () => {
@@ -275,10 +281,20 @@ S.tick = function (dt) {
     tw.fn(u, dt); if (u >= 1) { S.tweens.splice(i, 1); tw.done && tw.done(); }
   }
   if (S.stars) S.stars.rotation.y += dt * 0.004;
-  if (S.NEON && S.grid) S.grid.position.z = (S.grid.position.z + dt * 0.25) % 0.5;   // slow forward drift: motion even in calm moments
+  if (S.NEON && S.grid && !S.opt.floor) S.grid.position.z = (S.grid.position.z + dt * 0.25) % 0.5;   // slow forward drift: motion even in calm moments
   S.trauma = Math.max(0, S.trauma - dt * 1.8);
   const s = S.trauma * S.trauma * 0.22, t = performance.now() / 1000;
-  S.camera.position.set(S.camHome.x + s * Math.sin(t * 61), S.camHome.y + s * Math.sin(t * 47 + 1), S.camHome.z + s * Math.sin(t * 53 + 2));
-  S.camera.lookAt(S.camLook);
+  S.shakeOff.set(s * Math.sin(t * 61), s * Math.sin(t * 47 + 1), s * Math.sin(t * 53 + 2));
 };
-S.render = () => S.composer.render();
+/* camera = camHome + shake, looking at camLook. A game with a moving camera sets S.camHome / S.camLook in draw(). */
+S.render = function () {
+  S.camera.position.copy(S.camHome).add(S.shakeOff); S.camera.lookAt(S.camLook);
+  S.composer.render();
+};
+/* moving worlds: floor, grid, key light (shadow), rim lights and stars travel with the focus point p */
+S.follow = function (p) {
+  const c = S.cell;
+  S.floor.position.set(p.x, 0, p.z); S.grid.position.set(Math.round(p.x / c) * c, 0.002, Math.round(p.z / c) * c);
+  S.key.target.position.copy(p); S.key.target.updateMatrixWorld(); S.key.position.copy(p).add(S.keyOff);
+  if (S.rims) S.rims.position.copy(p); if (S.stars) S.stars.position.set(p.x, 0, p.z);
+};

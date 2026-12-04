@@ -21,6 +21,10 @@ PLAYERS = {
         """,
         "bad": "A.keys.fire = false;",
     },
+    "kart": {
+        "perfect": "if (g.gate) g.kart.lane = g.gate.okLane;",
+        "bad": "if (g.gate) g.kart.lane = (g.gate.okLane + 1) % 3;",
+    },
 }
 
 
