@@ -1,0 +1,57 @@
+# Regie: Einstellungen, Timing, Übergabe an den video-builder
+
+## Vertrag
+
+Die gebaute Seite erfüllt denselben Vertrag wie die Animationen des video-builder: `window.SCENES = [{name, dur, last}]`, `window.render(s, t)`, URL `?s=&t=`. `capture.py check|stills|clips` laufen unverändert, Format 1920 × 1080, 30 fps. `last` ist der Zeitpunkt, ab dem die Kamera ruht (`settle × dur`); der Mechanismus darf danach weiterlaufen.
+
+## Einstellung (shot)
+
+```js
+{ name:'s03_ansaugen',                   // Clipname; Sprechtext T.say[name], Bauchbinde T.lower[name]
+  t:u => 720 + 178 * K.ease(u),          // Modellzeit über die Einstellung (u = 0..1)
+  ex:u => 0,                             // Explosionsgrad
+  cam:(u, t) => ({ pos:[...], target:[...] }),
+  ap:1.2,                                // Tiefenschärfe (nur Kino), 0 = scharf
+  settle:0.8,                            // Kamera ruht ab 80 %
+  chip:0 | 'auto', lower:true, panel:true, chart:true, title:true, fov:30 }
+```
+
+- Ohne `t` gilt `film.clock(g)` mit `g` = Sekunden seit Filmbeginn. Für Simulationen (Förderband) ist das der Normalfall: Die Anlage läuft über alle Einstellungen durch, Clip 2 beginnt mit dem letzten Bild von Clip 1. Für Kinematik (Motor) bekommt jede Einstellung ihren Winkelbereich; dann die Grenzen anschließen lassen (900 → 1060 → 1200).
+- Parameteränderungen im Film als Funktion der Modellzeit schreiben, nicht als Zustand: `filmParams(t)` mit `K.shotStart('k03_eingriff')` als Bezug.
+- `chip:'auto'` zeigt das Kapitel aus `MODEL.chip(t)`, `panel` das HTML aus `MODEL.panel(t)`, `chart` die Karte `film.chart` (Index in `cards`).
+
+## Timing aus dem Sprechtext
+
+- Ohne `dur` rechnet das Kit `dur = Wörter / WPS − 0,6 s` (DE 2,3, EN 2,8 Wörter/s, änderbar über `MODEL.wps`). Wie im video-builder: Die Stimme spricht meist etwas schneller als geplant, HeyGen friert sonst das letzte Bild ein.
+- Kamerafahrten in ein Teilfenster legen: `K.ease(K.win(u, 0, 0.8))`. Dann steht das Bild, bevor der Satz endet, und der Mechanismus läuft sichtbar weiter.
+- Bewegung an ein Wort koppeln: `K.cue('s05_zuendung', 'zündet')` liefert das u, an dem die Stimme das Wort sagt; z. B. `t:u => 1060 + 140 * K.smooth(K.cue('s05_zuendung','zündet') - 0.05, 1, u)`.
+- Nach der Sprachaufnahme die echte Länge prüfen (`studio.py` warnt). Weicht das Tempo stark ab, `MODEL.wps` anpassen und neu rendern.
+
+## Kamera
+
+- **Eine Bewegung pro Einstellung**, weich ein- und ausgeschwungen (`K.ease`). Keine Fahrt während einer Zahl im Panel.
+- **Totale – Detail – Totale.** Erst zeigen, wo man ist, dann ins Detail, am Ende zurück zum Zusammenhang (Diagramm, Kennzahl).
+- **Titel links, Modell rechts oder unten.** Die Titelkarte steht links in 40 % Höhe; Ziel der Kamera so wählen, dass das Modell nicht darunter liegt.
+- **Tiefenschärfe nur im Detail** (`ap` 1 bis 1,6), in Totalen aus. Der Fokus liegt automatisch auf dem Kameraziel.
+- **Mitführen statt springen:** Folgt die Kamera einem bewegten Teil (Kolben), das Ziel aus der Modellzeit berechnen (`cam:(u, t) => …CROWN(t)…`).
+- Explosionsansicht als Auftakt wirkt gut (Teile fliegen zusammen, dazu der Titel).
+
+## Overlays
+
+| Overlay | Inhalt | Regel |
+|---|---|---|
+| Titel | `T.title`, `T.sub` | nur erste Einstellung, blendet 1,8 s vor Ende aus |
+| Chip | Kapitelnummer und -name, oben links | wenn die Einstellung zu einem Kapitel gehört |
+| Bauchbinde | ein Satz, unten links | Kern des Sprechtexts, nicht wörtlich |
+| Panel | eine bis zwei Zahlen, oben rechts | dieselben Zahlen wie im Sprechtext, aus CALC |
+| Diagramm | Karte aus `cards`, unten rechts | am Ende, wenn die Zahl aus dem Mechanismus wird |
+
+Keine Wörter ins 3D-Bild außer Stations- oder Teileschildern; Erklärungen gehören in Bauchbinde und Sprechtext.
+
+## Übergabe
+
+1. `capture.py <seite> check film-check/` → Kontaktbogen der Endbilder, Stichproben mit `stills` an kritischen Stellen (Zündung, Engpass, Titel).
+2. `capture.py <seite> clips clips/` → ein MP4 je Einstellung plus `scenes.json`.
+3. Im video-builder ab Schritt 5 (Clips und Upload) weiter; der Sprechtext steht schon in `T.say` und wird ins Storyboard bzw. den Studio-Plan übernommen.
+
+Rechenzeit: 45 s Kino-Film mit Werkstatt-Gehäuse rund 1 Minute auf einem M-Mac.

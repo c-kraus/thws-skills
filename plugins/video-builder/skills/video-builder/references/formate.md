@@ -134,6 +134,8 @@ Hinweise:
 
 **Wofür:** Konzepte, deren Kern ein Mechanismus ist: Eine Anlage, ein Gerät oder ein Regelkreis mit beweglichen Teilen, und eine Zahl entsteht aus dem Mechanismus (Engpass und Durchsatz an einer Fließlinie, Übersetzung im Stirnradgetriebe, Kanban-Regelkreis, Meldebestand und Sicherheitsbestand, Bullwhip-Effekt, Füllstandsregler, Break-even als Balkenwaage). **Nicht** für Rechenwege mit vielen Zwischenschritten (Rechenweg), Abwägungen oder Begriffe ohne Mechanismus (Konzept, Essay).
 
+**3D auf Wunsch:** Soll die Anlage dreh- und zoombar sein oder braucht der Stoff Material, Schnitt und Licht (Motor, Pumpe, Getriebe), baut der Skill `model-builder` das Modell in three.js, Stufe Basis (THWS-Look) oder Kino (Studio-Licht, Partikel, optional Blender-Gehäuse). Dieselbe Seite liefert die Clips über `capture.py clips` (gleicher Vertrag, Einstellungslängen aus dem Sprechtext) und als Beigabe das Widget für Moodle oder Quarto. Danach hier ab Schritt 5 weiter. Die 2D-Figur bleibt der Standard, wenn eine Ansicht reicht.
+
 Die Figur ist eine isometrische SVG-Zeichnung mit eigener Simulation. Sie entsteht nicht aus einer Vorlage in `assets/anim/`, sondern im Fork `~/Dev/anatomy-thws` (GitHub `c-kraus/anatomy`, Zweig `main`; einrichten mit `git clone https://github.com/c-kraus/anatomy ~/Dev/anatomy-thws`). Vorlagen dort: `examples/foerderband/` (Fluss mit Puffer) und `examples/venturi/` (Drehkörper, Teilchenströmung), je mit Modell `model.mjs` und Bau `build.mjs`. Die Videofassung erfüllt denselben Vertrag wie `engine.js` (`window.render(s, t)`, `window.SCENES`, `E.check()`, `?s=&t=`), darum laufen `capture.py check`, `stills` und `clips` unverändert.
 
 | Szene | Bild | Sprechtext-Kern |

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<!--
+  Built with model-builder ({{BUILT}}). One page, three modes:
+    widget (default)     orbit, zoom, click parts, exploded view, controls
+    ?mode=film           plays the film in the browser
+    ?s=<shot>&t=<sec>    one film frame for capture.py (window.SCENES, window.render(s, t))
+  ?look=basis|kino|dark switches the look, ?lang=en the language.
+-->
+<style>
+  :root { --o:#ff6a00; --k:#333; --g:#6d6d6d; --line:#e2e2e2; --bg:#fff; --panel:rgba(255,255,255,.9); }
+  body.dark { --k:#eceef1; --g:#a3a8b0; --line:#3a3f47; --bg:#121418; --panel:rgba(22,25,30,.85); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--k); background:var(--bg); }
+  .wrap { max-width:880px; margin:0 auto; padding:10px; }
+  .main { display:grid; grid-template-columns:1fr 250px; gap:10px; }
+  .main.solo { grid-template-columns:1fr; }
+  .stage { position:relative; height:440px; border:1px solid var(--line); border-radius:8px; overflow:hidden; touch-action:none; }
+  #view, #labels { position:absolute; inset:0; }
+  #labels { pointer-events:none; z-index:1; }
+  .ui { position:absolute; z-index:2; }
+  .hud { left:10px; top:10px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:12px; line-height:1.5; backdrop-filter:blur(6px); min-width:170px; }
+  .hud:empty { display:none; }
+  .hud .big { font-size:15px; font-weight:800; }
+  .hud .big span, .hud .hot { color:var(--o); }
+  .hud b { font-variant-numeric:tabular-nums; }
+  .hud .row b { float:right; margin-left:14px; }
+  .tools { right:10px; top:10px; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:60%; }
+  .info { left:10px; bottom:10px; background:var(--panel); border:1px solid var(--o); border-radius:6px; padding:8px 10px; font-size:12px; line-height:1.45; max-width:270px; display:none; }
+  .info h4 { margin:0 0 2px; font-size:13px; }
+  .info b { float:right; margin-left:14px; font-variant-numeric:tabular-nums; }
+  .hint { right:10px; bottom:8px; font-size:11px; color:var(--g); }
+  .plbl { font:600 12px Inter,sans-serif; color:var(--k); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:2px 7px; white-space:nowrap; }
+  .plbl.hot { color:#fff; background:var(--o); border-color:var(--o); }
+  .mark { font:600 11px Inter,sans-serif; color:var(--g); }
+  .side { display:flex; flex-direction:column; gap:8px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; }
+  .card h5 { margin:0 0 4px; font-size:12px; color:var(--g); font-weight:600; }
+  .card canvas { width:100%; height:200px; display:block; }
+  .chips { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  button { background:var(--bg); color:var(--k); border:1px solid var(--line); padding:6px 10px; border-radius:4px; cursor:pointer; font-family:inherit; font-weight:600; font-size:12px; }
+  button:hover { border-color:var(--o); color:var(--o); }
+  button.on, button.primary { background:var(--o); border-color:var(--o); color:#fff; }
+  .bar { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; flex-wrap:wrap; }
+  .bar:empty { display:none; }
+  .bar label { color:var(--g); margin-left:8px; }
+  .bar input { accent-color:var(--o); width:160px; }
+  .bar b { font-variant-numeric:tabular-nums; min-width:70px; display:inline-block; }
+  .sliders { display:grid; grid-template-columns:repeat(4,1fr); gap:6px 14px; margin-top:8px; font-size:12px; }
+  .sliders:empty { display:none; }
+  .sliders label { display:block; color:var(--g); }
+  .sliders label span { color:var(--k); font-weight:700; float:right; font-variant-numeric:tabular-nums; }
+  .sliders input { width:100%; accent-color:var(--o); }
+  .sliders .hot label { color:var(--o); }
+  @media (max-width:700px){ .main{ grid-template-columns:1fr; } .sliders{ grid-template-columns:repeat(2,1fr);} }
+
+  /* film: full frame 16:9, no controls; sizes in vw so 1920x1080 and previews match */
+  .film-ui { display:none; }
+  body.film .wrap { max-width:none; padding:0; }
+  body.film .main { display:block; }
+  body.film .stage { position:fixed; inset:0; height:auto; border:none; border-radius:0; }
+  body.film .side, body.film .bar, body.film .sliders, body.film .hud, body.film .tools, body.film .info, body.film .hint { display:none; }
+  body.film .film-ui { display:block; }
+  body.film .plbl { font-size:1.15vw; padding:.2vw .6vw; border-radius:.3vw; }
+  body.film .mark { font-size:.95vw; }
+  .ftitle { left:6vw; top:40%; transform:translateY(-50%); }
+  .ftitle h1 { margin:0; font-size:5.2vw; font-weight:800; letter-spacing:-.02em; line-height:1; }
+  .ftitle p { margin:1.2vw 0 0; font-size:1.7vw; color:var(--g); }
+  .ftitle h1 span { color:var(--o); }
+  .fchip { left:4vw; top:4vw; font-size:1.6vw; font-weight:800; display:flex; align-items:center; gap:1vw; }
+  .fchip .n { background:var(--o); color:#fff; border-radius:.4vw; padding:.3vw .9vw; }
+  .flower { left:4vw; bottom:4.5vw; font-size:1.7vw; font-weight:600; max-width:55vw; background:var(--panel); border-left:.35vw solid var(--o); padding:.9vw 1.4vw; border-radius:.2vw; }
+  .fpanel { right:4vw; top:4vw; font-size:1.3vw; color:var(--g); text-align:right; background:var(--panel); border-radius:.5vw; padding:.8vw 1.2vw; line-height:1.35; }
+  .fpanel b { display:block; font-size:3vw; color:var(--k); font-variant-numeric:tabular-nums; font-weight:800; }
+  .fpanel b.hot { color:var(--o); }
+  .fchart { right:4vw; bottom:4.5vw; width:24vw; background:var(--panel); border:1px solid var(--line); border-radius:.5vw; padding:.8vw; }
+  .fchart h5 { margin:0 0 .4vw; font-size:1vw; color:var(--g); }
+  .fchart canvas { width:100%; height:15vw; display:block; }
+</style>
+{{HEAD}}
+</head>
+<body>
+<div class="wrap">
+  <div class="main" id="main">
+    <div class="stage" id="stage">
+      <div id="view"></div>
+      <div id="labels"></div>
+      <div class="ui hud" id="hud"></div>
+      <div class="ui tools" id="tools"></div>
+      <div class="ui info" id="info"></div>
+      <div class="ui hint" id="hint"></div>
+      <div class="film-ui">
+        <div class="ui ftitle" id="fTitle"></div>
+        <div class="ui fchip" id="fChip"></div>
+        <div class="ui flower" id="fLower"></div>
+        <div class="ui fpanel" id="fPanel"></div>
+        <div class="ui fchart" id="fChart"><h5></h5><canvas></canvas></div>
+      </div>
+    </div>
+    <div class="side" id="side"></div>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="sliders" id="sliders"></div>
+</div>
+<script type="module">
+{{SCRIPT}}
+</script>
+</body>
+</html>

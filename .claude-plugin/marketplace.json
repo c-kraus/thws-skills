@@ -61,6 +61,11 @@
       "description": "Designs and writes lecture slides in MARP format (theme thws-pr) for university teaching at THWS. Not a text-to-slides converter: it designs a learning session (cold open, experience before concept, structured exercises, take-away, appendix), verifies facts, renders and checks the result. Use…"
     },
     {
+      "name": "model-builder",
+      "source": "./plugins/model-builder",
+      "description": "Builds zoomable, rotatable 3D models of technical processes and machines as one standalone HTML file (three.js) for Moodle or Quarto, and on request short films from the same model for the video-builder. Two levels: Basis (THWS look: white, grey, one orange part) and Kino (PBR studio light,…"
+    },
+    {
       "name": "moodle-questions",
       "source": "./plugins/moodle-questions",
       "description": "Generiert valides Moodle-XML aus Lehrinhalt, Fallstudien oder Konzepten — direkt importierbar in Moodle 4.x/5.x. Unterstützt alle Fragetypen: Multiple Choice, Zuordnung (match), Numerisch, Lückentext (cloze), Freitext (essay), Wahr/Falsch. Immer verwenden wenn: Moodle-Fragen oder Prüfungsfragen…"

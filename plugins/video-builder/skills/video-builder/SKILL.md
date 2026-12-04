@@ -38,7 +38,7 @@ Kapitel, Tutoriumsaufgabe oder Musterlösung lesen. Dann das Format vorschlagen,
 | **Prüfschema** | Normanwendung, Tatbestand für Tatbestand | `pruefschema.html` |
 | **Herleitung** | Formeln und Modelle: Formel Term für Term, Spezialfall, Parameter-Sweep über eine Kurvenschar, Ergebnis mit Zoom | `herleitung.html` |
 | **Essay** | Begriffe, Denker, Gedankenexperimente, Ethik (Werteseminar, Values): These, Alltagsfall, Wendung, Begriff, Zitat; Papiercollage | `essay.html` + `essay.js`/`essay.css` |
-| **Aufbau** | Mechanismen: Anlage, Gerät oder Regelkreis mit beweglichen Teilen, eine Zahl entsteht aus dem Mechanismus (Engpass, Getriebe, Kanban, Meldebestand) | Figur im Fork `~/Dev/anatomy-thws`, Muster `examples/foerderband/` + `anim/story.js` |
+| **Aufbau** | Mechanismen: Anlage, Gerät oder Regelkreis mit beweglichen Teilen, eine Zahl entsteht aus dem Mechanismus (Engpass, Getriebe, Kanban, Meldebestand) | Figur im Fork `~/Dev/anatomy-thws`, Muster `examples/foerderband/` + `anim/story.js`; 3D auf Wunsch über `model-builder` |
 | **Folienvideo** | schnell, wenn MARP-Folien schon existieren | MARP → PNG, `image`-Szenen |
 
 Dramaturgie, Szenenmuster und Sprechtext-Hinweise je Format: [references/formate.md](references/formate.md). Spezialfälle (T-Konten, Probebilanz, das Portfolio-Video als vollständige Herleitung) liegen fertig in `assets/anim/beispiele/` und dürfen als Bauteilkiste dienen.
