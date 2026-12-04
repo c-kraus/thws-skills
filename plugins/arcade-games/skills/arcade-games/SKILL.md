@@ -109,7 +109,9 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 
 ## Hopper / river crossing (notes)
 
-- Same data and rules as v2. The answers stand on billboarded signs on the logs; the question in the HTML panel. Rounds with more than 6 rows are split into two crossings so the signs stay large enough.
+- Same data and rules as v2. The answers stand on billboarded signs on the logs; the question in the HTML panel. Rounds with more than 4 rows are split into two crossings so the rows have air between them.
+- The three logs of a row sway as a group inside the board (sine, 6 to 9 s per cycle), so all three answers are fully readable at any time. Do not let logs run through and wrap around: an answer that is off the board cannot be read, and logs popping in at the edge looked bad (user feedback on the first build).
+- A hop into a gap costs only time, never a life: the game tests the answer, not the timing.
 - A solved row becomes a green bridge the robot walks on; the wrong logs sink. The bridge colour is NOT HDR: a glowing plane across the whole board washes out every sign (first build).
 - The robot is the shared figure `S.makeBot()` (also used by jump).
 
