@@ -2,15 +2,27 @@
 """Vergleicht die lokalen Skills (Git-Repos, verlinkt in ~/.claude/skills)
 mit den eigenen Skills in claude.ai.
 
-Die Desktop-App spiegelt claude.ai-Skills nach
-~/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/…
-(manifest.json + skills/<name>/). Diese Kopie ist die Vergleichsbasis.
+Zwei Vergleichsbasen:
+
+1. Spiegel der Desktop-App: ~/Library/Application Support/Claude/
+   local-agent-mode-sessions/skills-plugin/…/manifest.json + skills/<name>/.
+   Wird genutzt, solange die App dort auch die eigenen Skills ablegt.
+2. Upload-Protokoll ~/.claude/skill-upload-log.json: Stand (Hash) jedes Skills
+   beim letzten Hochladen nach claude.ai. Greift, wenn der Spiegel keine eigenen
+   Skills enthält (seit Ende 2026 legt die App dort nur noch Anthropic-Skills ab).
 
 Aufruf:
-  skill-sync-check.py          Bericht über alle Skills
-  skill-sync-check.py --hook   nur Abweichungen, still wenn alles gleich ist
-                               (für den SessionStart-Hook von Claude Code)
-  skill-sync-check.py --all    zusätzlich Skills, die nur lokal existieren
+  skill-sync-check.py                     Bericht über alle Skills
+  skill-sync-check.py --hook              nur Handlungsbedarf, still wenn alles
+                                          aktuell ist (SessionStart-Hook)
+  skill-sync-check.py --all               zusätzlich Skills, die nur lokal existieren
+  skill-sync-check.py --package [NAME…]   ZIPs zum Hochladen nach
+                                          ~/Downloads/skill-uploads-<Datum>/ packen
+                                          (ohne Namen: alle mit Handlungsbedarf)
+  skill-sync-check.py --mark-uploaded NAME…
+                                          nach dem Hochladen den aktuellen Stand
+                                          ins Upload-Protokoll eintragen
+                                          (--mark-uploaded --current: alle Skills)
 
 Ausnahmen: Skill-Namen (einer pro Zeile) in ~/.claude/skill-sync-ignore.
 """
@@ -28,11 +40,13 @@ CACHE_GLOB = os.path.join(
     HOME, "Library", "Application Support", "Claude",
     "local-agent-mode-sessions", "skills-plugin", "*", "*")
 IGNORE_FILE = os.path.join(HOME, ".claude", "skill-sync-ignore")
+UPLOAD_LOG = os.path.join(HOME, ".claude", "skill-upload-log.json")
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 # Skills, die nur über claude.ai aktiv sind (nicht in ~/.claude/skills verlinkt);
 # verglichen wird dann direkt der Ordner im Repo.
 CLAUDE_AI_ONLY_FILE = os.path.join(REPO_DIR, "claude-ai-only.txt")
 SKIP_NAMES = {".git", ".DS_Store", "__pycache__", ".claude-plugin"}
+SCRIPT = os.path.realpath(__file__)
 
 
 def tree_hash(root):
@@ -65,52 +79,67 @@ def latest_cache():
     return best
 
 
+def git(path, *args):
+    try:
+        return subprocess.run(["git", "-C", path, *args], capture_output=True,
+                              text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def local_change_time(path):
     """Zeitpunkt der letzten Änderung im Repo; uncommittete Änderungen = jetzt."""
     real = os.path.realpath(path)
-    try:
-        dirty = subprocess.run(["git", "-C", real, "status", "--porcelain", "--", "."],
-                               capture_output=True, text=True, timeout=10).stdout.strip()
-        if dirty:
-            return dt.datetime.now(dt.timezone.utc), True
-        out = subprocess.run(["git", "-C", real, "log", "-1", "--format=%cI", "--", "."],
-                             capture_output=True, text=True, timeout=10).stdout.strip()
-        if out:
-            return dt.datetime.fromisoformat(out), False
-    except (OSError, subprocess.SubprocessError):
-        pass
+    if git(real, "status", "--porcelain", "--", "."):
+        return dt.datetime.now(dt.timezone.utc), True
+    out = git(real, "log", "-1", "--format=%cI", "--", ".")
+    if out:
+        return dt.datetime.fromisoformat(out), False
     return dt.datetime.fromtimestamp(os.path.getmtime(real), dt.timezone.utc), False
 
 
-def main():
-    hook = "--hook" in sys.argv
-    show_local_only = "--all" in sys.argv
+def read_ignore():
+    if not os.path.exists(IGNORE_FILE):
+        return set()
+    with open(IGNORE_FILE) as f:
+        return {l.strip() for l in f if l.strip() and not l.startswith("#")}
 
-    found = latest_cache()
-    if not found:
-        if not hook:
-            print("Keine claude.ai-Skill-Kopie der Desktop-App gefunden.")
-        return
-    cache_dir, manifest = found
-    cache_date = dt.datetime.fromtimestamp(manifest.get("lastUpdated", 0) / 1000)
 
-    ignore = set()
-    if os.path.exists(IGNORE_FILE):
-        with open(IGNORE_FILE) as f:
-            ignore = {l.strip() for l in f if l.strip() and not l.startswith("#")}
-
-    remote = {s["name"]: s for s in manifest.get("skills", [])
-              if s.get("creatorType") == "user" and s.get("enabled", True)
-              and s["name"] not in ignore}
-    local = {n: os.path.join(LOCAL_DIR, n) for n in os.listdir(LOCAL_DIR)
-             if n not in ignore and os.path.isfile(os.path.join(LOCAL_DIR, n, "SKILL.md"))}
+def repo_skills(ignore):
+    """Skills, deren Quelle ein Git-Repo ist: Symlinks in ~/.claude/skills plus
+    claude-ai-only.txt. Lokale Ordner ohne Repo (z. B. private Skills, Plugins)
+    zählen nicht, sie werden nicht nach claude.ai synchronisiert."""
+    local = {}
+    for n in os.listdir(LOCAL_DIR):
+        p = os.path.join(LOCAL_DIR, n)
+        if n in ignore or not os.path.isfile(os.path.join(p, "SKILL.md")):
+            continue
+        if os.path.islink(p) and git(os.path.realpath(p), "rev-parse", "--show-toplevel"):
+            local[n] = p
     if os.path.exists(CLAUDE_AI_ONLY_FILE):
         with open(CLAUDE_AI_ONLY_FILE) as f:
             for n in (l.strip() for l in f):
                 if n and not n.startswith("#") and n not in ignore and n not in local \
                         and os.path.isfile(os.path.join(REPO_DIR, n, "SKILL.md")):
                     local[n] = os.path.join(REPO_DIR, n)
+    return local
 
+
+def load_log():
+    try:
+        with open(UPLOAD_LOG) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_log(log):
+    with open(UPLOAD_LOG, "w") as f:
+        json.dump(log, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
+
+
+def rows_from_mirror(cache_dir, remote, local, hook, show_local_only):
     rows = []
     for name in sorted(set(remote) | set(local)):
         r, l = remote.get(name), local.get(name)
@@ -133,21 +162,130 @@ def main():
             else:
                 state = "Repo neuer (uncommittet)" if dirty else "Repo neuer"
                 rows.append((name, state, "nach claude.ai hochladen"))
+    return rows
 
-    drift = [r for r in rows if r[1] not in ("gleich", "nur lokal")]
-    if hook and not drift:
+
+def rows_from_log(local, log, hook):
+    rows = []
+    for name in sorted(local):
+        entry = log.get(name)
+        if not entry:
+            rows.append((name, "Upload-Stand unbekannt", "prüfen, dann --mark-uploaded"))
+            continue
+        if tree_hash(local[name]) == entry.get("hash"):
+            if not hook:
+                rows.append((name, f"hochgeladen {entry.get('date', '?')}", ""))
+            continue
+        _, dirty = local_change_time(local[name])
+        state = "Repo neuer (uncommittet)" if dirty else "Repo neuer als Upload"
+        rows.append((name, state, "nach claude.ai hochladen"))
+    return rows
+
+
+def package(names, local):
+    out = os.path.join(HOME, "Downloads", f"skill-uploads-{dt.date.today():%Y-%m-%d}")
+    os.makedirs(out, exist_ok=True)
+    for n in names:
+        if n not in local:
+            print(f"  {n}: kein Repo-Skill, übersprungen")
+            continue
+        real = os.path.realpath(local[n])
+        top = git(real, "rev-parse", "--show-toplevel")
+        rel = os.path.relpath(real, top)
+        if git(real, "status", "--porcelain", "--", "."):
+            print(f"  {n}: hat uncommittete Änderungen, gepackt wird der letzte Commit")
+        target = os.path.join(out, f"{n}.zip")
+        subprocess.run(["git", "-C", top, "archive", "--format=zip",
+                        f"--prefix={n}/", "-o", target, f"HEAD:{rel}"], check=True)
+        print(f"  {target}")
+    print(f"\nHochladen: claude.ai → Customize → Skills → Skill hochladen → "
+          f"„Hochladen und ersetzen“.\nDanach: {SCRIPT} --mark-uploaded "
+          + " ".join(names))
+
+
+def mark_uploaded(names, local):
+    log = load_log()
+    if names == ["--current"]:
+        names = sorted(local)
+    today = f"{dt.date.today():%Y-%m-%d}"
+    for n in names:
+        if n not in local:
+            print(f"  {n}: kein Repo-Skill, nicht eingetragen")
+            continue
+        commit = git(os.path.realpath(local[n]), "log", "-1", "--format=%h", "--", ".")
+        log[n] = {"hash": tree_hash(local[n]), "date": today, "commit": commit}
+        print(f"  {n}: Stand {commit} als hochgeladen eingetragen")
+    save_log(log)
+
+
+def main():
+    args = sys.argv[1:]
+    hook = "--hook" in args
+    show_local_only = "--all" in args
+    ignore = read_ignore()
+    local = repo_skills(ignore)
+
+    if "--mark-uploaded" in args:
+        names = [a for a in args[args.index("--mark-uploaded") + 1:]
+                 if not a.startswith("--") or a == "--current"]
+        if not names:
+            print("Welche Skills? z. B. --mark-uploaded video-builder lecture-factory")
+            return
+        mark_uploaded(names, local)
+        return
+
+    found = latest_cache()
+    remote, cache_dir, cache_date = {}, None, None
+    if found:
+        cache_dir, manifest = found
+        cache_date = dt.datetime.fromtimestamp(manifest.get("lastUpdated", 0) / 1000)
+        remote = {s["name"]: s for s in manifest.get("skills", [])
+                  if s.get("creatorType") == "user" and s.get("enabled", True)
+                  and s["name"] not in ignore}
+
+    if remote:
+        source = f"Spiegel der Desktop-App, Stand {cache_date:%d.%m.%Y %H:%M}"
+        rows = rows_from_mirror(cache_dir, remote, local, hook, show_local_only)
+    else:
+        source = "Upload-Protokoll (die Desktop-App spiegelt keine eigenen Skills)"
+        rows = rows_from_log(local, load_log(), hook)
+
+    drift = [r for r in rows if r[2]]
+
+    if "--package" in args:
+        names = [a for a in args[args.index("--package") + 1:] if not a.startswith("--")]
+        if not names:
+            names = [r[0] for r in drift if r[2] == "nach claude.ai hochladen"
+                     or r[1] == "Upload-Stand unbekannt"]
+        if not names:
+            print("Nichts zu packen.")
+            return
+        package(names, local)
         return
 
     if hook:
-        print(f"Skill-Drift zwischen Repos und claude.ai (Stand der claude.ai-Kopie: "
-              f"{cache_date:%d.%m.%Y %H:%M}):")
-    else:
-        print(f"claude.ai-Kopie: {cache_dir}\nStand: {cache_date:%d.%m.%Y %H:%M}\n")
+        if not drift:
+            return
+        upload = [r[0] for r in drift if r[2] == "nach claude.ai hochladen"]
+        unknown = [r[0] for r in drift if r[1] == "Upload-Stand unbekannt"]
+        other = [r for r in drift if r[0] not in upload and r[0] not in unknown]
+        print(f"Skill-Abgleich mit claude.ai ({source}):")
+        if upload:
+            print(f"  hochladen: {', '.join(upload)}")
+        if unknown:
+            print(f"  Upload-Stand unbekannt ({len(unknown)}): {', '.join(unknown)}")
+        for name, state, action in other:
+            print(f"  {name}: {state}, {action}")
+        print(f"ZIPs packen: {SCRIPT} --package; nach dem Hochladen --mark-uploaded NAME. "
+              "Repo ist maßgeblich. Weise den Nutzer kurz darauf hin.")
+        return
+
+    print(f"Vergleichsbasis: {source}\n")
     width = max((len(r[0]) for r in rows), default=10)
-    for name, state, action in rows if not hook else drift:
-        print(f"  {name:<{width}}  {state:<26} {action}")
-    if hook:
-        print("Abgleich: Repo ist maßgeblich. Weise den Nutzer kurz darauf hin.")
+    for name, state, action in rows:
+        print(f"  {name:<{width}}  {state:<28} {action}")
+    if not rows:
+        print("  (keine Repo-Skills gefunden)")
 
 
 if __name__ == "__main__":
