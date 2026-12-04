@@ -167,17 +167,42 @@ def load_log():
         return {}
 
 
+def marketplace_skills(local):
+    """Skills, die über einen eigenen Plugin-Marketplace kommen (Repo mit
+    .claude-plugin/marketplace.json): Name -> Marketplace-Name. Für sie gibt es
+    keinen Upload; sie aktualisieren sich auf claude.ai über den Marketplace."""
+    result = {}
+    for n, path in local.items():
+        top = git(os.path.realpath(path), "rev-parse", "--show-toplevel")
+        mp = os.path.join(top, ".claude-plugin", "marketplace.json") if top else ""
+        if not mp or not os.path.isfile(mp):
+            continue
+        try:
+            with open(mp) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if any(pl.get("name") == n for pl in data.get("plugins", [])):
+            result[n] = data.get("name", os.path.basename(top))
+    return result
+
+
 def save_log(log):
     with open(UPLOAD_LOG, "w") as f:
         json.dump(log, f, indent=2, sort_keys=True, ensure_ascii=False)
         f.write("\n")
 
 
-def rows_from_mirror(remote, local, hook, show_local_only):
+def rows_from_mirror(remote, local, hook, show_local_only, market):
     rows = []
     for name in sorted(set(remote) | set(local)):
         r, l = remote.get(name), local.get(name)
         r_path = r["path"] if r else None
+        if r and l and name in market and r.get("source") != market[name]:
+            # Skill kommt inzwischen über den Marketplace, die Kopie ist ein alter Upload
+            rows.append((name, f"alter Upload ({r.get('source')})",
+                         f"auf claude.ai löschen, kommt über Marketplace {market[name]}"))
+            continue
         if r and not l:
             rows.append((name, "nur claude.ai", "ins Repo holen"))
         elif l and not r:
@@ -195,7 +220,10 @@ def rows_from_mirror(remote, local, hook, show_local_only):
                 rows.append((name, "claude.ai neuer", "ins Repo holen"))
             else:
                 state = "Repo neuer (uncommittet)" if dirty else "Repo neuer"
-                rows.append((name, state, "nach claude.ai hochladen"))
+                if name in market:
+                    rows.append((name, state, "pushen, auf claude.ai „Check for updates“"))
+                else:
+                    rows.append((name, state, "nach claude.ai hochladen"))
     return rows
 
 
@@ -284,16 +312,24 @@ def main():
     if plugin_date and (not cache_date or plugin_date > cache_date):
         cache_date = plugin_date
 
+    market = marketplace_skills(local)
+    # Marketplace-Skills ohne lokale Kopie: auf claude.ai nicht (für diesen Computer)
+    # installiert oder noch nicht synchronisiert. Kein Upload nötig, also kein Handlungsbedarf.
+    market_rows = [] if hook else [
+        (n, f"über Marketplace {market[n]}", "") for n in sorted(market) if n not in remote]
+    unmanaged = {n: p for n, p in local.items() if n not in market}
+
     if remote:
         source = f"Spiegel der Desktop-App, Stand {cache_date:%d.%m.%Y %H:%M}"
-        rows = rows_from_mirror(remote, local, hook, show_local_only)
-        # Skills ohne claude.ai-Kopie: Upload-Protokoll als zweite Quelle
-        log = load_log()
-        missing = {n: p for n, p in local.items() if n not in remote}
-        rows += [r for r in rows_from_log(missing, log, hook)]
+        rows = rows_from_mirror(remote, {**unmanaged, **{n: local[n] for n in market if n in remote}},
+                                hook, show_local_only, market)
+        # Skills ohne claude.ai-Kopie und ohne Marketplace: Upload-Protokoll
+        missing = {n: p for n, p in unmanaged.items() if n not in remote}
+        rows += rows_from_log(missing, load_log(), hook)
     else:
         source = "Upload-Protokoll (die Desktop-App spiegelt keine eigenen Skills)"
-        rows = rows_from_log(local, load_log(), hook)
+        rows = rows_from_log(unmanaged, load_log(), hook)
+    rows += market_rows
 
     drift = [r for r in rows if r[2]]
 
@@ -311,20 +347,23 @@ def main():
     if hook:
         if not drift:
             return
+        old = [r[0] for r in drift if r[1].startswith("alter Upload")]
         upload = [r[0] for r in drift if r[2] == "nach claude.ai hochladen"]
         unknown = [r[0] for r in drift if r[1] == "Upload-Stand unbekannt"]
-        other = [r for r in drift if r[0] not in upload and r[0] not in unknown]
+        other = [r for r in drift if r[0] not in old + upload + unknown]
         print(f"Skill-Abgleich mit claude.ai ({source}):")
+        if old:
+            print(f"  alte Uploads, jetzt über den Marketplace (auf claude.ai unter "
+                  f"„My Uploads“ löschen): {', '.join(old)}")
         if upload:
             print(f"  hochladen: {', '.join(upload)}")
         if unknown:
             print(f"  Upload-Stand unbekannt ({len(unknown)}): {', '.join(unknown)}")
         for name, state, action in other:
             print(f"  {name}: {state}, {action}")
-        print("Skills aus thws-skills kommen über den Marketplace: pushen, dann auf claude.ai "
-              "unter Plugins bei thws-skills „Check for updates“ (oder Sync automatisch). "
-              f"Andere Repos: {SCRIPT} --package, hochladen, --mark-uploaded NAME. "
-              "Repo ist maßgeblich. Weise den Nutzer kurz darauf hin.")
+        if upload or unknown:
+            print(f"  ZIPs: {SCRIPT} --package, hochladen, dann --mark-uploaded NAME.")
+        print("Repo ist maßgeblich. Weise den Nutzer kurz darauf hin.")
         return
 
     print(f"Vergleichsbasis: {source}\n")
