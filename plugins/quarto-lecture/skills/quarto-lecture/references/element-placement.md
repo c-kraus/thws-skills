@@ -35,7 +35,7 @@ Der Satz wird **nicht** in den Text geschrieben — er steuert nur die Elementwa
 | Flip-card | Eine pro neuem Kernkonzept (max. 3 pro Section) |
 | Drag-exercise | Nach der ersten Definition oder Formel der Section |
 | Deep Dive | **Pflicht**, wenn ein Konzept wichtige Nuancen/Ausnahmen hat, die den Lesefluss unterbrechen würden |
-| Quick-check | **Pflicht** am Sektionsende — testet das SLO: „Was bedeutet X?" |
+| Quick-check | **Pflicht** am Sektionsende — testet das SLO an einer kleinen Situation, nicht den Wortlaut der Definition |
 
 ### Norm-Section
 
@@ -78,6 +78,14 @@ Pflicht-Elemente beider Rollen. Würde die Summe 3 Elemente überschreiten: Norm
 1. **Frage vor der Prosa formulieren** — sie ist das Exit-Kriterium der Section, kein Nachgedanke
 2. Die Frage testet direkt das SLO aus Step 2
 3. Genau 3 Optionen: 1 korrekte + 2 Distraktoren, die **typische Studierenden-Missverständnisse** abbilden
+4. **Kein Detailwissen, kein Namedropping.** Nicht zulässig, außer das Lernziel verlangt genau das: wer etwas gesagt oder geschrieben hat, Jahreszahlen, Buchtitel, Anzahlen, Wortlaut einer Definition, Paragrafennummern ohne Anwendung, Beispiele aus einer Randbemerkung. Probe: Lässt sich die Frage beantworten, indem man sich an einen Namen oder ein Stichwort erinnert, ohne die Idee verstanden zu haben? Dann als kleine Situation stellen („Ein Unternehmen tut X. Was folgt?“) oder streichen.
+5. **Die Frage steht für sich:** kein Verweis auf eine Tabelle, ein Beispiel oder eine Übung weiter oben. Zahlen, die sie braucht, stehen in der Frage.
+6. **Die richtige Antwort ist ein Satz, den Studierende so sagen würden,** kein halber Satz aus dem Absatz davor. Probe: die richtige Option ohne die Frage laut lesen; klingt sie kryptisch, die Frage neu schreiben.
+7. **Kein Quick-Check ohne Substanz.** Trägt die Section keine Frage, die Verständnis prüft, entfällt der Pflicht-Quick-Check und die Lücke steht im Report. Eine schwache Frage ist schlechter als keine.
+8. Im Deutschen „Unternehmen“, nicht „Firma“ (die Firma ist nur der Name).
+9. **Im Report auflisten:** alle Quick-Checks des Kapitels als Tabelle (Section, Lernziel, Frage, richtige Antwort, Distraktoren), darunter die, bei denen du selbst unsicher bist. Der Autor liest die Fragen so auf einen Blick gegen und streicht, ohne das Kapitel zu durchsuchen.
+
+Anlass der Regeln 4 bis 9: Rückmeldung des Autors 12/2026 (zu viel Detailwissen, Namedropping). Dieselbe Regel steht in `moodle-questions` (Schritt 0c), `tutorial-builder`, `exam-builder-skill` und `arcade-games`.
 
 **Guter Distraktor (misconception-basiert):** Statt „§ 249 HGB" wird „§ 252 Abs. 1 Nr. 4 HGB" angeboten — Studierende verwechseln häufig Rückstellungsnorm und Vorsichtsprinzip.
 

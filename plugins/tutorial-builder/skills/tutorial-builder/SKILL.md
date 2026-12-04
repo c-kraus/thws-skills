@@ -24,7 +24,7 @@ Output ist **eine** `.qmd` im `tutorial-typst`-Format (Single Source): aus derse
 Zuerst die Kursdateien lesen, falls vorhanden — sie beantworten die meisten Fragen:
 
 - **`_curriculum.md`**: Lernziele des Kapitels (kursweit durchnummeriert, LZ 1 … N), **Lehrformat** (Präsenzzeit je Sitzung), **Kohorte & Vorwissen** (was bekannt ist, wird nicht noch einmal geübt).
-- **`_running_case.md`** (nur wenn der Kurs eine durchgehende Fallfirma hat): siehe „Durchgehender Fall".
+- **`_running_case.md`** (nur wenn der Kurs eine durchgehendes Fallunternehmen hat): siehe „Durchgehender Fall".
 - Das Kapitel selbst (Quelle der Begriffe, Notation und Beispielzahlen, die das Blatt **nicht** wiederverwendet).
 
 Dann nur Fehlendes fragen:
@@ -42,7 +42,7 @@ Nach dem Intake, **bevor** eine Aufgabe geschrieben wird:
 
 1. **Lernziele holen.** Die Lernziele des Kapitels mit ihren Nummern aus `_curriculum.md`. Fehlt die Datei: 3–6 prüfbare Lernziele aus dem Kapitel ableiten (Bloom-Verb + Gegenstand), im Plan als **abgeleitet** kennzeichnen und `curriculum-architect` empfehlen. Keine eigene zweite Nummerierung erfinden.
 2. **Konzepte je Lernziel** sammeln: Definitionen, Ansatzkriterien, Bewertungsregeln, Rechenverfahren, Sonderfälle, Abgrenzungen. Gerade die unscheinbaren Sonderfälle (z. B. *best estimate* bei Einzelverpflichtung vs. Erwartungswert bei großer Grundgesamtheit) sind oft die klausurrelevantesten.
-3. **Plan bauen** (Vorlage in [references/plan-templates.md](references/plan-templates.md)): Tabelle Aufgabe × Lernziele × Typ × Bloom-Stufe × Minuten, darunter die **Abdeckungstabelle** Lernziel × Aufgabe. Regeln:
+3. **Plan bauen** nach den Regeln unter „Fragenauswahl“ (Vorlage in [references/plan-templates.md](references/plan-templates.md)): Tabelle Aufgabe × Lernziele × Typ × Bloom-Stufe × Minuten, darunter die **Abdeckungstabelle** Lernziel × Aufgabe. Regeln:
    - **Jedes Lernziel des Kapitels** wird von mindestens einer Aufgabe geübt; was nicht passt, steht unter „Nicht eingeplant" mit Begründung.
    - **Höchstens 2–3 Lernziele je Aufgabe.** Ein Block, der fünf Lernziele „abdeckt", übt keines richtig; bei Integrationssitzungen lieber mehr, kleinere Blöcke.
    - **Mindestens eine Aufgabe auf Bloom-Stufe Beurteilen** („Beurteilen Sie…", „Was empfehlen Sie…", mit Begründung) — meist der Urteils-Task im Kurzfall.
@@ -51,11 +51,23 @@ Nach dem Intake, **bevor** eine Aufgabe geschrieben wird:
 
 **Ausnahmen vom Checkpoint:** Einzelaufgaben (das Konzept ist benannt); Serienmodus nach Freigabe des Serienplans; ein Auftrag, der Format und Umfang schon freigibt (z. B. Brief eines Orchestrators). Dann den Plan nicht vorlegen, sondern **im Abschlussbericht** mitliefern.
 
+## Fragenauswahl (gilt für jede Aufgabe, Teil des Aufgabenplans)
+
+Anlass: Fragen mit zu viel Detailwissen und bloßem Namedropping (Rückmeldung des Autors 12/2026, zuerst bei den Arcade-Spielen). Dieselbe Regel steht in `moodle-questions` (Schritt 0c), `exam-builder-skill` und `arcade-games`.
+
+1. **Vom Lernziel her wählen, nicht auffüllen.** Jedes Lernziel wird geübt (Abdeckung oben), aber es bekommt so viele Tasks, wie es trägt. Keine feste Zahl je Lernziel und keine Tasks, die nur eine Bloom-Stufe oder das Zeitbudget füllen; lieber ein Block weniger.
+2. **Kein Detailwissen, kein Namedropping.** Nicht zulässig, außer ein Lernziel verlangt genau das: wer etwas gesagt oder geschrieben hat, Jahreszahlen, Buchtitel, Anzahlen („Wie viele Kriterien …“), Wortlaut einer Definition, Paragrafennummern ohne Anwendung, Beispiele aus einer Randbemerkung des Kapitels. Probe: Lässt sich der Task lösen, indem man sich an einen Namen oder ein Stichwort erinnert, ohne die Idee verstanden zu haben? Dann zum kleinen Fall umbauen oder streichen.
+3. **Jeder Block steht für sich.** Alle Angaben stehen in der Aufgabe. Kein Verweis auf „die Tabelle im Kapitel“ oder ein Beispiel aus der Vorlesung. Rechnen ist hier der Normalfall.
+4. **Die erwartete Antwort ist ein Satz, den Studierende so sagen würden.** Bei Multiple Choice und Verständnisfragen kein halber Satz aus dem Kapitel als richtige Lösung. Probe: die richtige Antwort ohne die Frage laut lesen; klingt sie kryptisch, die Frage neu schreiben.
+5. **Distraktoren sind typische Fehler:** eine Fehlvorstellung, die Studierende wirklich haben, ein Nachbarbegriff oder das Ergebnis eines typischen Rechenfehlers (ungewichtet statt gewichtet, falsche Periode, Vorzeichen). Keine Scherzoptionen.
+6. **Sprache:** im Deutschen „Unternehmen“, nicht „Firma“ (die Firma ist nur der Name, unter dem ein Kaufmann auftritt).
+7. **Im Plan sichtbar machen.** Unter der Plantabelle stehen die Multiple-Choice- und Verständnisfragen ausgeschrieben: Frage, richtige Antwort, Distraktoren, Lernziel, Schwierigkeit (leicht, mittel, schwer). Bei Rechen- und Fallaufgaben genügt eine Zeile: was gefragt ist und welcher typische Fehler darin steckt. Dazu die Fragen, bei denen du selbst unsicher bist. So kann der Autor schwache Fragen streichen, bevor Lösungen geschrieben sind. Greift eine Ausnahme vom Checkpoint, steht diese Liste im Abschlussbericht.
+
 ## Serienmodus (mehrere Blätter, z. B. ganzer Kurs)
 
 Ein Checkpoint pro Blatt ist bei 12–13 Blättern unpraktisch. Stattdessen:
 
-1. Für **alle** Blätter einen Serienplan vorlegen (eine Zeile je Blatt: Lernziele, Aufgabenblöcke mit Typ und Minuten, Kurzfall-Firma und -Entscheidung; Vorlage in den References). Dabei kursweit prüfen: jedes Lernziel des Kurses genau in seinem Kapitel abgedeckt, Kurzfall-Firmen und -Branchen nicht doppelt, Schwierigkeit steigt über das Semester.
+1. Für **alle** Blätter einen Serienplan vorlegen (eine Zeile je Blatt: Lernziele, Aufgabenblöcke mit Typ und Minuten, Unternehmen und Entscheidung des Kurzfalls; Vorlage in den References). Dabei kursweit prüfen: jedes Lernziel des Kurses genau in seinem Kapitel abgedeckt, Unternehmen und Branchen der Kurzfälle nicht doppelt, Schwierigkeit steigt über das Semester.
 2. **Einmal** freigeben lassen, dann alle Blätter ohne weiteren Checkpoint schreiben (parallel möglich: je Blatt ein Agent mit Serienplan-Zeile + diesem Skill).
 3. Jedes Blatt meldet im Abschlussbericht seine Plantabelle; Abweichungen vom Serienplan begründen.
 
@@ -123,7 +135,7 @@ format: tutorial-typst
 
 ## Durchgehender Fall (`_running_case.md`)
 
-Gibt es eine `_running_case.md`, zuerst lesen. Nur deren Zahlen, Daten, Personen und Begriffe verwenden (z. B. „management board", nie „executive board"); Szenen passen zur **Zeitachse** des Kapitels. Nichts stillschweigend neu einführen. Braucht eine Aufgabe einen neuen Wert, ihn konsistent definieren und am Ende unter der Überschrift `FACT SHEET ADDITIONS` melden (Posten | Wert | Kapitel/Aufgabe). Aufgaben ohne Fallfirma dürfen eigene, kurze Akteure haben.
+Gibt es eine `_running_case.md`, zuerst lesen. Nur deren Zahlen, Daten, Personen und Begriffe verwenden (z. B. „management board", nie „executive board"); Szenen passen zur **Zeitachse** des Kapitels. Nichts stillschweigend neu einführen. Braucht eine Aufgabe einen neuen Wert, ihn konsistent definieren und am Ende unter der Überschrift `FACT SHEET ADDITIONS` melden (Posten | Wert | Kapitel/Aufgabe). Aufgaben ohne Fallunternehmen dürfen eigene, kurze Akteure haben.
 
 ## Aufgaben-Struktur
 
@@ -151,7 +163,7 @@ Gibt es eine `_running_case.md`, zuerst lesen. Nur deren Zahlen, Daten, Personen
 
 …
 
-## Aufgabe 4: Kurzfall — [Firma]
+## Aufgabe 4: Kurzfall — [Unternehmen]
 
 *Lernziele: 9, 10 · ca. 30 Minuten*
 
@@ -186,7 +198,7 @@ Ein Aufgabentyp füllt je nach Umfang einen ganzen `## Aufgabe N:`-Block oder ei
 
 **5. Buchungssatz-/Normanwendung**: Sachverhalt → „Welcher Buchungssatz?" / „Nach welcher Norm und mit welchem Betrag?". Lösung: `Konto Betrag an Konto Betrag` plus Normverweis mit Absatz/Satz-Granularität.
 
-**6. Kurzfall** (ein Block je Blatt, ca. 30 Minuten): Den Erzählteil nach **case-builder, Modus Kurzfall** schreiben (dort die harten Grenzen: Erzählteil ≤ 400 Wörter, EN ≤ 450, eine Person mit echtem Entscheidungsdruck, eine Entscheidung, endet **vor** der Entscheidung, nennt die Norm nicht, höchstens eine Anlage). Hier im Blatt: eigener Block `## Aufgabe N: Kurzfall — <Firma>` mit Lernziel-Zeile, 2–3 `#### Task` mit Lösungs-Divs, davon einer mit begründetem Urteil (Bloom: Beurteilen). Eine Kurzfall-Firma aus einem Altfall darf gekürzt übernommen werden (Firma, Person, Kernproblem bleiben).
+**6. Kurzfall** (ein Block je Blatt, ca. 30 Minuten): Den Erzählteil nach **case-builder, Modus Kurzfall** schreiben (dort die harten Grenzen: Erzählteil ≤ 400 Wörter, EN ≤ 450, eine Person mit echtem Entscheidungsdruck, eine Entscheidung, endet **vor** der Entscheidung, nennt die Norm nicht, höchstens eine Anlage). Hier im Blatt: eigener Block `## Aufgabe N: Kurzfall — <Unternehmen>` mit Lernziel-Zeile, 2–3 `#### Task` mit Lösungs-Divs, davon einer mit begründetem Urteil (Bloom: Beurteilen). Ein Kurzfall-Unternehmen aus einem Altfall darf gekürzt übernommen werden (Unternehmen, Person, Kernproblem bleiben).
 
 ## Schwierigkeitsprogression
 
@@ -212,7 +224,7 @@ Innerhalb **gleichartiger Themengebiete** staffeln: Der erste Task eines Konzept
 
 **2. Lernziel-Abdeckung:** Jede Lernziel-Zeile stimmt mit dem freigegebenen Plan überein; jedes Lernziel des Kapitels kommt in der Abdeckungstabelle vor; ≤ 3 Lernziele je Block; ≥ 1 Beurteilen-Aufgabe; Minuten summieren sich auf ca. 75 (bzw. das Budget des Lehrformats). Zusätzlich: Ist jedes verwendete Konzept und jeder Fachbegriff im Kapitel eingeführt? Echte Lücken im Output melden (⚠️ ein Satz pro Punkt).
 
-**3. Sachverhalt und Fall:** Trigger-Check (siehe oben) für jeden Sachverhalt; Werte der Fallfirma gegen `_running_case.md` abgleichen.
+**3. Sachverhalt und Fall:** Trigger-Check (siehe oben) für jeden Sachverhalt; Werte des Fallunternehmens gegen `_running_case.md` abgleichen.
 
 **4. Rendern und ansehen** (beide Fassungen, Befehle unter „Output"): Laufen beide fehlerfrei? Angabenblatt ca. 4 Seiten? Anführungszeichen, `+`/`−` in Tabellen, Apostrophe in Task-Überschriften, Masthead-Labels in der richtigen Sprache? Seitenzahl z. B. mit `pdfinfo tut_NN_slug_questions.pdf | grep Pages`.
 

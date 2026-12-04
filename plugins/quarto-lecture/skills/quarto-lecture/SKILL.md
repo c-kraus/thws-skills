@@ -107,7 +107,7 @@ Use exclusively these Div containers — they trigger Lua filters (PDF) and Java
 | `.details` | `#### Deep Dive: [Konzept]`, `#### Story: …` oder `#### Exkurs: HGB — …` + Absatz | Einer pro großem Konzept; Herleitungen immer hier; nie als Section-Opener; nie zwei direkt hintereinander |
 | `.case-study` | `#### Case: [Name]` + Sachverhalt + `.solution`-Div | `**Lösung:**`-Lead mit §-Referenz; konkreter, benannter Akteur |
 | `.drag-exercise` | 1–2 Fließsätze, Terme in `*kursiv*` | Kein Heading, keine Liste. **Jede Lücke eindeutig verankert** — keine vertauschbaren Terme (a+b=b+a wird sonst als falsch gewertet) |
-| `.quick-check` | Frage + Leerzeile + 3 Bullet-Optionen | Genau eine Option `**fett**`; Distraktoren = typische Missverständnisse |
+| `.quick-check` | Frage + Leerzeile + 3 Bullet-Optionen | Genau eine Option `**fett**`; Distraktoren = typische Missverständnisse; kein Detailwissen oder Namedropping (Regeln in `references/element-placement.md`) |
 | `.flip-card` | `#### Begriff` + Definitionsabsatz | H4, **keine Leerzeile** nach Heading; ein Absatz; separate Divs statt Nesting |
 | `.video` | `{{< video URL >}}` | Shortcode, kein rohes HTML |
 | `.widget` | iframe mit relativem Pfad | `width="100%"`, `height`, `frameborder="0"`, `title` |
@@ -145,7 +145,7 @@ $$\text{Jährliche AfA} = \frac{110{,}000 - 5{,}000}{5} = 21{,}000$$
 5b. **Perspektiven-Review:** `references/review-protocol.md` laden und exakt befolgen (ein Reviewer, drei Linsen, Linse 4 bei Zweitsprach-Kohorten; Verbesserungen anwenden). **Skip** bei <500 Wörtern oder explizitem Verzicht. **Skip ebenfalls, wenn `lecture-factory` orchestriert** — die Factory ruft den Review selbst auf.
 6. **Quality Gate:** `references/qmd-quality-gate.md` laden, alle 14 Checks anwenden (inkl. Zahlen nachrechnen und `scripts/reading_load.py` für Umfang, Dichte, Lesezeit), jeden Verstoß inline beheben. (Kein Render-Test an dieser Stelle — die Person rendert am Ende des Gesamtworkflows selbst; ein Render-Check vor der Widget-Integration wäre Doppelarbeit. Die Render-Verifikation gehört zu RE-REVIEW und qmd-corrector.)
 7. **Save:** Standalone `[output-directory]/kap-{nn}-{slug}.qmd`; Book Mode `NN_slug.qmd` im Buchverzeichnis (bestehenden Stub überschreiben).
-8. **Report:** Modus, Umfangszeile aus Gate §14, Lücken bei Tutoriumsverweisen, Wiki-Normtext-Konflikte und — wenn `_running_case.md` existiert — `FACT SHEET ADDITIONS` (oder „keine").
+8. **Report:** Modus, Umfangszeile aus Gate §14, Tabelle aller Quick-Checks (Section, Lernziel, Frage, richtige Antwort, Distraktoren), Lücken bei Tutoriumsverweisen, Wiki-Normtext-Konflikte und — wenn `_running_case.md` existiert — `FACT SHEET ADDITIONS` (oder „keine").
 9. **Offer next step:** Widget-Pipeline anbieten. **Skip, wenn von `lecture-factory` aufgerufen** — die Factory handhabt den Checkpoint.
 
 ## Notes for Claude

@@ -1,6 +1,6 @@
 {
   "name": "quarto-lecture",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Create hybrid Quarto Markdown (.qmd) lecture scripts for Single Source Publishing (interactive Moodle websites + static PDF textbooks), as standalone files or as chapters of a Quarto book (BUA style: NN_slug.qmd, no YAML, learning-objective callout, method sections with everyday example and…",
   "author": {
     "name": "Christian Kraus"
