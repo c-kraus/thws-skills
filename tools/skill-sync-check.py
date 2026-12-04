@@ -53,6 +53,27 @@ SKIP_NAMES = {".git", ".DS_Store", "__pycache__", ".claude-plugin"}
 SCRIPT = os.path.realpath(__file__)
 
 
+def skill_md_bytes(path):
+    """SKILL.md normalisiert: claude.ai schreibt das YAML-Frontmatter beim Import um
+    (z. B. Block-Beschreibungen als Zeichenkette in Anführungszeichen). Verglichen
+    werden deshalb die geparsten Frontmatter-Werte und der Text danach."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        import yaml
+        text = raw.decode("utf-8")
+        if text.startswith("---"):
+            _, fm, body = text.split("---", 2)
+            data = yaml.safe_load(fm) or {}
+            if isinstance(data, dict):
+                data = {k: (v.strip() if isinstance(v, str) else v) for k, v in data.items()}
+            return (json.dumps(data, sort_keys=True, ensure_ascii=False, default=str)
+                    + "\n" + body.strip()).encode("utf-8")
+    except Exception:
+        pass
+    return raw
+
+
 def tree_hash(root):
     """Hash über relative Pfade und Inhalte aller Dateien eines Skills."""
     h = hashlib.sha256()
@@ -64,8 +85,11 @@ def tree_hash(root):
                 continue
             path = os.path.join(dirpath, name)
             h.update(os.path.relpath(path, root).encode())
-            with open(path, "rb") as f:
-                h.update(hashlib.sha256(f.read()).digest())
+            if name == "SKILL.md":
+                h.update(hashlib.sha256(skill_md_bytes(path)).digest())
+            else:
+                with open(path, "rb") as f:
+                    h.update(hashlib.sha256(f.read()).digest())
     return h.hexdigest()
 
 
@@ -107,8 +131,18 @@ def plugin_mirror():
             continue
         for n in os.listdir(sdir):
             if os.path.isfile(os.path.join(sdir, n, "SKILL.md")):
-                skills[n] = {"path": os.path.join(sdir, n), "updatedAt": p.get("updatedAt"),
-                             "source": p.get("marketplaceName", "?")}
+                entry = {"path": os.path.join(sdir, n), "updatedAt": p.get("updatedAt"),
+                         "source": p.get("marketplaceName", "?"),
+                         "uploaded": p.get("marketplaceKind") == "account_uploads", "others": []}
+                prev = skills.get(n)
+                if prev is None:
+                    skills[n] = entry
+                elif prev["uploaded"] and not entry["uploaded"]:
+                    # Marketplace-Kopie hat Vorrang, der Upload wird als zusätzliche Quelle gemerkt
+                    entry["others"] = prev["others"] + [prev["source"]]
+                    skills[n] = entry
+                else:
+                    prev["others"].append(entry["source"])
     date = dt.datetime.fromtimestamp(manifest.get("lastUpdated", 0) / 1000)
     return skills, date
 
@@ -198,11 +232,18 @@ def rows_from_mirror(remote, local, hook, show_local_only, market):
     for name in sorted(set(remote) | set(local)):
         r, l = remote.get(name), local.get(name)
         r_path = r["path"] if r else None
-        if r and l and name in market and r.get("source") != market[name]:
-            # Skill kommt inzwischen über den Marketplace, die Kopie ist ein alter Upload
-            rows.append((name, f"alter Upload ({r.get('source')})",
-                         f"auf claude.ai löschen, kommt über Marketplace {market[name]}"))
-            continue
+        if r and l and name in market:
+            stale = [src for src in [r.get("source")] + r.get("others", []) if src != market[name]]
+            if stale:
+                # Skill kommt inzwischen über den Marketplace, daneben liegt ein alter Upload
+                rows.append((name, f"alter Upload ({', '.join(stale)})",
+                             f"auf claude.ai löschen, kommt über Marketplace {market[name]}"))
+            if r.get("source") != market[name] or stale:
+                if not stale or tree_hash(l) != tree_hash(r_path):
+                    continue
+                if not hook:
+                    rows.append((name, "gleich (Marketplace)", ""))
+                continue
         if r and not l:
             rows.append((name, "nur claude.ai", "ins Repo holen"))
         elif l and not r:
