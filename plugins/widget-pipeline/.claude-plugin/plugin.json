@@ -1,0 +1,8 @@
+{
+  "name": "widget-pipeline",
+  "version": "1.0.0",
+  "description": "Automated workflow for widgets in Quarto lectures. Modes: FULL (analyze a .qmd, build the top 3 widgets, test them against the chapter, integrate), ANALYZE-ONLY (opportunities and specs without building), AUDIT (check existing widgets of a chapter or course against their chapters: numbers,…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

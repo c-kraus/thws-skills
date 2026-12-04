@@ -9,13 +9,22 @@ Eine Sammlung von [Claude Code Skills](https://docs.anthropic.com/en/docs/claude
 
 ## Installation
 
+### Als Plugin-Marketplace (claude.ai, Cowork, Claude Code)
+
+Das Repo ist ein Plugin-Marketplace, jeder Skill ist ein eigenes Plugin unter `plugins/<name>/skills/<name>/`.
+
+- **claude.ai / Cowork:** *Customize → Plugins → Add → Add marketplace → Add from a repository*, dann `c-kraus/thws-skills` eintragen und die gewünschten Plugins installieren. Mit *Sync automatically* kommen neue Versionen von selbst, sonst *Check for updates*.
+- **Claude Code:** `/plugin marketplace add c-kraus/thws-skills`, dann `/plugin install <name>@thws-skills`.
+
+### Als Symlinks für die Arbeit am Repo
+
 ```bash
 git clone <repo-url> ~/Dev/thws-skills
 cd ~/Dev/thws-skills
 bash install.sh
 ```
 
-Das Skript legt für jeden Skill-Ordner einen Symlink in `~/.claude/skills/` an. Nach der Installation stehen alle Skills in jeder Claude-Code-Session unter `/skill-name` zur Verfügung.
+Das Skript legt für jeden Skill einen Symlink in `~/.claude/skills/` an und schaltet den Versions-Hook ein. Änderungen im Repo wirken dann sofort in Claude Code, ohne Push.
 
 **Update:** Einfach `git pull` und `bash install.sh` erneut ausführen — bestehende Symlinks werden aktualisiert.
 
@@ -108,11 +117,13 @@ Für **Lernstandskontrollen** (formativ) hingegen „Direkt danach" aktivieren, 
 
 ## Neuen Skill hinzufügen
 
-1. Ordner `<skill-name>/` im Repo anlegen
+1. Ordner `plugins/<skill-name>/skills/<skill-name>/` anlegen
 2. `SKILL.md` mit YAML-Frontmatter (`name`, `description`) und Skill-Logik schreiben
-3. `bash install.sh` ausführen
+3. `plugins/<skill-name>/.claude-plugin/plugin.json` mit `name`, `version` (`1.0.0`) und `description` anlegen
+4. Den Skill in `.claude-plugin/marketplace.json` unter `plugins` eintragen
+5. `bash install.sh` ausführen
 
-Skills werden von Claude Code automatisch erkannt sobald der Symlink in `~/.claude/skills/` liegt.
+Versionen pflegt der Hook `.githooks/pre-commit`: Er hebt bei jedem Commit die Patch-Version der geänderten Plugins an und prüft alles mit `claude plugin validate`. claude.ai holt ein Update nur, wenn sich die Version bewegt.
 
 ---
 
@@ -122,11 +133,11 @@ Skills werden von Claude Code automatisch erkannt sobald der Symlink in `~/.clau
 
 ## Abgleich mit claude.ai
 
-Die Repos sind maßgeblich, claude.ai erhält Kopien (Upload über *Anpassungen → Skills → Hinzufügen → Skill hochladen*, „Hochladen und ersetzen“ behält die Versionshistorie).
+Die Repos sind maßgeblich. thws-skills kommt über den Marketplace nach claude.ai (siehe Installation). Skills aus anderen, nicht als Marketplace eingerichteten Repos werden weiter von Hand hochgeladen (*Customize → Skills → Skill hochladen*, „Hochladen und ersetzen“ behält die Versionshistorie).
 
 Skills in `claude-ai-only.txt` werden von `install.sh` nicht nach `~/.claude/skills` verlinkt, weil sie über claude.ai bereits aktiv sind (sonst sieht Claude sie doppelt). `skill-sync-check.py` vergleicht sie direkt mit dem Repo-Ordner.
 
-`tools/skill-sync-check.py` vergleicht jeden Repo-Skill mit dem Stand auf claude.ai. Vergleichsbasis ist die Kopie, die die Claude-Desktop-App von deinen claude.ai-Skills anlegt, solange sie dort auch eigene Skills ablegt. Seit Ende 2026 spiegelt die App nur noch die Anthropic-Skills, dann vergleicht das Skript mit dem Upload-Protokoll `~/.claude/skill-upload-log.json`, in dem der Stand jedes Skills beim letzten Hochladen steht. Gemeldet wird je Skill *gleich* bzw. *hochgeladen*, *Repo neuer* (hochladen), *claude.ai neuer* (ins Repo holen), *nur claude.ai* oder *Upload-Stand unbekannt*.
+`tools/skill-sync-check.py` vergleicht jeden Repo-Skill mit dem Stand auf claude.ai. Vergleichsbasis sind die Kopien, die die Claude-Desktop-App von deinen claude.ai-Skills und -Plugins anlegt. Für Skills, die dort fehlen, nimmt das Skript das Upload-Protokoll `~/.claude/skill-upload-log.json`, in dem der Stand jedes Skills beim letzten Hochladen steht. Gemeldet wird je Skill *gleich* bzw. *hochgeladen*, *Repo neuer* (hochladen), *claude.ai neuer* (ins Repo holen), *nur claude.ai* oder *Upload-Stand unbekannt*.
 
 ```bash
 python3 tools/skill-sync-check.py                       # vollständiger Bericht

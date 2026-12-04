@@ -1,0 +1,8 @@
+{
+  "name": "video-builder",
+  "version": "1.0.0",
+  "description": "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Eight formats with their own dramaturgy and template: Rechenweg (calculation…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

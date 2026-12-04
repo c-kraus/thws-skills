@@ -1,0 +1,8 @@
+{
+  "name": "widget-analyzer",
+  "version": "1.0.0",
+  "description": "Analyze Quarto lecture chapters (.qmd files) to identify didactically valuable opportunities for interactive HTML widgets. Generate concrete widget specifications that can be implemented using the html-builder skill and integrated via iframe. Use when the user requests widget analysis, asks to…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

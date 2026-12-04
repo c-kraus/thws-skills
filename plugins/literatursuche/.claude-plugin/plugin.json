@@ -1,0 +1,8 @@
+{
+  "name": "literatursuche",
+  "version": "1.0.0",
+  "description": "Wissenschaftliche Literaturrecherche über Semantic Scholar, CrossRef, arXiv und PubMed — findet die wichtigsten Werke zu einem Thema, kuratiert sie nach Lehrrelevanz und übergibt auf Wunsch an Zotero und das thws-wiki. Diesen Skill IMMER verwenden, wenn der Nutzer nach Literatur, Quellen,…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

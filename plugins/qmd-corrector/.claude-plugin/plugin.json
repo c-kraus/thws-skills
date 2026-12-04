@@ -1,0 +1,8 @@
+{
+  "name": "qmd-corrector",
+  "version": "1.0.0",
+  "description": "Audit and fix existing Quarto lecture files (.qmd) for YAML and Div syntax errors. Use this skill whenever the user wants to check, validate, lint, or correct a .qmd file — even if they just say 'schau mal drüber', 'prüf das mal', 'fix the formatting', or 'something looks broken'. Also trigger…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

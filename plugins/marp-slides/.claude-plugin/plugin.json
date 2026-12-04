@@ -1,0 +1,8 @@
+{
+  "name": "marp-slides",
+  "version": "1.0.0",
+  "description": "Designs and writes lecture slides in MARP format (theme thws-pr) for university teaching at THWS. Not a text-to-slides converter: it designs a learning session (cold open, experience before concept, structured exercises, take-away, appendix), verifies facts, renders and checks the result. Use…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "lecture-factory",
+  "version": "1.0.0",
+  "description": "End-to-end workflow for creating or reviewing widget-enhanced Quarto lectures, one chapter or a whole course (Quarto book). Modes: CREATE (raw content → production-ready chapter with widgets), RE-REVIEW (existing .qmd → review, accounting-qa, quality gate, improvements), SERIE (rebuild a whole…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

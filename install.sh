@@ -1,5 +1,6 @@
 #!/bin/bash
-# install.sh — Verlinkt alle Skills dieses Repos in ~/.claude/skills/
+# install.sh — Verlinkt alle Skills dieses Repos (plugins/<name>/skills/<name>) in ~/.claude/skills/
+# und schaltet den Versions-Hook ein (.githooks/pre-commit).
 set -e
 
 SKILLS_DIR="$HOME/.claude/skills"
@@ -20,10 +21,9 @@ is_claude_ai_only() {
   [ -f "$ONLY_FILE" ] && grep -v '^#' "$ONLY_FILE" | grep -qx "$1"
 }
 
-for skill_dir in "$REPO_DIR"/*/; do
+for skill_dir in "$REPO_DIR"/plugins/*/skills/*/; do
   skill_name=$(basename "$skill_dir")
   [[ "$skill_name" == .* ]] && continue
-  [[ "$skill_name" == *-workspace ]] && continue   # Eval-/Test-Workspaces sind keine Skills
   [ -f "$skill_dir/SKILL.md" ] || { echo "⚠️  $skill_name hat keine SKILL.md — übersprungen"; continue; }
   target="$SKILLS_DIR/$skill_name"
   if is_claude_ai_only "$skill_name"; then
@@ -33,9 +33,11 @@ for skill_dir in "$REPO_DIR"/*/; do
   fi
   [ -L "$target" ] && rm "$target" && echo "↺  Update: $skill_name" || true
   [ -d "$target" ] && echo "⚠️  $skill_name existiert als Ordner — übersprungen" && continue
-  ln -s "$skill_dir" "$target"
+  ln -s "${skill_dir%/}" "$target"
   echo "✓  $skill_name"
 done
+
+git -C "$REPO_DIR" config core.hooksPath .githooks
 
 echo ""
 echo "✅ Fertig."

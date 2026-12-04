@@ -1,0 +1,8 @@
+{
+  "name": "curriculum-architect",
+  "version": "1.0.0",
+  "description": "Creates and maintains _curriculum.md, the backbone of a Quarto lecture course (usually a Quarto book), and, if the course has a running case company, its fact sheet _running_case.md. INIT: reads briefing, Modulhandbuch, old edition and wiki, proposes a critical topic selection (keep/drop/add…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

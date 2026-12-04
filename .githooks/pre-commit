@@ -1,0 +1,31 @@
+#!/bin/sh
+# Hebt die Patch-Version jedes Plugins an, dessen Dateien sich in diesem Commit ändern.
+# claude.ai, Cowork und Claude Code holen ein Update nur, wenn sich die Version bewegt.
+# Danach werden Marketplace und geänderte Plugins mit `claude plugin validate` geprüft.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+CHANGED=$(git diff --cached --name-only | sed -n 's#^plugins/\([^/]*\)/.*#\1#p' | sort -u)
+for PLUG in $CHANGED; do
+  PJ="plugins/$PLUG/.claude-plugin/plugin.json"
+  [ -f "$PJ" ] || continue
+  OLD=$(git show "HEAD:$PJ" 2>/dev/null | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)
+  NEW=$(git show ":$PJ" 2>/dev/null | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)
+  # neues Plugin oder Version schon von Hand geändert: nichts tun
+  [ -z "$OLD" ] && continue
+  [ "$OLD" != "$NEW" ] && continue
+  python3 - "$PJ" <<'PY'
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+a, b, c = (int(x) for x in d["version"].split("."))
+d["version"] = f"{a}.{b}.{c + 1}"
+open(p, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+print(f"{d['name']}: Version -> {d['version']}")
+PY
+  git add "$PJ"
+done
+if command -v claude >/dev/null 2>&1; then
+  for T in . $(for P in $CHANGED; do [ -d "plugins/$P" ] && echo "plugins/$P"; done); do
+    OUT=$(claude plugin validate "$T" 2>&1) || { echo "$OUT"; echo "Validierung fehlgeschlagen: $T, Commit gestoppt."; exit 1; }
+  done
+fi
+exit 0

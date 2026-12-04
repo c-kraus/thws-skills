@@ -1,0 +1,8 @@
+{
+  "name": "slides-to-notes",
+  "version": "1.0.0",
+  "description": "Generate Quarto lecture notes (QMD, handout-typst format) from MARP slides — a full companion textbook (Begleitband/Skriptum). Expands slide bullet points into textbook-style prose, converts inline *(Author, Year)* citations to proper BibTeX, validates and auto-fetches missing sources via…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

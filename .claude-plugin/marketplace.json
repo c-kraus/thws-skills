@@ -1,0 +1,139 @@
+{
+  "name": "thws-skills",
+  "owner": {
+    "name": "Christian Kraus"
+  },
+  "description": "Skills für die Hochschullehre an der THWS: Quarto-Skripte, MARP-Folien, Fallstudien, Übungen, Moodle-Fragen, Widgets, Lehrvideos und mehr.",
+  "plugins": [
+    {
+      "name": "accounting-qa",
+      "source": "./plugins/accounting-qa",
+      "description": "Quality assurance for accounting, finance and other quantitative lecture material: chapter, tutorial and solution, teaching note, case, widget HTML/JS, or a whole course. Rebuilds every number from the case facts (Python), checks widget defaults and slider ranges, norm citations (HGB, IFRS/IAS…"
+    },
+    {
+      "name": "arcade-games",
+      "source": "./plugins/arcade-games",
+      "description": "Builds small arcade-style knowledge-check games (Space-Invaders shooter, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Content comes from verified course material (chapters,…"
+    },
+    {
+      "name": "ba-gutachten",
+      "source": "./plugins/ba-gutachten",
+      "description": "Erstelle ein akademisches Kurzgutachten für Bachelor- oder Masterarbeiten an der THWS (Fakultät Wirtschaftsingenieurwesen). Immer verwenden wenn: der Nutzer eine Abschlussarbeit bewerten möchte, ein Gutachten oder Kurzgutachten für eine BA/MA gefragt wird, eine Note für eine Abschlussarbeit…"
+    },
+    {
+      "name": "case-builder",
+      "source": "./plugins/case-builder",
+      "description": "Create pedagogically rigorous business case studies following \\\"The Ultimate Case Guide\\\" (Kupp & Mueller): the Case Development Funnel combines a compelling narrative (Lead) with specific learning objectives (Need). Two modes: Kurzfall / short decision case (max. 400 words, one decision, about…"
+    },
+    {
+      "name": "curriculum-architect",
+      "source": "./plugins/curriculum-architect",
+      "description": "Creates and maintains _curriculum.md, the backbone of a Quarto lecture course (usually a Quarto book), and, if the course has a running case company, its fact sheet _running_case.md. INIT: reads briefing, Modulhandbuch, old edition and wiki, proposes a critical topic selection (keep/drop/add…"
+    },
+    {
+      "name": "exam-builder-skill",
+      "source": "./plugins/exam-builder-skill",
+      "description": "Create complete university exams combining pedagogically rigorous case studies (following Kupp & Mueller methodology) with the exam-typst Quarto extension. Generates exam-ready `.qmd` files with professional cover pages, automatic point summation, and structured tasks. Works in both German and…"
+    },
+    {
+      "name": "excalidraw-diagram",
+      "source": "./plugins/excalidraw-diagram",
+      "description": "Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts."
+    },
+    {
+      "name": "html-builder",
+      "source": "./plugins/html-builder",
+      "description": "Create standalone HTML/JS widgets for academic visualization, embedded via IFRAME in lecture notes. Use when the user requests interactive visualizations, educational widgets, demonstrations, simulations, or any standalone HTML-based academic content. Trigger phrases include \"create an HTML…"
+    },
+    {
+      "name": "lecture-factory",
+      "source": "./plugins/lecture-factory",
+      "description": "End-to-end workflow for creating or reviewing widget-enhanced Quarto lectures, one chapter or a whole course (Quarto book). Modes: CREATE (raw content → production-ready chapter with widgets), RE-REVIEW (existing .qmd → review, accounting-qa, quality gate, improvements), SERIE (rebuild a whole…"
+    },
+    {
+      "name": "literatursuche",
+      "source": "./plugins/literatursuche",
+      "description": "Wissenschaftliche Literaturrecherche über Semantic Scholar, CrossRef, arXiv und PubMed — findet die wichtigsten Werke zu einem Thema, kuratiert sie nach Lehrrelevanz und übergibt auf Wunsch an Zotero und das thws-wiki. Diesen Skill IMMER verwenden, wenn der Nutzer nach Literatur, Quellen,…"
+    },
+    {
+      "name": "marp-slides",
+      "source": "./plugins/marp-slides",
+      "description": "Designs and writes lecture slides in MARP format (theme thws-pr) for university teaching at THWS. Not a text-to-slides converter: it designs a learning session (cold open, experience before concept, structured exercises, take-away, appendix), verifies facts, renders and checks the result. Use…"
+    },
+    {
+      "name": "moodle-questions",
+      "source": "./plugins/moodle-questions",
+      "description": "Generiert valides Moodle-XML aus Lehrinhalt, Fallstudien oder Konzepten — direkt importierbar in Moodle 4.x/5.x. Unterstützt alle Fragetypen: Multiple Choice, Zuordnung (match), Numerisch, Lückentext (cloze), Freitext (essay), Wahr/Falsch. Immer verwenden wenn: Moodle-Fragen oder Prüfungsfragen…"
+    },
+    {
+      "name": "notebooklm",
+      "source": "./plugins/notebooklm",
+      "description": "Complete API for Google NotebookLM - full programmatic access including features not in the web UI. Create notebooks, add sources, generate all artifact types, download in multiple formats. Activates on explicit /notebooklm or intent like \"create a podcast about X"
+    },
+    {
+      "name": "qmd-corrector",
+      "source": "./plugins/qmd-corrector",
+      "description": "Audit and fix existing Quarto lecture files (.qmd) for YAML and Div syntax errors. Use this skill whenever the user wants to check, validate, lint, or correct a .qmd file — even if they just say 'schau mal drüber', 'prüf das mal', 'fix the formatting', or 'something looks broken'. Also trigger…"
+    },
+    {
+      "name": "quarto-book-setup",
+      "source": "./plugins/quarto-book-setup",
+      "description": "Converts a collection of standalone Quarto lecture files (.qmd) into a Quarto book project with GitHub Actions deployment to GitHub Pages. Use this skill when the user says 'turn this into a book', 'set up a quarto book project', 'add github actions to my quarto files', 'combine my chapters into…"
+    },
+    {
+      "name": "quarto-lecture",
+      "source": "./plugins/quarto-lecture",
+      "description": "Create hybrid Quarto Markdown (.qmd) lecture scripts for Single Source Publishing (interactive Moodle websites + static PDF textbooks), as standalone files or as chapters of a Quarto book (BUA style: NN_slug.qmd, no YAML, learning-objective callout, method sections with everyday example and…"
+    },
+    {
+      "name": "revealjs-slides",
+      "source": "./plugins/revealjs-slides",
+      "description": "Create interactive academic presentation slides as Quarto Reveal.js for university lectures at THWS, using the thws-revealjs format extension. Use when the user requests: (1) reveal.js or Quarto slides, (2) interactive lecture slides with in-class quizzes, tabsets, annotations or a laser…"
+    },
+    {
+      "name": "slides-to-notes",
+      "source": "./plugins/slides-to-notes",
+      "description": "Generate Quarto lecture notes (QMD, handout-typst format) from MARP slides — a full companion textbook (Begleitband/Skriptum). Expands slide bullet points into textbook-style prose, converts inline *(Author, Year)* citations to proper BibTeX, validates and auto-fetches missing sources via…"
+    },
+    {
+      "name": "teaching-note",
+      "source": "./plugins/teaching-note",
+      "description": "Writes a Teaching Note (Dozenten-Vorbereitungsnotiz) as .qmd for one session: German prose with key terms in English in italic brackets, minute plan, expected answers, verified numbers, likely student questions, pitfalls, cross-references, open points. Use when the user wants a note to read…"
+    },
+    {
+      "name": "thws-brief",
+      "source": "./plugins/thws-brief",
+      "description": "Erstellt THWS-Briefe im Corporate-Design als PDF mit der brief-typst Quarto-Extension. Verwende diesen Skill immer wenn der User einen Brief schreiben, verfassen, erstellen oder umwandeln möchte – egal ob er einen Empfänger nennt, einen Entwurf beschreibt, eine Markdown-Datei hat oder einfach…"
+    },
+    {
+      "name": "thws-wiki",
+      "source": "./plugins/thws-wiki",
+      "description": "KI-gepflegtes Literatur- und Konzept-Wiki für Lehre und Forschung (Wirtschaftsingenieurwesen THWS). Basiert auf dem Karpathy LLMWiki-Pattern. Zwei Eingangspfade: Zotero (Fachliteratur) und raw/-Ordner (Web-Clips, Grauliteratur, eigene Notizen). Der Agent diskutiert nach dem Lesen kurz die…"
+    },
+    {
+      "name": "tutorial-builder",
+      "source": "./plugins/tutorial-builder",
+      "description": "Creates concise university exercise sheets (Übungsblätter) and single tasks as Quarto .qmd in tutorial-typst format (one source, PDF question sheet + PDF with solutions via show_solutions). Plans from the chapter's learning objectives in _curriculum.md: LO tag line per task, coverage table, time…"
+    },
+    {
+      "name": "video-builder",
+      "source": "./plugins/video-builder",
+      "description": "Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Eight formats with their own dramaturgy and template: Rechenweg (calculation…"
+    },
+    {
+      "name": "widget-analyzer",
+      "source": "./plugins/widget-analyzer",
+      "description": "Analyze Quarto lecture chapters (.qmd files) to identify didactically valuable opportunities for interactive HTML widgets. Generate concrete widget specifications that can be implemented using the html-builder skill and integrated via iframe. Use when the user requests widget analysis, asks to…"
+    },
+    {
+      "name": "widget-pipeline",
+      "source": "./plugins/widget-pipeline",
+      "description": "Automated workflow for widgets in Quarto lectures. Modes: FULL (analyze a .qmd, build the top 3 widgets, test them against the chapter, integrate), ANALYZE-ONLY (opportunities and specs without building), AUDIT (check existing widgets of a chapter or course against their chapters: numbers,…"
+    },
+    {
+      "name": "zotero-skill",
+      "source": "./plugins/zotero-skill",
+      "description": "Interact with a local Zotero 7+ library via its local HTTP API (localhost:23119) and the Zotero Web API (api.zotero.org). Use this skill whenever the user mentions Zotero, wants to search their research library, retrieve literature, find papers by topic/author/tag, fetch abstracts or metadata,…"
+    }
+  ]
+}

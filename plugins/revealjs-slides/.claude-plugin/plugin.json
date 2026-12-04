@@ -1,0 +1,8 @@
+{
+  "name": "revealjs-slides",
+  "version": "1.0.0",
+  "description": "Create interactive academic presentation slides as Quarto Reveal.js for university lectures at THWS, using the thws-revealjs format extension. Use when the user requests: (1) reveal.js or Quarto slides, (2) interactive lecture slides with in-class quizzes, tabsets, annotations or a laser…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

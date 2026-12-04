@@ -1,0 +1,8 @@
+{
+  "name": "quarto-book-setup",
+  "version": "1.0.0",
+  "description": "Converts a collection of standalone Quarto lecture files (.qmd) into a Quarto book project with GitHub Actions deployment to GitHub Pages. Use this skill when the user says 'turn this into a book', 'set up a quarto book project', 'add github actions to my quarto files', 'combine my chapters into…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

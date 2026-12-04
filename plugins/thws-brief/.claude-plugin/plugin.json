@@ -1,0 +1,8 @@
+{
+  "name": "thws-brief",
+  "version": "1.0.0",
+  "description": "Erstellt THWS-Briefe im Corporate-Design als PDF mit der brief-typst Quarto-Extension. Verwende diesen Skill immer wenn der User einen Brief schreiben, verfassen, erstellen oder umwandeln möchte – egal ob er einen Empfänger nennt, einen Entwurf beschreibt, eine Markdown-Datei hat oder einfach…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

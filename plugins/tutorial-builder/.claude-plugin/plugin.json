@@ -1,0 +1,8 @@
+{
+  "name": "tutorial-builder",
+  "version": "1.0.0",
+  "description": "Creates concise university exercise sheets (Übungsblätter) and single tasks as Quarto .qmd in tutorial-typst format (one source, PDF question sheet + PDF with solutions via show_solutions). Plans from the chapter's learning objectives in _curriculum.md: LO tag line per task, coverage table, time…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

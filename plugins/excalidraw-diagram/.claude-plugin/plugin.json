@@ -1,0 +1,8 @@
+{
+  "name": "excalidraw-diagram",
+  "version": "1.0.0",
+  "description": "Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

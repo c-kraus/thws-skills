@@ -1,0 +1,8 @@
+{
+  "name": "html-builder",
+  "version": "1.0.0",
+  "description": "Create standalone HTML/JS widgets for academic visualization, embedded via IFRAME in lecture notes. Use when the user requests interactive visualizations, educational widgets, demonstrations, simulations, or any standalone HTML-based academic content. Trigger phrases include \"create an HTML…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

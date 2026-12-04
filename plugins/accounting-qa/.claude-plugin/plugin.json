@@ -1,0 +1,8 @@
+{
+  "name": "accounting-qa",
+  "version": "1.0.0",
+  "description": "Quality assurance for accounting, finance and other quantitative lecture material: chapter, tutorial and solution, teaching note, case, widget HTML/JS, or a whole course. Rebuilds every number from the case facts (Python), checks widget defaults and slider ranges, norm citations (HGB, IFRS/IAS…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}

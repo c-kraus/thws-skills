@@ -39,6 +39,10 @@ LOCAL_DIR = os.path.join(HOME, ".claude", "skills")
 CACHE_GLOB = os.path.join(
     HOME, "Library", "Application Support", "Claude",
     "local-agent-mode-sessions", "skills-plugin", "*", "*")
+# Spiegel der claude.ai-Plugins (hochgeladene und aus eigenen Marketplaces installierte)
+PLUGIN_GLOB = os.path.join(
+    HOME, "Library", "Application Support", "Claude",
+    "local-agent-mode-sessions", "*", "*", "rpm")
 IGNORE_FILE = os.path.join(HOME, ".claude", "skill-sync-ignore")
 UPLOAD_LOG = os.path.join(HOME, ".claude", "skill-upload-log.json")
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -77,6 +81,36 @@ def latest_cache():
         if best is None or manifest.get("lastUpdated", 0) > best[1].get("lastUpdated", 0):
             best = (d, manifest)
     return best
+
+
+def plugin_mirror():
+    """Skills aus eigenen claude.ai-Plugins: Name -> {path, updatedAt, source}.
+    Plugins aus dem Anthropic-Katalog zählen nicht."""
+    best = None
+    for d in glob.glob(PLUGIN_GLOB):
+        try:
+            with open(os.path.join(d, "manifest.json")) as f:
+                manifest = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if best is None or manifest.get("lastUpdated", 0) > best[1].get("lastUpdated", 0):
+            best = (d, manifest)
+    if not best:
+        return {}, None
+    d, manifest = best
+    skills = {}
+    for p in manifest.get("plugins", []):
+        if p.get("marketplaceKind") == "anthropic_catalog":
+            continue
+        sdir = os.path.join(d, p["id"], "skills")
+        if not os.path.isdir(sdir):
+            continue
+        for n in os.listdir(sdir):
+            if os.path.isfile(os.path.join(sdir, n, "SKILL.md")):
+                skills[n] = {"path": os.path.join(sdir, n), "updatedAt": p.get("updatedAt"),
+                             "source": p.get("marketplaceName", "?")}
+    date = dt.datetime.fromtimestamp(manifest.get("lastUpdated", 0) / 1000)
+    return skills, date
 
 
 def git(path, *args):
@@ -120,8 +154,8 @@ def repo_skills(ignore):
         with open(CLAUDE_AI_ONLY_FILE) as f:
             for n in (l.strip() for l in f):
                 if n and not n.startswith("#") and n not in ignore and n not in local \
-                        and os.path.isfile(os.path.join(REPO_DIR, n, "SKILL.md")):
-                    local[n] = os.path.join(REPO_DIR, n)
+                        and os.path.isfile(os.path.join(REPO_DIR, "plugins", n, "skills", n, "SKILL.md")):
+                    local[n] = os.path.join(REPO_DIR, "plugins", n, "skills", n)
     return local
 
 
@@ -139,23 +173,23 @@ def save_log(log):
         f.write("\n")
 
 
-def rows_from_mirror(cache_dir, remote, local, hook, show_local_only):
+def rows_from_mirror(remote, local, hook, show_local_only):
     rows = []
     for name in sorted(set(remote) | set(local)):
         r, l = remote.get(name), local.get(name)
-        r_path = os.path.join(cache_dir, "skills", name)
+        r_path = r["path"] if r else None
         if r and not l:
             rows.append((name, "nur claude.ai", "ins Repo holen"))
         elif l and not r:
             if show_local_only:
                 rows.append((name, "nur lokal", "bei Bedarf hochladen"))
-        elif not os.path.isdir(r_path):
+        elif not r_path or not os.path.isdir(r_path):
             rows.append((name, "claude.ai-Kopie fehlt", "Desktop-App neu synchronisieren"))
         elif tree_hash(l) == tree_hash(r_path):
             if not hook:
                 rows.append((name, "gleich", ""))
         else:
-            r_time = dt.datetime.fromisoformat(r["updatedAt"].replace("Z", "+00:00"))
+            r_time = dt.datetime.fromisoformat((r.get("updatedAt") or "1970-01-01T00:00:00Z").replace("Z", "+00:00"))
             l_time, dirty = local_change_time(l)
             if r_time > l_time:
                 rows.append((name, "claude.ai neuer", "ins Repo holen"))
@@ -234,18 +268,29 @@ def main():
         mark_uploaded(names, local)
         return
 
+    remote, cache_date = {}, None
     found = latest_cache()
-    remote, cache_dir, cache_date = {}, None, None
     if found:
         cache_dir, manifest = found
         cache_date = dt.datetime.fromtimestamp(manifest.get("lastUpdated", 0) / 1000)
-        remote = {s["name"]: s for s in manifest.get("skills", [])
-                  if s.get("creatorType") == "user" and s.get("enabled", True)
-                  and s["name"] not in ignore}
+        for s in manifest.get("skills", []):
+            if s.get("creatorType") == "user" and s.get("enabled", True) and s["name"] not in ignore:
+                remote[s["name"]] = {"path": os.path.join(cache_dir, "skills", s["name"]),
+                                     "updatedAt": s.get("updatedAt"), "source": "Skills"}
+    plugin_skills, plugin_date = plugin_mirror()
+    for n, info in plugin_skills.items():
+        if n not in ignore:
+            remote.setdefault(n, info)
+    if plugin_date and (not cache_date or plugin_date > cache_date):
+        cache_date = plugin_date
 
     if remote:
         source = f"Spiegel der Desktop-App, Stand {cache_date:%d.%m.%Y %H:%M}"
-        rows = rows_from_mirror(cache_dir, remote, local, hook, show_local_only)
+        rows = rows_from_mirror(remote, local, hook, show_local_only)
+        # Skills ohne claude.ai-Kopie: Upload-Protokoll als zweite Quelle
+        log = load_log()
+        missing = {n: p for n, p in local.items() if n not in remote}
+        rows += [r for r in rows_from_log(missing, log, hook)]
     else:
         source = "Upload-Protokoll (die Desktop-App spiegelt keine eigenen Skills)"
         rows = rows_from_log(local, load_log(), hook)
@@ -276,7 +321,9 @@ def main():
             print(f"  Upload-Stand unbekannt ({len(unknown)}): {', '.join(unknown)}")
         for name, state, action in other:
             print(f"  {name}: {state}, {action}")
-        print(f"ZIPs packen: {SCRIPT} --package; nach dem Hochladen --mark-uploaded NAME. "
+        print("Skills aus thws-skills kommen über den Marketplace: pushen, dann auf claude.ai "
+              "unter Plugins bei thws-skills „Check for updates“ (oder Sync automatisch). "
+              f"Andere Repos: {SCRIPT} --package, hochladen, --mark-uploaded NAME. "
               "Repo ist maßgeblich. Weise den Nutzer kurz darauf hin.")
         return
 

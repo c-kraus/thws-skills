@@ -1,0 +1,8 @@
+{
+  "name": "arcade-games",
+  "version": "1.0.0",
+  "description": "Builds small arcade-style knowledge-check games (Space-Invaders shooter, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Content comes from verified course material (chapters,…",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}
