@@ -1,25 +1,37 @@
 ---
 name: arcade-games
-description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', or 'ein Spiel zu Kapitel X'."
+description: "Builds small arcade-style knowledge-check games (Space-Invaders shooter, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Engine v3 renders them in real 3D with three.js (inlined, works offline): lit low-poly objects, bloom, shadows, particles, shattering cards, camera shake, two looks (Neon arcade, THWS Studio). Content comes from verified course material (chapters, slides, Moodle question banks); every item carries a short explanation. Output goes into a `Spiele/` folder of the course repo, NOT embedded in the chapters. Use when the user asks for 'Spiele', 'Arcade', 'Wissenskontrollspiel', 'Quiz-Spiel', 'Gamification', 'Gimmick fürs eLearning', 'ein Spiel zu Kapitel X', or wants existing games to look better / in 3D."
 ---
 
-# Arcade Games for Knowledge Checks (engine v2, bilingual)
+# Arcade Games for Knowledge Checks (engine v3, 3D, bilingual)
 
-Retro-arcade mini-games that test a chapter's key ideas. One game = one self-contained `.html` file (no external dependencies, no server, no tracking), small enough to upload to Moodle or open from disk. German and English in the same file with a language button (default: browser language, remembered in `localStorage`).
+Mini-games that test a chapter's key ideas. One game = one self-contained `.html` file (no server, no CDN, no tracking) that runs offline, from disk or as a Moodle file upload. German and English in the same file with a language button (default: browser language, remembered in `localStorage`; `?lang=de|en` forces one).
 
 ## Conventions (decided with the user)
 
-- **Where:** subfolder `Spiele/` in the course repo, one file per game, named `NN_<topic>_<type>.html` (e.g. `Spiele/04_deontologie_invaders.html`). Keep the sources (data files) in `Spiele/_src/NN_<topic>.data.js`. **Do not embed games into chapters or slides** and do not add them to a book project. They are optional extras ("Gimmick") that the user packs into the e-learning course by hand.
+- **Where:** subfolder `Spiele/` in the course repo, one file per game, named `NN_<topic>_<type>.html` (e.g. `Spiele/04_deontologie_invaders.html`). Sources (data files) in `Spiele/_src/NN_<topic>.data.js`. **Do not embed games into chapters or slides** and do not add them to a book project. They are optional extras ("Gimmick") that the user packs into the e-learning course by hand.
 - The first three BUA1 games (chapters 1–3, English only, engine v1) sit in `BUA1/Widgets/kapitel-0N/` and are embedded; leave them as they are.
 - **Content:** only from verified course material (chapter text, deck, Moodle questions, teaching notes). Each item has a one-sentence explanation in both languages. No invented facts; facts that are only partly verified do not go into a game. German and English items must correspond one-to-one (same order and structure); write each language naturally.
-- **Quality:** no time pressure beyond slow, readable movement; slow mode and pause; keyboard plus on-screen buttons; sound off by default; high score only in `localStorage` (wrapped in try/catch).
+- **Quality:** no time pressure beyond slow, readable movement; slow mode and pause; keyboard plus on-screen buttons; sound off by default; high score only in `localStorage` (wrapped in try/catch); `prefers-reduced-motion` turns off shake and flash and thins out particles.
+- **Look:** two looks in every file, switchable by the player (🎨 button, remembered) or `?look=neon|studio`. `--look` sets the default. Neon = dark arcade stage with bloom, for self-study; Studio = light THWS look (white, greys, one orange), for projection in class and print-like screenshots.
+- **Size:** about 780 KB per game (three.js is inlined). Fine for Moodle and Git; say so if the user asks about size.
 
-## Files
+## Engines
 
-- `engine/template.html`, `engine/core.js`: page shell and shared engine (input, sound, storage, HUD, overlays, language switch, end screen with review list, main loop).
-- `engine/games/{invaders,drop,hopper,maze,breakout}.js`: the five mechanics. Each contains the generic strings in both languages (`GT`) and the structure of the data it expects (header comment).
-- `engine/build.py`: `python3 engine/build.py --type invaders|drop|hopper|maze|breakout|meter --data Spiele/_src/NN_x.data.js --out Spiele/NN_x_type.html`
-- `examples/sample_*.js`: minimal bilingual data fixtures for each type (test content, not course content).
+| Engine | Folder | Types | When |
+|---|---|---|---|
+| **v3 (3D, default)** | `engine3/` | invaders | every new game whose type is ported |
+| v2 (2D canvas, retro) | `engine/` | drop, hopper, maze, breakout, meter, invaders | types not yet ported to v3; rebuilding old games unchanged |
+
+The data file contract is identical in v2 and v3, so an existing `_src/*.data.js` builds with either engine. When a v2 type gets ported, rebuild that course's games of that type with v3 after asking the user.
+
+### Build (v3)
+
+```bash
+node ~/.claude/skills/arcade-games/engine3/build.mjs --type invaders --data Spiele/_src/04_deontologie.data.js --out Spiele/04_deontologie_invaders.html [--look neon|studio]
+```
+
+The first build fetches three.js 0.170 (minified) and six addons once into `~/.cache/arcade-games/`; after that it builds without network. v2: `python3 engine/build.py --type <type> --data … --out …`.
 
 ## Data file contract
 
@@ -35,7 +47,7 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | drop | `levels: [{ name, lanes: ['A','B',...] (2–5), items: [[card, laneIndex, why], ...] (>= 8) }]` (1–3 levels) |
 | hopper | `rounds: [{ name, rows: [{ prompt, options: [{label, ok, why}, ...] (>= 3, exactly one ok) }] (6–8 rows) }]` |
 | maze | `rounds: [{ target, items: [{label, ok, why}, ...] (4–5 ok + 4–6 wrong, <= 12, labels <= 22 characters) }]` (3 rounds) |
-| meter | `axis: ['TOO LITTLE','TOO MUCH']`, `rounds: [{ situation, mean: 0-4, options: [{label, why} x5] }]` (>= 8 rounds, `mean` varied across rounds; a marker swings over the 5 zones and is stopped; neighbouring zone = "close") |
+| meter | `axis: ['TOO LITTLE','TOO MUCH']`, `rounds: [{ situation, mean: 0-4, options: [{label, why} x5] }]` (>= 8 rounds, `mean` varied) |
 | breakout | `prompts: [{ prompt, options: [{label, ok, why}, ...] (>= 4, exactly one ok) }]` (>= 8) |
 
 ## Choosing the mechanic
@@ -47,18 +59,34 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | Steps in order, or situation → category | hopper |
 | Collect everything that fits a category, avoid the rest | maze |
 | Match a question or definition to the right answer | breakout |
-| Find the appropriate degree between too little and too much (virtue as the mean, proportionate response) | meter |
+| Find the appropriate degree between too little and too much | meter |
 | End of course | invaders with statements from all chapters ("Boss Level") |
+
+## How v3 looks good (rules for building and porting)
+
+These come from the model-builder kit and from what went wrong in the first v3 builds.
+
+1. **Board logic stays 2D.** Games compute in a 640 × 480 board exactly as in v2 (`update(dt)` changes plain objects). `draw(dt)` only syncs 3D objects to that state; `S.at(x, y, h)` maps a board point onto the floor (x → X, y → Z). This keeps the rules testable and makes porting a matter of replacing `draw`.
+2. **Material roles, never colours.** Use `S.mat('hull'|'card'|'dark'|'paint')` and `S.glow('accent'|'good'|'bad'|'info'|'bullet')`. Each role has a value per look in `S.C`, so both looks work without touching the game.
+3. **Only HDR colours glow.** Bloom threshold is 1.0 (neon) and 3.5 (studio). Glow roles carry values above 1; lit surfaces and text stay below. In the studio look lit white cards reach about 2 in linear light: a lower threshold washes them out (first build: text unreadable). Neon rims and lines at most ~2, otherwise the halo covers the text.
+4. **Text is a texture on a billboarded card** (`S.card(lines, w, h)`): rounded slab, glowing rim, canvas text at 3 px per board unit, oriented to the camera, so it is never distorted. Wrap with `S.wrap` (measures in the real font). Low clearcoat in neon, or the rim lights put a white hotspot on the text.
+5. **Keep the HUD free.** The top 50 board units sit under the HUD chips; spawn below (`TOP_Y`), let cards pop in by scale, not by flying in from above.
+6. **Game feel for every outcome.** Right: burst + ring + `+points` popup + sound. Wrong: red tint, shake (`S.shake`), red edge flash (`S.flash('bad')`), `−1 ♥` popup. Removal: `S.shatter` (tiles that bounce on the floor) or a tween into the target. Something always moves (grid drift, engine trail, bobbing), but slowly.
+7. **Feedback text stays the teaching part.** The explanation goes into `#msg` under the stage after every move and into the review list at the end. Effects never replace it.
 
 ## Workflow
 
-1. Read the chapter, the deck, the Moodle questions and the teaching note (verified facts) of the chapter; pick unambiguous items. Every item gets an explanation that teaches.
-2. Write the data file with both languages, build into `Spiele/`.
-3. Test without real-time play (a browser pane tab can be hidden, so `requestAnimationFrame` may stand still): load the file, call `startGame()` and drive `update(dt)` and `draw()` in a loop with a scripted perfect player and a scripted bad player (see the per-type hints below); both must reach the end screen with no console errors. Also click the language button and check that the title changes. Look at one screenshot per game. Real-time feel and touch need a manual try-out by the user: say so.
-   - invaders: aim the ship under the first false card and fire; bad player never fires.
-   - drop: set `lane = card.lane` (perfect) or another lane (bad).
-   - hopper: set `frog.x` to the centre of the ok log (`logX(row, log.k) + LOG_W/2`) and set `pressed.up = true` before each `update`; skip steps when the log is off-screen.
-   - maze: BFS path to the next ok item avoiding wrong items (call `tryMove` with `moveCd = 0`); the engine guarantees that wrong items can be avoided.
-   - meter: set `phase` so that the marker is over the mean zone (`phase = Math.asin((zoneCentre - W/2)/(W/2-14))`), set `pressed.fire = true`, call `update`; call `update(2)` to move to the next round.
-   - breakout: `launch()` once, then teleport the ball under the target brick; the bad player targets wrong bricks.
+1. Read the chapter, the deck, the Moodle questions and the teaching note (verified facts); pick unambiguous items. Every item gets an explanation that teaches.
+2. Write the data file with both languages, build into `Spiele/` (v3 if the type is ported, else v2).
+3. Test (v3):
+   ```bash
+   python3 -I ~/.claude/skills/arcade-games/engine3/check.py Spiele/NN_x_invaders.html /tmp/check --look neon
+   python3 -I ~/.claude/skills/arcade-games/engine3/check.py Spiele/NN_x_invaders.html /tmp/check --look studio --lang en
+   ```
+   It drives the game through `window.ARCADE.step(dt)` (works in hidden tabs), runs a scripted perfect player (must win with 3 lives) and a bad player (must lose), reports JS errors and saves screenshots of title, mid-game and end screens. **Look at the mid-game screenshots of both looks**: text readable, nothing under the HUD, no blown-out highlights. Real-time feel and touch need a manual try-out by the user: say so.
+   v2 types: drive `update(dt)`/`draw()` by hand with the per-type hints in `engine/games/<type>.js` (perfect player and bad player must reach the end screen).
 4. Commit in the course repo (only `Spiele/`); do not touch chapters. Report the items for proofreading.
+
+## Porting a v2 type to v3
+
+Copy `engine/games/<type>.js` to `engine3/games/`, keep `GT`, the data contract and `update` (swap `run`-feedback calls for `const pts = award(..)` and set an `fx` on the object, as in `invaders.js`). Add `setupScene()` (static 3D set), `legend()`, `resetBoard()`, `testState()` and a `draw(dt)` that creates/syncs meshes. Add the type to `TYPES` in `build.mjs` and a perfect/bad player to `PLAYERS` in `check.py`. Then build a real course game with it and check both looks.

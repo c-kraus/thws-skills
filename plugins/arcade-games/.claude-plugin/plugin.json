@@ -1,7 +1,7 @@
 {
   "name": "arcade-games",
-  "version": "1.0.0",
-  "description": "Builds small arcade-style knowledge-check games (Space-Invaders shooter, falling-cards sorter, Frogger river crossing, Pac-Man maze, Breakout, timing meter) as standalone single-file bilingual (German/English) HTML for e-learning gimmicks. Content comes from verified course material (chapters,…",
+  "version": "2.0.0",
+  "description": "Builds small arcade-style knowledge-check games as standalone single-file bilingual (German/English) HTML. Engine v3 renders them in 3D with inlined three.js (offline): bloom, shadows, particles, two looks (Neon, THWS Studio). Content from verified course material, every item with an explanation.",
   "author": {
     "name": "Christian Kraus"
   }

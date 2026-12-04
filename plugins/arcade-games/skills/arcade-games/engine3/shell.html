@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade</title>
+<!-- arcade-games engine v3 (three.js 0.170 inlined, MIT). ?look=neon|studio  ?lang=de|en -->
+<style>
+  :root { --o:#ff6a00; --o2:#ffb000; --good:#2fe37a; --bad:#ff3b5c; --info:#3fd2ff;
+          --bg:#05040f; --ink:#f3f4ff; --dim:#9aa0c8; --panel:rgba(16,18,44,.78); --line:rgba(120,130,255,.22);
+          --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body.studio { --bg:#eef0f3; --ink:#1d2027; --dim:#6b7280; --panel:rgba(255,255,255,.86); --line:rgba(0,0,0,.1);
+                --good:#1f9d55; --bad:#d62839; --info:#1478c8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font); padding:10px; -webkit-font-smoothing:antialiased; }
+  body.neon { background: radial-gradient(ellipse at 50% -10%, #1b1046 0%, #05040f 60%) fixed; }
+  .wrap { max-width:780px; margin:0 auto; }
+  .stage { position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#000;
+           box-shadow:0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.45); touch-action:none; }
+  body.neon .stage { box-shadow:0 0 0 1px rgba(255,106,0,.45), 0 0 40px rgba(255,106,0,.18), 0 24px 60px rgba(0,0,0,.6); }
+  body.studio .stage { background:#e4e6ea; box-shadow:0 0 0 1px var(--line), 0 14px 36px rgba(0,0,0,.12); }
+  #view, #fx { position:absolute; inset:0; }
+  #view canvas { display:block; width:100% !important; height:100% !important; }
+  #fx { pointer-events:none; overflow:hidden; z-index:2; }
+  .ui { position:absolute; z-index:3; }
+
+  /* HUD */
+  .hud { left:12px; right:12px; top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none; }
+  .hud .chip { background:var(--panel); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line);
+               border-radius:999px; padding:6px 14px; font-weight:800; font-size:14px; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+  .hud .score b { color:var(--o); font-size:17px; }
+  .hud .lives { color:var(--bad); letter-spacing:.12em; }
+  .hud .lives i { font-style:normal; opacity:.25; }
+  .hud .streak { color:var(--o2); }
+  .legend { left:0; right:0; bottom:10px; text-align:center; font-weight:800; font-size:13px; letter-spacing:.12em; text-transform:uppercase; pointer-events:none;
+            text-shadow:0 1px 8px rgba(0,0,0,.6); }
+  body.studio .legend { text-shadow:none; }
+  .legend .a { color:var(--o); } .legend .b { color:var(--good); } .legend .sep { color:var(--dim); margin:0 10px; }
+
+  /* overlays */
+  #overlay { position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; padding:18px;
+             background:radial-gradient(ellipse at center, rgba(8,8,30,.72), rgba(3,3,12,.9)); overflow-y:auto; }
+  body.studio #overlay { background:radial-gradient(ellipse at center, rgba(255,255,255,.75), rgba(230,232,236,.93)); }
+  #overlay[hidden] { display:none; }
+  .ov { max-width:560px; width:100%; text-align:center; animation:pop .45s cubic-bezier(.2,1.4,.4,1); max-height:100%; }
+  .ov h1 { font-size:clamp(24px,5vw,38px); font-weight:900; letter-spacing:-.01em; line-height:1.05; margin:4px 0 8px;
+           background:linear-gradient(180deg,#fff 0%,#ffd08a 55%,#ff6a00 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+           filter:drop-shadow(0 2px 14px rgba(255,106,0,.45)); }
+  body.studio .ov h1 { background:none; color:var(--ink); filter:none; }
+  body.studio .ov h1::after { content:''; display:block; width:56px; height:5px; border-radius:3px; background:var(--o); margin:10px auto 0; }
+  .ov h2 { font-size:clamp(26px,5vw,40px); font-weight:900; margin:2px 0 6px; }
+  .ov h2.win { color:var(--good); } .ov h2.lose { color:var(--bad); }
+  .ov .sub { color:var(--dim); margin-bottom:12px; font-size:15px; }
+  .ov .rules { text-align:left; display:inline-block; font-size:14px; line-height:1.5; margin:4px 0 10px; padding-left:18px; }
+  .ov .rules li { margin:3px 0; }
+  .ov .stats { display:flex; gap:10px; justify-content:center; margin:10px 0; flex-wrap:wrap; }
+  .ov .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 14px; min-width:96px; }
+  .ov .stat b { display:block; font-size:24px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .ov .stat span { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  .ov .stat.hot b { color:var(--o); }
+  .ov .newhs { color:var(--o2); font-weight:800; letter-spacing:.08em; margin:4px 0; animation:pulse 1s infinite alternate; }
+  .ov .review { text-align:left; margin:10px 0; }
+  .ov .review h3 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--info); margin-bottom:6px; }
+  .ov .review li { list-style:none; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--bad); border-radius:8px;
+                   padding:8px 10px; margin:6px 0; font-size:13px; line-height:1.4; }
+  .ov .review li b { display:block; margin-bottom:2px; }
+  .ov .best { color:var(--dim); font-size:13px; margin:6px 0 12px; }
+  .ov .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+  .btn { font-family:inherit; font-weight:900; font-size:16px; letter-spacing:.12em; color:#1a0d00; cursor:pointer; border:none; border-radius:999px;
+         padding:12px 30px; background:linear-gradient(180deg,#ffc04d,#ff6a00); box-shadow:0 6px 20px rgba(255,106,0,.45), inset 0 1px 0 rgba(255,255,255,.6);
+         transition:transform .12s; }
+  .btn:hover, .btn:focus-visible { transform:translateY(-2px) scale(1.03); outline:none; box-shadow:0 8px 28px rgba(255,106,0,.65), 0 0 0 3px var(--info); }
+  .btn.alt { background:var(--panel); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-size:13px; padding:10px 18px; letter-spacing:.04em; }
+
+  #pause { left:50%; top:50%; transform:translate(-50%,-50%); background:var(--panel); backdrop-filter:blur(10px); border:1px solid var(--line);
+           border-radius:14px; padding:16px 28px; text-align:center; z-index:5; }
+  #pause b { display:block; font-size:24px; font-weight:900; letter-spacing:.12em; color:var(--info); }
+  #pause[hidden] { display:none; }
+  #banner { left:0; right:0; top:38%; text-align:center; font-size:clamp(30px,7vw,56px); font-weight:900; letter-spacing:.08em; z-index:4;
+            pointer-events:none; opacity:0; color:#fff; text-shadow:0 0 24px var(--o), 0 0 6px var(--o); }
+  body.studio #banner { color:var(--ink); text-shadow:0 2px 0 #fff; }
+  #banner.show { animation:banner 1.8s ease-out forwards; }
+  #flash { position:absolute; inset:0; z-index:4; pointer-events:none; opacity:0; }
+  #flash.bad { background:radial-gradient(ellipse at center, transparent 40%, rgba(255,40,70,.55)); animation:flash .5s ease-out; }
+  #flash.good { background:radial-gradient(ellipse at center, transparent 55%, rgba(47,227,122,.3)); animation:flash .4s ease-out; }
+
+  /* floating score popups */
+  .pop { position:absolute; transform:translate(-50%,-50%); font-weight:900; font-size:22px; white-space:nowrap; animation:rise 1s ease-out forwards;
+         text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  body.studio .pop { text-shadow:0 1px 0 #fff, 0 0 8px #fff; }
+  .pop.good { color:var(--good); } .pop.bad { color:var(--bad); } .pop.hot { color:var(--o2); font-size:26px; }
+
+  /* feedback + controls */
+  #msg { margin-top:10px; padding:12px 14px 12px 46px; min-height:58px; border-radius:12px; background:var(--panel); border:1px solid var(--line);
+         font-size:14.5px; line-height:1.45; position:relative; transition:border-color .2s; }
+  #msg::before { content:'ℹ'; position:absolute; left:14px; top:11px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+                 font-weight:900; font-size:13px; background:var(--info); color:#fff; }
+  #msg.good { border-color:var(--good); } #msg.good::before { content:'✓'; background:var(--good); }
+  #msg.bad { border-color:var(--bad); }  #msg.bad::before { content:'✕'; background:var(--bad); }
+  #msg.info { border-color:var(--info); }
+  .pad { display:flex; justify-content:center; gap:10px; margin-top:10px; }
+  .pad button { font-family:inherit; font-size:20px; font-weight:900; width:78px; height:52px; border-radius:14px; cursor:pointer; user-select:none;
+                -webkit-user-select:none; touch-action:none; color:var(--ink); background:var(--panel); border:1px solid var(--line); }
+  .pad button.fire { width:110px; font-size:15px; letter-spacing:.1em; color:#1a0d00; border:none; background:linear-gradient(180deg,#ffc04d,#ff6a00); }
+  .pad button:active { transform:scale(.95); }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .tog { font-family:inherit; font-size:12.5px; font-weight:600; color:var(--ink); background:var(--panel); border:1px solid var(--line);
+         padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .tog:hover, .tog:focus-visible { border-color:var(--o); outline:none; }
+  .hint { font-size:11.5px; color:var(--dim); margin-top:8px; text-align:center; }
+  .nogl { position:absolute; inset:0; display:grid; place-items:center; padding:30px; text-align:center; color:#fff; background:#111; }
+
+  @keyframes pop { from { transform:scale(.85); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes pulse { to { opacity:.55; } }
+  @keyframes rise { 0% { opacity:0; transform:translate(-50%,-30%) scale(.6); } 15% { opacity:1; transform:translate(-50%,-60%) scale(1.15); }
+                    100% { opacity:0; transform:translate(-50%,-260%) scale(1); } }
+  @keyframes banner { 0% { opacity:0; transform:scale(1.6); letter-spacing:.4em; } 18% { opacity:1; transform:scale(1); letter-spacing:.08em; }
+                      75% { opacity:1; } 100% { opacity:0; transform:translateY(-20px); } }
+  @keyframes flash { from { opacity:1; } to { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .ov, .pop, #banner.show { animation-duration:.01s; } }
+</style>
+</head>
+<body class="neon">
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div id="view"></div>
+    <div id="fx"></div>
+    <div id="flash"></div>
+    <div class="ui hud" id="hud" hidden>
+      <div class="chip score"><span id="hScoreL">SCORE</span> <b id="hScore">0</b></div>
+      <div class="chip" id="hMid"></div>
+      <div class="chip lives" id="hLives"></div>
+    </div>
+    <div class="ui legend" id="legend"></div>
+    <div class="ui" id="banner"></div>
+    <div class="ui" id="pause" hidden><b id="pauseT">PAUSE</b><span id="pauseH"></span></div>
+    <div id="overlay"></div>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="pad" aria-label="On-screen controls">{{PAD}}</div>
+  <div class="bar">
+    <button class="tog" id="muteBtn"></button>
+    <button class="tog" id="langBtn"></button>
+    <button class="tog" id="slowBtn"></button>
+    <button class="tog" id="lookBtn"></button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+<script>window.ARCADE_LOOK = {{LOOK}};</script>
+{{MODULES}}
+<script type="text/plain" id="game-src">{{GAME}}</script>
+<script>
+/* loader: embedded ES modules -> blob: URLs, imports rewritten to those URLs (works offline and from file://) */
+(function () {
+  const src = {}, url = {};
+  document.querySelectorAll('script[data-mod]').forEach(s => { src[s.dataset.mod] = s.textContent; });
+  const fix = code => code.replace(/(from\s*|import\s*)(['"])(three(?:\/addons\/[^'"]+)?)\2/g, (m, pre, q, sp) => pre + q + load(sp) + q);
+  function load(sp) {
+    if (!url[sp]) url[sp] = URL.createObjectURL(new Blob([fix(src[sp])], { type: 'text/javascript' }));
+    return url[sp];
+  }
+  try {
+    const m = document.createElement('script');
+    m.type = 'module';
+    m.src = URL.createObjectURL(new Blob([fix(document.getElementById('game-src').textContent)], { type: 'text/javascript' }));
+    document.body.appendChild(m);
+  } catch (e) { document.getElementById('view').innerHTML = '<div class="nogl">This game needs a current browser. / Dieses Spiel braucht einen aktuellen Browser.</div>'; }
+})();
+</script>
+</body>
+</html>
