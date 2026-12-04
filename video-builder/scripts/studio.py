@@ -113,7 +113,8 @@ def main():
                     if clip and clip > est + 1.0:
                         note = f"clip {clip - est:.1f} s longer than narration: lengthen script or shorten scene"; warn += 1
                     last = timing.get(pathlib.Path(sc["clip"]).name, {}).get("last")
-                    if last and last > words / fast - 1.0:
+                    # 1.5 s margin: with 1.0 s the voice still overtook the last motion (BUA1 08c, 2026-12)
+                    if last and last > words / fast - 1.5:
                         note = (note + "; " if note else "") + f"last motion ends at {last:.1f} s, narration may end at {words / fast:.1f} s: move it earlier"; warn += 1
             scenes.append(s)
             who = f"{key} voice"
@@ -131,7 +132,7 @@ def main():
     for n, t, who, w, est, clip, note in rows:
         print(f"{n:>2}  {t:6} {who:22} {w:>5} {est:>6.1f} {(f'{clip:.1f}' if clip else '–'):>6}  {note}")
     mins = total / 60
-    cpm = d.get("credits_per_minute", 3)
+    cpm = d.get("credits_per_minute", 4.4)   # measured 4.0-4.4 on 82 videos (BUA1, 2026-12)
     print(f"\nabout {int(total // 60)}:{int(total % 60):02d} min, about {mins * cpm:.0f} credits (estimate, {cpm}/min)")
     print(f"studio arguments -> {out_path}")
     if warn:

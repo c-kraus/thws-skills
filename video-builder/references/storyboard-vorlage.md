@@ -22,6 +22,8 @@ Vorwissen: <Übungsblatt/Kapitel vorher bekannt | nichts vorher, Video erklärt 
 
 ## Szenen
 
+Kein `|` in den Zellen: Es zerbricht die Tabelle und jedes Skript, das sie liest. Stattdessen `ǀ` (U+01C0) oder ausschreiben.
+
 | # | Bild | Animation | Sprechtext | ca. |
 |---|---|---|---|---|
 | 1 | Avatar | – | … | 12 s |

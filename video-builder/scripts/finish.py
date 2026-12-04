@@ -1,15 +1,20 @@
 """Finish a rendered HeyGen video: AI disclosure label on the avatar scenes, plus a contact sheet for the final check.
 
 Usage (always with python3 -I):
-  python3 -I finish.py VIDEO.mp4 OUT.mp4 [--label TEXT] [--no-label] [--intro-end S] [--outro-start S] [--every S]
+  python3 -I finish.py VIDEO.mp4 OUT.mp4 [--plan plan.json] [--label TEXT] [--no-label]
+                       [--avatar "a-b,c-d"] [--intro-end S] [--outro-start S] [--every S]
 
 - Label: the EU AI Act (Art. 50(4), in force since 2 Aug 2026) requires disclosure of deepfakes, and an avatar that
   looks and sounds like the lecturer is one. The script renders TEXT (default below) as a small dark badge with an
   orange edge and overlays it bottom left while the avatar is on screen. No HeyGen credits.
-- Avatar scenes: found by scene-cut detection (first cut = end of intro, last cut = start of outro). The chosen times
-  are printed; pass --intro-end / --outro-start if the detection picks a cut between two animation clips.
-- Contact sheet: one frame every S seconds (default 3) -> OUT.sheet.png. Look at it: every animation must reach its end
-  state before the next scene starts, and the label must sit only on the avatar.
+- Avatar scenes: found by scene-cut detection. With --plan (the plan.json given to studio.py) the cuts are matched to the
+  plan's scenes, and EVERY avatar scene is labelled, including a guest or the lecturer in the middle of a dialogue.
+  This works when the number of cuts is the number of scenes minus one; otherwise the script says so and falls back
+  to intro and outro (first and last cut), which misses avatar scenes in the middle: then pass --avatar "a-b,c-d"
+  with the intervals in seconds (read them off the printed cuts). --intro-end / --outro-start fix only the fallback.
+- Contact sheet: one frame every S seconds (default 3) -> OUT.sheet.png. Look at it: the label must sit only on the
+  avatar. End frames: the last frame before every cut and before the end -> OUT.ends.png. Look at it: every
+  animation must show its end state there; a frame caught mid-motion means the next scene cut it off.
 
 Needs ffmpeg and ffprobe on PATH, Python Playwright and Google Chrome (CHROME_PATH) for the label.
 """
@@ -36,6 +41,39 @@ def cuts(path, threshold=0.3):
     return [float(x) for x in re.findall(r"pts_time:([0-9.]+)", err)]
 
 
+def merge_cuts(found, gap=0.5):
+    out = []
+    for c in found:
+        if not out or c - out[-1] > gap:
+            out.append(c)
+    return out
+
+
+def avatar_intervals(plan_path, found, total):
+    """Match cuts to the plan. Cuts between two animation clips often go undetected (same background), so the plan's
+    scenes are grouped into runs: consecutive clip scenes form one run, consecutive avatar scenes only when person and
+    look are the same (a change of avatar is a visible cut). One run per segment between cuts. Returns (intervals, table) or (None, reason)."""
+    import json
+    scenes = json.loads(pathlib.Path(plan_path).read_text())["scenes"]
+    runs = []
+    for i, sc in enumerate(scenes):
+        kind = f"avatar {sc.get('person', '')}/{sc.get('look', '')}".rstrip("/ ") if sc["type"] == "avatar" else "clips"
+        if runs and runs[-1][0] == kind:
+            runs[-1][1].append(i + 1)
+        else:
+            runs.append((kind, [i + 1]))
+    if len(found) != len(runs) - 1:
+        return None, (f"{len(found)} cuts, but the plan has {len(runs)} avatar/clip runs (need {len(runs) - 1} cuts)")
+    bounds = [0.0] + found + [total]
+    iv, table = [], []
+    for k, (kind, nums) in enumerate(runs):
+        a, b = bounds[k], bounds[k + 1]
+        table.append(f"  scenes {','.join(map(str, nums)):10} {a:6.2f}–{b:6.2f} s  {kind}")
+        if kind.startswith("avatar"):
+            iv.append((a, b))
+    return iv, "\n".join(table)
+
+
 def label_png(text, out):
     from playwright.sync_api import sync_playwright
     html = out.with_suffix(".html")
@@ -58,27 +96,57 @@ def main():
     if no_label:
         sys.argv.remove("--no-label")
     intro, outro, every = arg("--intro-end"), arg("--outro-start"), float(arg("--every", "3"))
+    plan, manual = arg("--plan"), arg("--avatar")
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     total = duration(src)
-    found = cuts(src)
+    found = merge_cuts(cuts(src))
     print(f"{total:.1f} s, scene cuts at: {', '.join(f'{c:.2f}' for c in found) or 'none'}")
-    intro = float(intro) if intro else (found[0] if found else 0.0)
-    outro = float(outro) if outro else (found[-1] if len(found) > 1 else total)
-    print(f"avatar on screen: 0–{intro:.2f} s and {outro:.2f}–{total:.2f} s")
+    iv = None
+    if manual:
+        iv = [tuple(map(float, p.split("-"))) for p in manual.split(",")]
+    elif plan:
+        iv, info = avatar_intervals(plan, found, total)
+        print(info if iv is not None else f"WARNING plan does not match the cuts: {info}")
+        if iv is None:
+            import json
+            types = [s["type"] for s in json.loads(pathlib.Path(plan).read_text())["scenes"]]
+            if "avatar" in types[1:-1]:
+                print("WARNING the plan has avatar scenes in the middle; the fallback labels only intro and outro. "
+                      "Pass --avatar with all avatar intervals.")
+    if iv is None:
+        a = float(intro) if intro else (found[0] if found else 0.0)
+        b = float(outro) if outro else (found[-1] if len(found) > 1 else total)
+        iv = [(0.0, a), (b, total)]
+    print("label on: " + ", ".join(f"{a:.2f}–{b:.2f} s" for a, b in iv))
 
     if no_label:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-c", "copy", str(dst)], check=True)
     else:
+        enable = "+".join(f"between(t,{a:.2f},{b - 0.01:.2f})" for a, b in iv)
         with tempfile.TemporaryDirectory() as tmp:
             png = pathlib.Path(tmp) / "label.png"
             label_png(text, png)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-i", str(png), "-filter_complex",
-                            f"[0:v][1:v]overlay=x=48:y=H-h-44:enable='lt(t,{intro:.2f})+gte(t,{outro:.2f})'",
+                            f"[0:v][1:v]overlay=x=48:y=H-h-44:enable='{enable}'",
                             "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
                             "-c:a", "copy", "-movflags", "+faststart", str(dst)], check=True)
         print(f"label '{text}' -> {dst}")
+
+    ends = dst.with_suffix(".ends.png")
+    with tempfile.TemporaryDirectory() as tmp:
+        frames = []
+        for k, c in enumerate(found + [total]):
+            f = pathlib.Path(tmp) / f"e{k:02d}.png"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{max(c - 0.2, 0):.2f}", "-i", str(dst),
+                            "-frames:v", "1", "-vf", "scale=480:-1", str(f)], check=True)
+            frames.append(f)
+        cols = min(4, len(frames))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "1", "-i", str(pathlib.Path(tmp) / "e%02d.png"),
+                        "-vf", f"tile={cols}x{math.ceil(len(frames) / cols)}:padding=4:color=gray",
+                        "-frames:v", "1", str(ends)], check=True)
+    print(f"end frames before each cut ({len(frames)}) -> {ends}")
 
     sheet = dst.with_suffix(".sheet.png")
     n = math.ceil(total / every)

@@ -103,10 +103,12 @@ Details zu Szenentypen, Upload-Headern, Stimmeinstellungen und Stolperfallen: [r
 MP4 über die `video_url` aus `get_video` in den Arbeitsordner laden und dann
 
 ```bash
-python3 -I <skill>/scripts/finish.py <name>_heygen.mp4 <name>.mp4 --label "AI-generated avatar and voice · content by <Name>"
+python3 -I <skill>/scripts/finish.py <name>_heygen.mp4 <name>.mp4 --plan plan.json --label "AI-generated avatar and voice · content by <Name>"
 ```
 
-Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als Deepfake und muss seit dem 2. August 2026 als künstlich erzeugt gekennzeichnet werden (Art. 50 Abs. 4). `finish.py` blendet den Hinweis unten links ein, solange der Avatar zu sehen ist (Schnitte werden erkannt und ausgegeben, sonst `--intro-end`/`--outro-start`), und schreibt einen Kontaktbogen mit einem Bild alle 3 s. Den Kontaktbogen **ansehen**: Erreicht jede Animation ihr Endbild, bevor die nächste Szene beginnt? Steht der Hinweis nur auf dem Avatar? Kostet keine Credits. Zusätzlich in der Beschreibung auf der Videoplattform kennzeichnen.
+Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als Deepfake und muss seit dem 2. August 2026 als künstlich erzeugt gekennzeichnet werden (Art. 50 Abs. 4). `finish.py` blendet den Hinweis unten links ein, solange ein Avatar zu sehen ist. Mit `--plan plan.json` ordnet es die erkannten Schnitte den Szenen des Plans zu und kennzeichnet **jede** Avatar-Szene, auch einen Gast-Avatar mitten im Dialog. Passen Schnitte und Plan nicht zusammen, sagt es das und kennzeichnet nur Intro und Outro; dann alle Avatar-Abschnitte mit `--avatar "a-b,c-d"` angeben. Es schreibt zwei Bögen:
+- `*.ends.png` mit dem letzten Bild vor jedem Schnitt. Ansehen: Zeigt jede Animation dort ihr Endbild? Ein Bild mitten in der Bewegung heißt, die nächste Szene hat sie abgeschnitten.
+- `*.sheet.png` mit einem Bild alle 3 s. Ansehen: Steht der Hinweis nur auf dem Avatar? Kostet keine Credits. Zusätzlich in der Beschreibung auf der Videoplattform kennzeichnen.
 
 ### 8. Ablage
 
@@ -120,7 +122,18 @@ python3 -I <skill>/scripts/nextcloud.py upload <final>.mp4 --dir <Kurs> --note s
 
 Das Skript legt `Lehrvideos/<Kurs>/` an, lädt hoch (gleicher Name überschreibt, der Link bleibt) und erzeugt einen schreibgeschützten öffentlichen Link oder nimmt den vorhandenen. Der Direktlink endet auf `/download/<datei>.mp4`: Moodle zeigt dafür seinen Player, in HTML und Quarto geht er als `<video data-external="1" controls preload="metadata" src="…">`. Das `data-external="1"` ist Pflicht, sobald das Format `self-contained` oder `embed-resources` ist: Sonst bettet Pandoc das MP4 als base64 in die Seite ein (ein Kapitel mit fünf Videos wurde 233 MB groß, der CI-Build lief in den Speicherfehler). Mit `--expire JJJJ-MM-TT` läuft ein neuer Link ab, z. B. zum Semesterende. Ein öffentlicher Link heißt: Wer ihn hat, sieht das Video. Ein Ablaufdatum nur auf Wunsch der Lehrperson setzen, denn danach ist das Video in Moodle tot.
 
-Einrichtung einmalig mit `nextcloud.py login`: Der Browser öffnet die Nextcloud-Anmeldung, die Lehrperson meldet sich selbst an und gewährt den Zugriff, das App-Passwort geht direkt in den macOS-Schlüsselbund. Nie selbst Zugangsdaten eingeben. `nextcloud.py check` prüft die Verbindung. Ohne Nextcloud lädt die Lehrperson das Video auf ihre Videoplattform. Den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen. Links mit Token gehören nicht in öffentliche Repos.
+Einrichtung einmalig mit `nextcloud.py login`: Der Browser öffnet die Nextcloud-Anmeldung, die Lehrperson meldet sich selbst an und gewährt den Zugriff, das App-Passwort geht direkt in den macOS-Schlüsselbund. Nie selbst Zugangsdaten eingeben. `nextcloud.py check` prüft die Verbindung. Ohne Nextcloud lädt die Lehrperson das Video auf ihre Videoplattform. Den Link baut man nur auf Wunsch ins Kapitel oder Tutorium ein, als Diff zum Absegnen. Ist das Repo öffentlich, ist der Link danach öffentlich: nur, wenn die Lehrperson das ausdrücklich so entschieden hat.
+
+## Serie: ein ganzes Buch oder Kapitel
+
+Bei vielen Videos auf einmal kommen hinzu:
+- eine Landkarte der Kernstellen, die die Lehrperson einmal absegnet;
+- Storyboard-Generatoren je Kapitel und eine QA aller Storyboards zusammen, die oft auch Fehler im Kapitel findet;
+- Subagenten für Animation und Fertigstellung. Upload und Rendern bleiben in der Hauptsession.
+- ein Upload-Batch je Kapitel mit `scripts/batch.py`;
+- ein Einbettungsskript fürs Buch.
+
+Ablauf, Briefs und Stolperfallen: [references/serie.md](references/serie.md).
 
 ## Avatare und Abwechslung
 
@@ -139,5 +152,7 @@ Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look
 - Zahlen im Sprechtext anders als im Bild (gerundet, andere Einheit). Beim Nachrechnen Bild und Text gegeneinander lesen.
 - Fachbegriffe aus dem Lehrbuch statt aus dem Kurs: Beschriftungen und Sprechtext nehmen die Begriffe der Musterlösung und des Kapitels (z. B. „Saldo“ für den Betrag auf der kleineren Seite, „debit/credit balance“ für die Art), nicht eine fremde Notation wie „Balance c/d“. Vor dem Storyboard die Begriffe aus Lösung, Kapitel und Folien heraussuchen und gegen Bild und Text lesen.
 - Rendern ohne Freigabe, weil „nur ein Test“: auch ein 15-Sekunden-Test kostet rund 4 Credits.
-- Letzte Bewegung zu knapp am Szenenende: Spricht die Stimme schneller als geplant, kommt sie erst, wenn die nächste Szene schon beginnt (im Portfolio-Video war das dritte Mini-Diagramm nur 1,5 s zu sehen). `studio.py` warnt.
+- Letzte Bewegung zu knapp am Szenenende: Spricht die Stimme schneller als geplant, kommt sie erst, wenn die nächste Szene schon beginnt (im Portfolio-Video war das dritte Mini-Diagramm nur 1,5 s zu sehen, in BUA1 08c wurde bei 1,0 s Abstand eine Bewegung abgeschnitten). `studio.py` warnt jetzt unter 1,5 s Abstand; diese Warnung ernst nehmen.
+- Gast-Avatar mitten im Video ohne KI-Hinweis: `finish.py` ohne `--plan` sieht nur Intro und Outro.
+- Zu früh gerendert: Solange `get_asset_batch` nicht alle Einträge als `completed` meldet, antwortet `create_video_from_studio` mit 400 „asset not found“.
 - Video ohne KI-Kennzeichnung veröffentlicht: `finish.py` vor dem Hochladen.
