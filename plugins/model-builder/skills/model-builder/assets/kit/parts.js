@@ -62,7 +62,7 @@ K.label = function (g, part, pos) {
 // label that is always visible (station names, values on the model); returns the div
 K.tag = function (parent, text, pos, cls = 'plbl') {
   const d = document.createElement('div'); d.className = cls; d.innerHTML = text;
-  const o = new CSS2DObject(d); o.position.set(...pos); parent.add(o); (K.tags = K.tags || []).push(o); return d;
+  const o = new CSS2DObject(d); o.position.set(...pos); parent.add(o); return d;
 };
 K.fadeLabels = function (e) {
   const lo = K.smooth(0.45, 0.85, e);

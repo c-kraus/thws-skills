@@ -163,14 +163,36 @@ def noise_band(n, f0, f1, q=1.2):
     return out
 
 
-def sfx(kind, ev, notes, ctr):
-    """mono effect, peak about 1"""
-    if kind in ("pop", "land"):
-        f = hz(notes[ctr[0] % len(notes)] + (12 if kind == "land" else 0)); ctr[0] += 1
-        n = int(0.45 * SR); t = np.arange(n) / SR
-        x = (np.sin(2 * np.pi * f * t) + 0.25 * np.sin(4 * np.pi * f * t)) * env_exp(n, 0.11)
-        x[:240] += rng.standard_normal(240) * 0.15 * np.linspace(1, 0, 240)
-        return x * (0.8 if kind == "pop" else 0.9)
+def tone(f, n, tau, partials=((1, 1.0), (2, 0.25))):
+    t = np.arange(n) / SR
+    return sum(a * np.sin(2 * np.pi * f * r * t) for r, a in partials) * env_exp(n, tau)
+
+
+def glide(f0, f1, d):
+    """soft tonal sweep with air: the signal running through the net (up = forward, down = backward)"""
+    n = int(d * SR); t = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** (t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + 0.3 * np.sin(2 * ph)
+    air = noise_band(n, f0 * 2, f1 * 2, 2.0); air /= np.abs(air).max() + 1e-9
+    e = np.sin(np.linspace(0, np.pi, n)) ** 1.5
+    return (0.6 * x + 0.35 * air) * e
+
+
+def sfx(kind, ev, root):
+    """mono effect, peak about 1. Fixed pitches: the same event always sounds the same."""
+    if kind == "pop":                                                  # a new formula line
+        return tone(hz(root + 24), int(0.4 * SR), 0.1) * 0.8
+    if kind == "land":                                                 # a number arrives in the formula
+        return tone(hz(root + 31), int(0.4 * SR), 0.09) * 0.75
+    if kind == "result":                                               # an orange result: fifth, then octave
+        a = tone(hz(root + 31), int(0.6 * SR), 0.12); b = tone(hz(root + 36), int(0.9 * SR), 0.25)
+        x = np.zeros(int(0.12 * SR) + len(b)); x[:len(a)] += a * 0.7; x[int(0.12 * SR):] += b * 0.8
+        return x
+    if kind in ("forward", "backward"):
+        d = float(np.clip(ev.get("dur", 0.9), 0.5, 2.0))
+        lo, hi = hz(root + 12), hz(root + 24)
+        return glide(lo, hi, d) * 0.7 if kind == "forward" else glide(hi * 0.94, lo * 0.94, d) * 0.7
     if kind == "tick":
         n = int(0.06 * SR); t = np.arange(n) / SR
         return (np.sin(2 * np.pi * 2350 * t) * env_exp(n, 0.012) + 0.3 * rng.standard_normal(n) * env_exp(n, 0.004)) * 0.45
@@ -182,9 +204,9 @@ def sfx(kind, ev, notes, ctr):
         return x / (np.abs(x).max() + 1e-9) * e * lvl
     if kind in ("chapter", "hit", "title"):
         n = int(2.2 * SR); t = np.arange(n) / SR
-        f = hz(notes[0] - 24)
+        f = hz(root - 12)
         boom = np.sin(2 * np.pi * f * t * (1 + 0.3 * np.exp(-t / 0.05))) * env_exp(n, 0.5, 0.01)
-        bell = sum(a * np.sin(2 * np.pi * hz(notes[0] + 12) * r * t) * env_exp(n, tau)
+        bell = sum(a * np.sin(2 * np.pi * hz(root + 24) * r * t) * env_exp(n, tau)
                    for a, r, tau in ((0.5, 1, 1.1), (0.2, 2.76, 0.5), (0.1, 5.4, 0.25)))
         x = 0.7 * boom + 0.5 * bell
         if kind == "title":
@@ -261,11 +283,15 @@ def main():
         fade = np.minimum(1, np.arange(n) / (2.0 * SR)) * np.minimum(1, (n - np.arange(n)) / (4.0 * SR))
         mix += m * (v_rms * db(a.music_db) * duck * fade)[:, None]
     if not a.no_sfx:
-        notes = [KEYS[a.key] + 24 + s for s in (0, 3, 5, 7, 10)]
-        fx = np.zeros((n, 2)); ctr = [0]
-        level = {"tick": -6, "pop": 0, "land": 0, "move": -2, "swish": -2, "chapter": 0, "hit": 0, "title": 0}
+        root = KEYS[a.key]
+        fx = np.zeros((n, 2))
+        level = {"tick": -8, "pop": -2, "land": 0, "result": 0, "forward": -3, "backward": -3, "move": -4, "swish": -3,
+                 "chapter": 0, "hit": 0, "title": 0}
+        # one sound per moment: a click right next to a stronger cue is dropped
+        strong = [c["at"] for c in cues if c["kind"] in ("pop", "land", "result", "chapter", "forward", "backward")]
+        cues = [c for c in cues if c["kind"] != "tick" or all(abs(c["at"] - t) > 0.4 for t in strong)]
         for c in cues:
-            x = sfx(c["kind"], c, notes, ctr)
+            x = sfx(c["kind"], c, root)
             if c["kind"] == "title":
                 start = int((c["at"] - 1.2) * SR)
             else:

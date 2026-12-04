@@ -65,7 +65,19 @@ f += R_`\cdot ` + K.slot('sp', n2(EX.sp));
 
 ## Ton
 
-Der Film selbst bleibt stumm, die Stimme kommt aus HeyGen. Nach `finish.py` legt `sound.py` des video-builder ein leises Musikbett und Effekte darunter: weiches Rauschen bei Kamerafahrten, ein kurzer Ton bei jeder neuen Formelzeile, ein Klick bei geänderten Werten, ein tiefer Schlag mit Glocke beim Kapitelwechsel. Die Marken liefert `window.filmEvents()` aus denselben Funktionen, die das Bild machen; deshalb sitzen sie auf dem Frame, auch wenn die Stimme schneller sprach als geplant. Fehlt eine Marke an einer wichtigen Stelle, sie mit `sfx` in der Einstellung ergänzen, statt den Effektpegel anzuheben.
+Der Film selbst bleibt stumm, die Stimme kommt aus HeyGen. Nach `finish.py` legt `sound.py` des video-builder ein leises Musikbett und Effekte darunter. Die Regel dahinter: **Der Ton folgt dem Auge.** Er klingt nur dort, wo im Bild etwas passiert, auf das man gerade schaut, und dasselbe Ereignis klingt immer gleich.
+
+| Ereignis | Ton | Quelle |
+|---|---|---|
+| Kamerafahrt | weiches Rauschen, Länge wie die Fahrt | automatisch |
+| neue Formelzeile | kurzer Ton, immer dieselbe Höhe | automatisch |
+| oranges Ergebnis | zwei Töne aufwärts (Quinte, Oktave) | automatisch |
+| Zahl landet in der Formel | heller kurzer Ton | `fly` |
+| Signal läuft vorwärts / Fehler läuft rückwärts | steigender / fallender Gleitton | `sfx` der Einstellung |
+| Folge kleiner Ereignisse (neun Fragezeichen) | leiser Klick je Ereignis | `sfx` |
+| Kapitelwechsel, Titel | tiefer Schlag mit Glocke | automatisch |
+
+Schilder im Modell klingen nicht von selbst. Im ersten Backprop-Versuch klickte es bei jedem kleinen Schild („Eingang“, „b₁ = 0“), während der Signalfluss stumm blieb; das wirkte willkürlich. Deshalb trägt man die Bewegungen, die die Geschichte tragen, mit `sfx` in der Einstellung ein, mit denselben Stichwörtern wie die Bewegung selbst.
 
 ## Verdeckte Teile: Röntgenblick
 

@@ -123,8 +123,8 @@ Die Zeit steht, solange die Explosionsansicht offen ist.
 Siehe [regie.md](regie.md). Kurz: `shots:[{name, dur?, t(u,g), ex(u), cam(u,t), ap, settle, title, chip, lower, panel, chart, fov, fly, sfx}]`, `film:{clock(g), chart}`, `panel(t, shotName)`, `K.cue(name, wort)`, `K.shotStart(name)`.
 
 - `fly:[{id, from, at, delay, dur}]`: Zahl fliegt aus dem Modell in die Formel. `id` nennt die Stelle `K.slot(id, …)` im Panel, `from` ist ein Punkt `[x,y,z]`, ein Object3D (z. B. das CSS2DObject eines Schilds), ein DOM-Element oder eine Funktion `(mt) => …`, `at` ein Stichwort, `['wort', n]` oder ein u. Die Stelle bleibt leer, bis die Zahl ankommt (Standard 0,7 s), dann leuchtet sie kurz orange nach.
-- `sfx:[[at, 'pop' | 'tick' | 'hit' | 'swish'], …]`: zusätzliche Tonmarken, falls die automatische Erkennung eine wichtige Stelle nicht sieht.
-- `window.filmEvents()` liefert die Tonmarken des ganzen Films aus einem Trockenlauf ohne Zeichnen: Kamerafahrten (`move` mit Dauer und Tempo), neue Panelzeilen (`pop`), geänderte Werte in Panel oder Schildern (`tick`), Flüge (`swish`, `land`), Kapitelwechsel (`chapter`), Titel. `sound.py` im video-builder legt Musik und Effekte darauf. Schilder zählen nur, wenn sie mit `K.tag` angelegt sind.
+- `sfx:[[at, art, verzögerung, dauer], …]`: Tonmarken für das, dem das Auge im Modell folgt: `forward` und `backward` (ein Signal läuft durch, steigender bzw. fallender Ton), `tick` (Folge kleiner Ereignisse), `pop`, `result`, `hit`, `swish`. `at` wie bei `fly`, Verzögerung und Dauer in Sekunden.
+- `window.filmEvents()` liefert die Tonmarken des ganzen Films aus einem Trockenlauf ohne Zeichnen: Kamerafahrten (`move` mit Dauer und Tempo), neue Panelzeilen (`pop`, mit orangem Ergebnis `result`), geänderte Werte in einer Panelzeile (`tick`), Flüge (`swish`, `land`), Kapitelwechsel (`chapter`), Titel und die `sfx` der Einstellungen. Schilder im Modell klingen nicht von selbst: Die meisten sind klein, das Auge ist woanders. `sound.py` im video-builder legt Musik und Effekte darauf.
 
 ## Asset (parts.js)
 

@@ -13,11 +13,13 @@
 //   title:true, chip:k | 'auto', lower:true, panel:true, chart:true,   // overlays
 //   fly:[{ id:'h1', from:[x,y,z] | Object3D | element | (mt) => one of these, at:'word' | ['word', n] | u, delay:0, dur:0.7 }],
 //                                             // a number flies from the model into the formula slot K.slot(id, ...) of the panel
-//   sfx:[[at, 'pop' | 'tick' | 'hit' | 'swish'], ...],   // extra sound cues (at as in fly)
+//   sfx:[[at, kind, delay, dur], ...],         // sound cues for what the eye follows in the model (at as in fly, delay in s):
+//                                             // 'forward' / 'backward' (signal runs through), 'tick', 'pop', 'result', 'hit', 'swish'
 // }
 // u runs 0..1 over the shot. K.cue(name, 'word') gives the u at which the voice says that word.
-// window.filmEvents() lists the sound cues of the whole film (camera moves, new formula lines, changing values,
-// flights, chapters); video-builder/scripts/sound.py lays music and effects on them.
+// window.filmEvents() lists the sound cues of the whole film: camera moves, new formula lines (a line with an orange
+// result: 'result'), values changing in a line, flights, chapters, title, and the shots' own sfx. Labels in the model
+// make no sound by themselves (most are small; the eye is elsewhere). video-builder/scripts/sound.py plays them.
 
 K.WPS = { de:2.3, en:2.8 };                                          // words per second of the cloned voice
 const words = s => (s || '').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean);
@@ -118,7 +120,6 @@ K.film = function (M) {
   window.filmEvents = function (fps = 10) {
     K.dry = true;
     const ev = [], add = (s, t, kind, x = {}) => ev.push({ s, name:shots[s].name, t:Math.round(t * 100) / 100, kind, ...x });
-    const vis = o => { let v = o.visible; o.traverseAncestors(a => { if (!a.visible) v = false; }); return v; };
     let chip = null, prev = null;                                   // prev carries over: a line kept across a cut is not new
     shots.forEach((S, s) => {
       let move = null; const last = {};
@@ -129,19 +130,19 @@ K.film = function (M) {
         window.render(s, t);
         const cam = K.camera.position.clone(), tg = K.controls.target.clone();
         const ph = S.panel ? M.panel(K.lastMt, S.name) : '', lines = ph ? fPanel.children.length : 0, html = ph || '';
-        const tags = (K.tags || []).filter(vis).map(o => o.element.textContent).join('|');
         if (prev) {
           if (i > 0) {
             const v = (cam.distanceTo(prev.cam) + tg.distanceTo(prev.tg)) * fps / Math.max(0.5, cam.distanceTo(tg));
             if (v > 0.04 && !move) move = { t0:prev.t, peak:v };
             if (move) move.peak = Math.max(move.peak, v);
             if (v <= 0.04 && move) { add(s, move.t0, 'move', { dur:Math.round((t - move.t0) * 100) / 100, peak:Math.round(move.peak * 100) / 100 }); move = null; }
-            if (lines > prev.lines) once(t, 'pop');                       // no cues on the cut itself
-            else if (html !== prev.html && prev.html && html && !prev.panelMoving) once(t, 'tick');
-            else if (tags !== prev.tags && !prev.tagMoving) once(t, 'tick');
+            const fresh = lines > prev.lines ? [...fPanel.children].slice(prev.lines).map(c => c.outerHTML).join('') : '';
+            const hot = h => /ff6a00|class="[^"]*\bhot\b/.test(h);
+            if (lines > prev.lines) once(t, hot(fresh) ? 'result' : 'pop');   // no cues on the cut itself
+            else if (html !== prev.html && prev.html && html && !prev.panelMoving) once(t, hot(html) && !hot(prev.html) ? 'result' : 'tick');
           }
         }
-        prev = { t, cam, tg, lines, html, tags, panelMoving:prev && html !== prev.html && prev.html !== '', tagMoving:prev && tags !== prev.tags };
+        prev = { t, cam, tg, lines, html, panelMoving:prev && html !== prev.html && prev.html !== '' };
       }
       if (move) add(s, move.t0, 'move', { dur:Math.round((S.dur - move.t0) * 100) / 100, peak:Math.round(move.peak * 100) / 100 });
       if (S.title) add(s, 0.4, 'title');
@@ -149,7 +150,7 @@ K.film = function (M) {
       if (k !== null && k !== chip) add(s, 0.1, 'chapter');
       chip = k ?? chip;
       for (const f of flights(S)) { add(s, f.t0, 'swish', { dur:f.t1 - f.t0 }); add(s, f.t1, 'land'); }
-      for (const [a, kind] of S.sfx || []) add(s, atU(S, a) * S.dur, kind);
+      for (const [a, kind, d = 0, dur] of S.sfx || []) add(s, atU(S, a) * S.dur + d, kind, dur ? { dur } : {});
     });
     K.dry = false; window.render(0, 0);
     return ev.sort((a, b) => a.s - b.s || a.t - b.t);
