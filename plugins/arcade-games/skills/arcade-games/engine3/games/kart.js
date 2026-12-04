@@ -110,7 +110,7 @@ function setupScene() {
     '.qp .qa span.cur{border-color:var(--o);box-shadow:0 0 0 2px var(--o),0 0 18px rgba(255,106,0,.45);transform:translateY(2px) scale(1.03)}' +
     '.qp .qa span.ok{background:var(--good);border-color:var(--good);color:#04130a}.qp .qa span.no{background:var(--bad);border-color:var(--bad);color:#fff}';
   document.head.appendChild(st);
-  qp = document.createElement('div'); qp.className = 'ui qp'; qp.id = 'qp'; qp.hidden = true; $('stage').appendChild(qp);
+  qp = document.createElement('div'); qp.className = 'ui qp'; qp.id = 'qp'; qp.hidden = true; $('stage').appendChild(qp); dockPanel(qp);
   resetBoard();                                           // kart on the grid behind the title screen
 }
 

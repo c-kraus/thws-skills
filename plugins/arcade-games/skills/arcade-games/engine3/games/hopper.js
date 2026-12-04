@@ -77,7 +77,8 @@ function buildRiver() {
     r.bridge.visible = false; riverObj.add(r.bridge);
   });
 }
-function showQ() { const q = rows[Math.min(cur, rows.length - 1)]; qp.innerHTML = '<div class="qt" style="margin:0">' + esc(q.prompt) + '</div>'; qp.hidden = run.state !== 'play'; }
+function showQ() { const q = rows[Math.min(cur, rows.length - 1)]; const small = isNarrow();      // on a phone the signs on the logs are too small to read: the three answers stand under the question, in the order of the logs
+  qp.innerHTML = '<div class="qt"' + (small ? '' : ' style="margin:0"') + '>' + esc(q.prompt) + '</div>' + (small ? '<div class="qa">' + q.logs.slice().sort((a, b) => a.k - b.k).map(l => '<span>' + esc(l.o.label) + '</span>').join('') + '</div>' : ''); qp.hidden = run.state !== 'play'; }
 
 function resetBoard() { buildCrossings(); ci = 0; endT = 0; loadCrossing(); if (qp) qp.hidden = true; }
 function startGame() { resetRun(); run.state = 'play'; buildCrossings(); ci = 0; endT = 0; loadCrossing(); }

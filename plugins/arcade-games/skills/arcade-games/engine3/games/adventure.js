@@ -37,14 +37,14 @@ function setupScene() {
   if (S.rims) S.rims.visible = false;
   const st = document.createElement('style'); st.textContent =
     '.tag{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:11px;line-height:1;padding:4px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);white-space:nowrap}' +
-    '.tag{pointer-events:auto;cursor:pointer;transition:background .12s,color .12s}.tag.p{border-color:var(--o)}.tag.cur{background:var(--o);border-color:var(--o);color:#1a0d00}.tag.new::after{content:" 💬"}.tag.lock::after{content:" 🔒"}' +
+    '.tag{pointer-events:auto;cursor:pointer;transition:background .12s,color .12s}@media (pointer:coarse){.tag{padding:7px 10px;font-size:12px}}.tag.p{border-color:var(--o)}.tag.cur{background:var(--o);border-color:var(--o);color:#1a0d00}.tag.new::after{content:" 💬"}.tag.lock::after{content:" 🔒"}' +
     '#adv .qt small{display:block;font-size:.72em;opacity:.75;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}#adv .qa span{cursor:pointer}#adv .qa span.no{opacity:.5}' +
     '#adv .inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}' +
     '#adv .inv b{letter-spacing:.08em;text-transform:uppercase;font-size:11px;opacity:.75}#adv .inv span{border:1px solid var(--line);border-radius:999px;padding:4px 9px;cursor:pointer;font-weight:700}#adv .inv i{opacity:.6}';
   document.head.appendChild(st);
   me = S.makeBot(); me.scale.setScalar(0.6); S.scene.add(me);
   tagBox = document.createElement('div'); $('fx').appendChild(tagBox);
-  qp = qPanel(); qp.id = 'adv'; $('stage').insertAdjacentElement('afterend', qp); qp.style.cssText = 'position:static;margin-top:10px';      // talk panel below the scene, as in classic adventures
+  qp = qPanel(true); qp.id = 'adv';      // talk panel below the scene, as in classic adventures
   qp.addEventListener('click', e => {
     const o = e.target.closest('[data-i]'), it = e.target.closest('[data-item]');
     if (o && dlg && run.state === 'play') choose(+o.dataset.i);
@@ -122,7 +122,7 @@ function enterRoom(id, from) {
 function panel() {
   const goal = (story.goals || []).find(g => !flags[g.until]);
   let h;
-  if (dlg) h = '<div class="qt"><small>' + esc(dlg.who) + '</small>' + esc(dlg.text) + '</div><div class="qa"' + (dlg.opts.length !== 3 || $('stage').clientWidth < 560 ? ' style="grid-template-columns:repeat(' + ($('stage').clientWidth < 560 ? 1 : Math.min(dlg.opts.length, 2)) + ',1fr)"' : '') + '>' +
+  if (dlg) h = '<div class="qt"><small>' + esc(dlg.who) + '</small>' + esc(dlg.text) + '</div><div class="qa"' + (dlg.opts.length !== 3 || isNarrow() ? ' style="grid-template-columns:repeat(' + (isNarrow() ? 1 : Math.min(dlg.opts.length, 2)) + ',1fr)"' : '') + '>' +
     dlg.opts.map((o, i) => '<span data-i="' + i + '" class="' + (o.tried ? 'no' : i === dlg.sel ? 'cur' : '') + '">' + esc(o.label) + '</span>').join('') + '</div>';
   else h = '<div class="qt" style="margin:0"><small>' + esc(room.name) + '</small>' + esc(G('idle')) + '</div>';
   qp.innerHTML = h + '<div class="inv">' + (story.intro && !dlg ? '<span data-brief="1">' + esc(G('brief')) + '</span>' : '') + (goal && !dlg ? '<span data-tip="1">' + esc(G('tip')) + '</span>' : '') + '<b>' + esc(G('inv')) + '</b>' + (inv.length ? inv.map(id => '<span data-item="' + esc(id) + '">' + esc((item(id).icon || '📄') + ' ' + item(id).name) + '</span>').join('') : '<i>' + esc(G('noInv')) + '</i>') + '</div>';

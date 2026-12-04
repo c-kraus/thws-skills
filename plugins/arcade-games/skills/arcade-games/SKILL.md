@@ -98,6 +98,13 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 6. **Game feel for every outcome.** Right: burst + ring + `+points` popup + sound. Wrong: red tint, shake (`S.shake`), red edge flash (`S.flash('bad')`), `−1 ♥` popup. Removal: `S.shatter` (tiles that bounce on the floor) or a tween into the target. Something always moves (grid drift, engine trail, bobbing), but slowly.
 7. **Feedback text stays the teaching part.** The explanation goes into `#msg` under the stage after every move and into the review list at the end. Effects never replace it.
 
+## Phones (checked 12/2026 in an emulated iPhone, portrait 390 px)
+
+- The stage is only about 370 x 280 px there. Whatever must be read does not stand on the stage: `dockPanel()` in `core.js` moves every question panel under the stage below 560 px (`qPanel()` does it by itself, `qPanel(true)` keeps it there on every screen), the legend is hidden, hopper repeats the three answers under the question, invaders repeats the statement in front of the ship. A new type follows the same rule: 3D text on cards or signs is decoration on a phone, the readable copy stands in a panel.
+- Landscape on a phone is too low for stage and controls; the page shows a hint to hold the phone upright instead of a broken layout.
+- Touch: pad buttons, answer chips and adventure labels work with taps. Check a new or changed type in a narrow touch context as well (Playwright `devices['iPhone 13']`, viewport 390 x 664), not only at 820 px.
+- Not covered by the emulation: real Safari, frame rate on weak phones.
+
 ## Workflow
 
 1. Read the chapter, the deck, the Moodle questions and the teaching note (verified facts). Follow "Choosing the questions": objectives, items per objective in three levels, proposal list with answers and distractors, approval by the author.

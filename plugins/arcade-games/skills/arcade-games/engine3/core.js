@@ -99,7 +99,7 @@ function hud(mid) {
   $('hLives').innerHTML = '♥'.repeat(Math.max(run.lives, 0)) + '<i>' + '♥'.repeat(Math.max(3 - run.lives, 0)) + '</i>';
 }
 /* question panel over the stage (HTML, always readable): <div class="qt">question</div><div class="qa"><span>answer</span> x3</div>; chip classes cur | ok | no */
-function qPanel() {
+function qPanel(below) {
   if (!$('qpStyle')) { const st = document.createElement('style'); st.id = 'qpStyle'; st.textContent =
     '.qp{left:12px;right:12px;top:52px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}' +
     '.qp[hidden]{display:none}.qp .qt{font-weight:800;font-size:clamp(14px,2.5vw,18px);line-height:1.3;margin-bottom:8px}' +
@@ -107,7 +107,13 @@ function qPanel() {
     '.qp .qa span.cur{border-color:var(--o);box-shadow:0 0 0 2px var(--o),0 0 18px rgba(255,106,0,.45);transform:translateY(2px) scale(1.03)}' +
     '.qp .qa span.ok{background:var(--good);border-color:var(--good);color:#04130a}.qp .qa span.no{background:var(--bad);border-color:var(--bad);color:#fff}';
     document.head.appendChild(st); }
-  const q = document.createElement('div'); q.className = 'ui qp'; q.hidden = true; $('stage').appendChild(q); return q;
+  const q = document.createElement('div'); q.className = 'ui qp'; q.hidden = true; $('stage').appendChild(q); return dockPanel(q, below);
+}
+/* phones: a panel over the small stage covers the game, so below 560 px it moves under the stage (always = true: on every screen) */
+const isNarrow = () => $('stage').clientWidth < 560;
+function dockPanel(q, always) {
+  const st = $('stage'), place = () => { const under = always || isNarrow(); if (under === (q.parentNode === st)) { if (under) { st.insertAdjacentElement('afterend', q); q.style.position = 'static'; q.style.marginTop = '10px'; } else { st.appendChild(q); q.style.position = ''; q.style.marginTop = ''; } } };
+  new ResizeObserver(place).observe(st); place(); return q;
 }
 function banner(t) { const b = $('banner'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 

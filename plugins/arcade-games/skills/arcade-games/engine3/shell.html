@@ -117,6 +117,12 @@
   @keyframes banner { 0% { opacity:0; transform:scale(1.6); letter-spacing:.4em; } 18% { opacity:1; transform:scale(1); letter-spacing:.08em; }
                       75% { opacity:1; } 100% { opacity:0; transform:translateY(-20px); } }
   @keyframes flash { from { opacity:1; } to { opacity:0; } }
+  /* phones: no legend over the small stage (the rules say the same); landscape is too low for stage + controls */
+  @media (max-width: 600px) { .legend { display:none; } .qp .qt small { font-size:11px !important; } }
+  @media (orientation: landscape) and (max-height: 480px) {
+    body::before { content:'↻  Bitte das Handy hochkant halten\A Please hold your phone upright'; white-space:pre; position:fixed; inset:0; z-index:99; display:grid; place-items:center;
+                   text-align:center; font-weight:800; font-size:18px; line-height:1.8; color:#fff; background:#0b0a1c; }
+  }
   @media (prefers-reduced-motion: reduce) { .ov, .pop, #banner.show { animation-duration:.01s; } }
 </style>
 </head>

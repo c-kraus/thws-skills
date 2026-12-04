@@ -3,17 +3,17 @@
    Board logic is the v2 logic (units of the 640 x 480 board); draw() syncs the 3D objects. */
 const GT = {
   en: { rules: '<ul class="rules"><li>Statement cards fly towards your ship.</li><li><b>Shoot the FALSE ones</b> before they reach the shield line.</li><li><b>Let the TRUE ones pass.</b> Shooting a true statement costs a life.</li><li>3 waves, 6 statements each (3 true, 3 false), 3 lives.</li><li>Keys: ← → move, SPACE fires. On a phone use the buttons.</li></ul>',
-        wave:'WAVE', shoot:'Shoot false', pass:'let true pass', start:'Shoot the false statements. Let the true ones pass.',
+        noTarget:'No statement in front of the ship.', wave:'WAVE', shoot:'Shoot false', pass:'let true pass', start:'Shoot the false statements. Let the true ones pass.',
         shotTrue:'That statement was TRUE. ', hit:'Hit! ', passed:'Let through correctly. ', leaked:'A FALSE statement got through. ',
         winSub:'All 3 waves cleared. Bonus: 100 per life left.', loseSub: n => 'Wave ' + n + ' of 3', life:'−1 ♥' },
   de: { rules: '<ul class="rules"><li>Aussagekarten fliegen auf dein Schiff zu.</li><li><b>Schieß die FALSCHEN ab</b>, bevor sie die Schutzlinie erreichen.</li><li><b>Lass die RICHTIGEN durch.</b> Eine richtige Aussage abzuschießen kostet ein Leben.</li><li>3 Wellen mit je 6 Aussagen (3 richtig, 3 falsch), 3 Leben.</li><li>Tasten: ← → bewegen, LEERTASTE schießt. Am Handy die Knöpfe nutzen.</li></ul>',
-        wave:'WELLE', shoot:'Falsch abschießen', pass:'richtig durchlassen', start:'Schieß die falschen Aussagen ab. Lass die richtigen durch.',
+        noTarget:'Keine Aussage vor dem Schiff.', wave:'WELLE', shoot:'Falsch abschießen', pass:'richtig durchlassen', start:'Schieß die falschen Aussagen ab. Lass die richtigen durch.',
         shotTrue:'Diese Aussage war RICHTIG. ', hit:'Treffer! ', passed:'Richtig durchgelassen. ', leaked:'Eine FALSCHE Aussage ist durchgekommen. ',
         winSub:'Alle 3 Wellen geschafft. Bonus: 100 pro übriges Leben.', loseSub: n => 'Welle ' + n + ' von 3', life:'−1 ♥' },
 };
 const LANES = 3, CARD_W = 190, SHIP_Y = 430, LINE_Y = SHIP_Y - 26, TOP_Y = 52, TS = 12.5;
 let ship, bullets, cards, queue, wave, spawnT, cooldown, waves;
-let shipObj, shieldObj, bulletObjs = [], laneObjs = [];
+let shipObj, shieldObj, bulletObjs = [], laneObjs = [], tp, tpKey = null;
 
 function legend() { return '<span class="a">' + esc(G('shoot')) + '</span><span class="sep">◆</span><span class="b">' + esc(G('pass')) + '</span>'; }
 
@@ -47,6 +47,13 @@ function setupScene() {
   }
 }
 const laneX = i => 18 + i * (CARD_W + 12);
+/* phones: the statement on a card is too small to read, so the card in front of the ship is repeated in a panel under the stage */
+function targetPanel() {
+  if (!tp) { tp = qPanel(true); tp.style.textAlign = 'left'; }
+  const show = run.state === 'play' && isNarrow(); tp.hidden = !show; if (!show) return;
+  const lane = clamp(Math.floor((ship.x - 18) / (CARD_W + 12)), 0, LANES - 1), c = cards.filter(c => !c.dead && c.lane === lane).sort((a, b) => b.y - a.y)[0], key = c ? c.txt : '';
+  if (key !== tpKey) { tpKey = key; tp.innerHTML = '<div class="qt" style="margin:0;min-height:3.9em;font-weight:700">' + (c ? esc(c.txt) : '<span style="opacity:.5">' + esc(G('noTarget')) + '</span>') + '</div>'; }
+}
 
 function pickWaves() {
   const all = D().statements, t = shuffle(all.filter(s => s[1])).slice(0, 9), f = shuffle(all.filter(s => !s[1])).slice(0, 9), out = [];
@@ -123,6 +130,7 @@ function update(dt) {
 
 const _v = new THREE.Vector3();
 function draw(dt) {
+  if (ship) targetPanel();
   const t = performance.now() / 1000;
   // ship: position, roll into the turn, bob, engine flicker and trail
   if (ship) {

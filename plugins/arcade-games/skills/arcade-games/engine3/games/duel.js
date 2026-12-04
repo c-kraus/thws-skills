@@ -77,9 +77,6 @@ function showQ(mark) {
   qp.innerHTML = '<div class="qt"><small style="display:block;font-size:.72em;opacity:.75;letter-spacing:.08em;text-transform:uppercase">' + esc(opps[oi].name) + ' ' + esc(G('says')) + '</small>' + esc(row.prompt) + '</div><div class="qa">' +
     order.map((c, i) => '<span data-i="' + i + '" style="cursor:pointer' + (c.tried ? ';opacity:.45' : '') + '" class="' + (mark && c.o.ok ? 'ok' : c.tried ? 'no' : i === sel && phase === 'fly' ? 'cur' : '') + '">' + esc(c.o.label) + '</span>').join('') + '</div>';
   qp.hidden = run.state !== 'play';
-  // narrow screens: the panel would cover the figures, so it moves below the stage
-  const st = $('stage'), narrow = st.clientWidth < 560;
-  if (narrow !== (qp.parentNode !== st)) { if (narrow) { st.insertAdjacentElement('afterend', qp); qp.style.cssText = 'pointer-events:auto;position:static;margin-top:10px'; } else { st.appendChild(qp); qp.style.cssText = 'pointer-events:auto'; } }
 }
 function move(d) { for (let n = 0; n < 3; n++) { sel = (sel + d + 3) % 3; if (!order[sel].tried) break; } showQ(); }
 function answer(i) {
