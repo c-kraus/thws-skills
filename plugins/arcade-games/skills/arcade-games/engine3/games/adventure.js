@@ -15,16 +15,17 @@
    Board coordinates: x 40..600, y 60 (back wall) .. 440 (front). Props stand at the back wall (y ~ 70), people in the room (y 180..380).
    Wrong replies cost trust (the three hearts); a person who is through gives one heart back. */
 const GT = {
-  en: { rules: '<ul class="rules"><li>Tap on things and people: the robot walks there, looks, takes or talks.</li><li>In a talk, pick your reply. A weak reply costs <b>trust</b> (♥) and shows the rule.</li><li>Clues you find appear below the scene. Some people only move when you show the right clue.</li><li>Keys: arrows walk, space acts. In talks ← → choose, ↑ confirms.</li></ul>',
+  en: { rules: '<ul class="rules"><li>Tap on things and people: the robot walks there, looks, takes or talks.</li><li>In a talk, pick your reply. A weak reply costs <b>trust</b> (♥) and shows the rule.</li><li>Clues you find appear below the scene. Some people only move when you show the right clue.</li><li>Keys: arrows walk, space or Enter acts on the thing with the orange label. In talks: arrows choose, space or Enter confirms, or press 1 to 3.</li></ul>',
         fire:'OK', next:'Continue ▸', inv:'Clues', noInv:'none yet', goal:'Goal', found:'Found: ', right:'Right! ', wrong:'Weak reply. ', wrongItem:'That does not prove it. ', trust:'+1 ♥ trust',
-        loseSub:'Nobody wants to talk to you any more.', life:'−1 ♥', tap:'tap to walk, look, talk', talk:'in talks: ◀ ▶ choose · ▲ confirm', you:'You' },
-  de: { rules: '<ul class="rules"><li>Tippe auf Dinge und Figuren: Der Roboter geht hin, sieht nach, nimmt mit oder redet.</li><li>Im Gespräch wählst du deine Antwort. Eine schwache Antwort kostet <b>Vertrauen</b> (♥) und zeigt die Regel.</li><li>Gefundene Hinweise stehen unter der Szene. Manche Figuren bewegen sich erst, wenn du den richtigen Hinweis vorlegst.</li><li>Tasten: Pfeile gehen, Leertaste handelt. Im Gespräch ← → wählen, ↑ bestätigen.</li></ul>',
+        loseSub:'Nobody wants to talk to you any more.', life:'−1 ♥', tap:'tap a label or the floor', talk:'OK acts on the orange label', you:'You', idle:'Look around and talk to people.', tip:'💡 Hint', far:'Nothing in reach. Walk up to something first.' },
+  de: { rules: '<ul class="rules"><li>Tippe auf Dinge und Figuren: Der Roboter geht hin, sieht nach, nimmt mit oder redet.</li><li>Im Gespräch wählst du deine Antwort. Eine schwache Antwort kostet <b>Vertrauen</b> (♥) und zeigt die Regel.</li><li>Gefundene Hinweise stehen unter der Szene. Manche Figuren bewegen sich erst, wenn du den richtigen Hinweis vorlegst.</li><li>Tasten: Pfeile gehen, Leertaste oder Enter handelt mit dem orange markierten Ding. Im Gespräch: Pfeile wählen, Leertaste oder Enter bestätigt, oder 1 bis 3 drücken.</li></ul>',
         fire:'OK', next:'Weiter ▸', inv:'Hinweise', noInv:'noch keine', goal:'Ziel', found:'Gefunden: ', right:'Richtig! ', wrong:'Schwache Antwort. ', wrongItem:'Das belegt es nicht. ', trust:'+1 ♥ Vertrauen',
-        loseSub:'Mit dir will niemand mehr reden.', life:'−1 ♥', tap:'tippen: gehen, ansehen, reden', talk:'im Gespräch: ◀ ▶ wählen · ▲ bestätigen', you:'Du' },
+        loseSub:'Mit dir will niemand mehr reden.', life:'−1 ♥', tap:'Schild oder Boden antippen', talk:'OK handelt mit dem orangen Schild', you:'Du', idle:'Sieh dich um und rede mit den Leuten.', tip:'💡 Tipp', far:'Nichts in Reichweite. Geh erst zu etwas hin.' },
 };
-const SPEED = 250, X0 = 40, X1 = 600, Y0 = 150, Y1 = 440;
+const SPEED = 300, X0 = 40, X1 = 600, Y0 = 132, Y1 = 440, PR = 16, REACH = 26;
+const RAD = { desk: 60, printer: 42, plant: 28, coffee: 46, table: 56, server: 46, box: 42, shelf: 54 };      // furniture is solid: circle radius in board units
 const TINT = S => S.NEON ? ['#141a4a', '#2a1642', '#0d2b33', '#33200f'] : ['#dfe6f1', '#efe6de', '#dfece6', '#f1e9d6'];
-let story, room, roomG, hs, me, pl, flags, inv, prog, dlg, qp, tagBox, seen, wait, goHs, speaker;
+let story, room, roomG, hs, me, pl, flags, inv, prog, dlg, qp, tagBox, seen, wait, goHs, speaker, focus;
 const _ray = new THREE.Raycaster(), _v = new THREE.Vector3(), _plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 function legend() { return '<span class="a">' + esc(G('tap')) + '</span><span class="sep">◆</span><span class="b">' + esc(G('talk')) + '</span>'; }
@@ -36,7 +37,7 @@ function setupScene() {
   if (S.rims) S.rims.visible = false;
   const st = document.createElement('style'); st.textContent =
     '.tag{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:11px;line-height:1;padding:4px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);white-space:nowrap}' +
-    '.tag.p{border-color:var(--o)}.tag.new::after{content:" 💬"}.tag.lock::after{content:" 🔒"}' +
+    '.tag{pointer-events:auto;cursor:pointer;transition:background .12s,color .12s}.tag.p{border-color:var(--o)}.tag.cur{background:var(--o);border-color:var(--o);color:#1a0d00}.tag.new::after{content:" 💬"}.tag.lock::after{content:" 🔒"}' +
     '#adv .qt small{display:block;font-size:.72em;opacity:.75;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}#adv .qa span{cursor:pointer}#adv .qa span.no{opacity:.5}' +
     '#adv .inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}' +
     '#adv .inv b{letter-spacing:.08em;text-transform:uppercase;font-size:11px;opacity:.75}#adv .inv span{border:1px solid var(--line);border-radius:999px;padding:4px 9px;cursor:pointer;font-weight:700}#adv .inv i{opacity:.6}';
@@ -48,14 +49,29 @@ function setupScene() {
     const o = e.target.closest('[data-i]'), it = e.target.closest('[data-item]');
     if (o && dlg && run.state === 'play') choose(+o.dataset.i);
     else if (it) setMsg('info', item(it.dataset.item).name + ': ' + item(it.dataset.item).look);
+    else if (e.target.closest('[data-tip]')) { const g = (story.goals || []).find(g => !flags[g.until]); if (g) setMsg('info', G('goal') + ': ' + g.text); }
   });
+  addEventListener('keydown', e => {
+    if (run.state !== 'play' || !$('overlay').hidden) return;
+    if (e.key === 'Enter') { e.preventDefault(); press('fire'); }
+    else if (dlg && e.key >= '1' && e.key <= '4') choose(+e.key - 1);
+  });
+  addEventListener('keyup', e => { if (e.key === 'Enter') release('fire'); });
   $('stage').addEventListener('pointerdown', e => {
     if (run.state !== 'play' || dlg || wait || e.target.closest('.hud, #overlay, button')) return;
+    const tg = e.target.closest('.tag'); if (tg) { const h = hs.find(x => x.tag === tg); if (h) return go(h); }
+    const st = $('stage').getBoundingClientRect(), px = e.clientX - st.left, py = e.clientY - st.top;
+    // generous picking: the nearest thing within 46 px of the tap (figure or its middle), so small objects are easy to hit
+    let best = null, bd = 46;
+    for (const h of hs) { const p = S.toScreen(S.at(h.x, h.y, h.top * 0.5, _v)), d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = h; } }
+    if (best) return go(best);
     const r = S.renderer.domElement.getBoundingClientRect();
     _ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), S.camera);
-    const hit = _ray.intersectObjects(hs.map(h => h.obj), true)[0];
-    if (hit) { let o = hit.object; while (o && !o.userData.hs) o = o.parent; if (o) return go(o.userData.hs); }
-    if (_ray.ray.intersectPlane(_plane, _v)) { goHs = null; pl.tx = clamp(_v.x / S.K + W / 2, X0, X1); pl.ty = clamp(_v.z / S.K + H / 2, Y0, Y1); }
+    if (_ray.ray.intersectPlane(_plane, _v)) {
+      goHs = null; let tx = clamp(_v.x / S.K + W / 2, X0, X1), ty = clamp(_v.z / S.K + H / 2, Y0, Y1);
+      for (const h of hs) if (h.r) { const dx = tx - h.x, dy = ty - h.y, d = Math.hypot(dx, dy) || 1, m = h.r + PR + 2; if (d < m) { tx = h.x + dx / d * m; ty = h.y + (dy / d) * m; } }      // a tap on furniture goes to its edge
+      pl.tx = clamp(tx, X0, X1); pl.ty = clamp(ty, Y0, Y1); pl.stuck = 0; S.ring(S.at(pl.tx, pl.ty, 0.05), 'accent', 0.35);
+    }
   });
   resetBoard();
 }
@@ -91,13 +107,13 @@ function buildRoom() {
   for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, d), wallM); sw.position.set(sx * (w / 2 - 0.06), 0.25, 0); sw.receiveShadow = true; roomG.add(sw); }
   const strip = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.03, 0.02), S.glow('accent')); strip.position.set(0, 1.52, zb + 0.07); roomG.add(strip);
   const tag = (h, cls) => { h.tag = document.createElement('div'); h.tag.className = 'tag ' + cls; h.tag.textContent = h.d.name; tagBox.appendChild(h.tag); };
-  for (const p of room.props || []) { const o = prop(p.kind); o.position.copy(S.at(p.x, p.y)); roomG.add(o); const h = { d: p, obj: o, x: p.x, y: p.y, top: p.kind === 'door' ? 1.2 : p.kind === 'server' ? 1.5 : p.kind === 'shelf' || p.kind === 'board' ? 1.45 : 1.05 }; o.userData.hs = h; hs.push(h); tag(h, ''); }
-  for (const p of room.people || []) { const o = S.dress(S.makeBot(), p.color || '#7a4dff', p.hat); o.scale.setScalar(0.6); o.position.copy(S.at(p.x, p.y)); roomG.add(o); const h = { d: p, obj: o, x: p.x, y: p.y, top: 1.0, person: true }; o.userData.hs = h; hs.push(h); tag(h, 'p'); }
+  for (const p of room.props || []) { const o = prop(p.kind); o.position.copy(S.at(p.x, p.y)); roomG.add(o); const h = { d: p, obj: o, x: p.x, y: p.y, top: p.kind === 'door' ? 1.2 : p.kind === 'server' ? 1.5 : p.kind === 'shelf' || p.kind === 'board' ? 1.45 : 1.05, r: RAD[p.kind] || 0 }; o.userData.hs = h; hs.push(h); tag(h, ''); }
+  for (const p of room.people || []) { const o = S.dress(S.makeBot(), p.color || '#7a4dff', p.hat); o.scale.setScalar(0.6); o.position.copy(S.at(p.x, p.y)); roomG.add(o); const h = { d: p, obj: o, x: p.x, y: p.y, top: 1.0, person: true, r: 30 }; o.userData.hs = h; hs.push(h); tag(h, 'p'); }
 }
 function enterRoom(id, from) {
   room = story.rooms.find(r => r.id === id) || story.rooms[0]; buildRoom();
   const door = from && hs.find(h => h.d.to === from);
-  pl = { x: door ? door.x : W / 2, y: door ? Math.max(door.y + 80, Y0) : 330, tx: null, ty: null, face: 0, walk: 0 };
+  pl = { x: door ? door.x : W / 2, y: door ? Math.max(door.y + 80, Y0) : 350, tx: null, ty: null, face: door ? 0 : Math.PI, walk: 0, stuck: 0 }; collide(); focus = null;
   goHs = null; hud(room.name); if (run.state === 'play' && !seen[id]) { seen[id] = 1; banner(room.name); } panel();
 }
 
@@ -105,10 +121,10 @@ function enterRoom(id, from) {
 function panel() {
   const goal = (story.goals || []).find(g => !flags[g.until]);
   let h;
-  if (dlg) h = '<div class="qt"><small>' + esc(dlg.who) + '</small>' + esc(dlg.text) + '</div><div class="qa"' + (dlg.opts.length < 3 || $('stage').clientWidth < 560 ? ' style="grid-template-columns:repeat(' + ($('stage').clientWidth < 560 ? 1 : dlg.opts.length) + ',1fr)"' : '') + '>' +
+  if (dlg) h = '<div class="qt"><small>' + esc(dlg.who) + '</small>' + esc(dlg.text) + '</div><div class="qa"' + (dlg.opts.length !== 3 || $('stage').clientWidth < 560 ? ' style="grid-template-columns:repeat(' + ($('stage').clientWidth < 560 ? 1 : Math.min(dlg.opts.length, 2)) + ',1fr)"' : '') + '>' +
     dlg.opts.map((o, i) => '<span data-i="' + i + '" class="' + (o.tried ? 'no' : i === dlg.sel ? 'cur' : '') + '">' + esc(o.label) + '</span>').join('') + '</div>';
-  else h = '<div class="qt" style="margin:0"><small>' + esc(room.name) + (goal ? ' · ' + esc(G('goal')) : '') + '</small>' + esc(goal ? goal.text : '') + '</div>';
-  qp.innerHTML = h + '<div class="inv"><b>' + esc(G('inv')) + '</b>' + (inv.length ? inv.map(id => '<span data-item="' + esc(id) + '">' + esc((item(id).icon || '📄') + ' ' + item(id).name) + '</span>').join('') : '<i>' + esc(G('noInv')) + '</i>') + '</div>';
+  else h = '<div class="qt" style="margin:0"><small>' + esc(room.name) + '</small>' + esc(G('idle')) + '</div>';
+  qp.innerHTML = h + '<div class="inv">' + (goal && !dlg ? '<span data-tip="1">' + esc(G('tip')) + '</span>' : '') + '<b>' + esc(G('inv')) + '</b>' + (inv.length ? inv.map(id => '<span data-item="' + esc(id) + '">' + esc((item(id).icon || '📄') + ' ' + item(id).name) + '</span>').join('') : '<i>' + esc(G('noInv')) + '</i>') + '</div>';
   qp.hidden = run.state !== 'play';
 }
 function say(who, text, next) { dlg = { who, text, sel: 0, opts: [{ label: G('next'), ok: true, fn: next }] }; panel(); }
@@ -146,7 +162,7 @@ function talk(h) {
   }
   if (s.needs) {
     if (!has(s.needs)) return say(p.name, s.ask, close);
-    const ids = shuffle([s.needs, ...shuffle(inv.filter(x => x !== s.needs)).slice(0, 2)]);
+    const ids = shuffle([s.needs, ...shuffle(inv.filter(x => x !== s.needs)).slice(0, 3)]);      // up to four clues: with only three the choice is too easy
     dlg = { who: p.name, text: s.prompt, sel: 0, opts: ids.map(id => ({ label: (item(id).icon || '📄') + ' ' + item(id).name, ok: id === s.needs, item: true, fn: me2 => id === s.needs ? solved(h, s, s.why) : fail(h, s.prompt + ' → ' + item(id).name, s.why, me2) })) };
     return panel();
   }
@@ -160,30 +176,49 @@ function use(h) {
   if (p.gives && !has(p.gives)) { give(p.gives); setMsg('good', G('found') + item(p.gives).name + '. ' + item(p.gives).look); } else setMsg('info', p.name + ': ' + (p.look || ''));
   panel();
 }
-function go(h) { goHs = h; const side = h.person ? (pl.x < h.x ? -62 : 62) : 0; pl.tx = clamp(h.x + side, X0, X1); pl.ty = clamp(h.y + (h.person ? 14 : 85), Y0, Y1); }
+function go(h) { goHs = h; pl.stuck = 0; pl.tx = h.x; pl.ty = h.r ? h.y : Math.max(h.y + 62, Y0); if (inReach(h)) { pl.tx = null; use(h); } }
+const reachD = h => h.r ? Math.hypot(h.x - pl.x, h.y - pl.y) - h.r - PR : Math.hypot(h.x - pl.x, Math.max(h.y + 62, Y0) - pl.y) - 4;
+const inReach = h => reachD(h) < REACH;
+function collide() {
+  let hit = null;
+  for (const h of hs) if (h.r) { let dx = pl.x - h.x, dy = pl.y - h.y, d = Math.hypot(dx, dy); const m = h.r + PR; if (d < m) { if (d < 0.01) { dx = 0; dy = 1; d = 1; } pl.x = h.x + dx / d * m; pl.y = h.y + dy / d * m; hit = h; } }
+  pl.x = clamp(pl.x, X0, X1); pl.y = clamp(pl.y, Y0, Y1); return hit;
+}
 
 function resetBoard() { story = D().story; flags = {}; inv = []; prog = {}; seen = {}; dlg = null; wait = null; speaker = null; enterRoom(story.start); if (qp) qp.hidden = true; }
 function startGame() { resetRun(); run.state = 'play'; resetBoard(); seen[room.id] = 1; banner(room.name); setMsg('info', story.intro || ''); panel(); }
 
 function update(dt) {
   if (wait) { wait.t -= dt; if (wait.t <= 0) { const f = wait.fn; wait = null; f(); } return; }
-  if (dlg) { if (took('left')) moveSel(-1); if (took('right')) moveSel(1); if (took('up') || took('fire')) choose(dlg.sel); pl.moving = false; return; }
-  const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-  if (kx || ky) { goHs = null; pl.tx = clamp(pl.x + kx * 30, X0, X1); pl.ty = clamp(pl.y + ky * 30, Y0, Y1); }
-  if (took('fire')) { const near = hs.map(h => ({ h, d: Math.hypot(h.x - pl.x, (h.y - pl.y) * 0.8) })).sort((a, b) => a.d - b.d)[0]; if (near && near.d < 150) go(near.h); }
+  if (dlg) { if (took('left') || took('up')) moveSel(-1); if (took('right') || took('down')) moveSel(1); if (took('fire')) choose(dlg.sel); pl.moving = false; return; }
+  const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0), v = SPEED * speedF() * dt;
   pl.moving = false;
-  if (pl.tx != null) {
-    const dx = pl.tx - pl.x, dy = pl.ty - pl.y, dist = Math.hypot(dx, dy), stepLen = SPEED * speedF() * dt;
-    if (dist <= stepLen + 1) { pl.x = pl.tx; pl.y = pl.ty; pl.tx = null; if (goHs) { const h = goHs; pl.face = Math.atan2(h.x - pl.x, h.y - pl.y); use(h); } }
-    else { pl.x += dx / dist * stepLen; pl.y += dy / dist * stepLen; pl.face = Math.atan2(dx, dy); pl.moving = true; }
+  if (kx || ky) {                                   // keys move directly and stop at once: no target, no drift
+    const n = Math.hypot(kx, ky); goHs = null; pl.tx = null; pl.x += kx / n * v; pl.y += ky / n * v; pl.face = Math.atan2(kx, ky); pl.moving = true; collide();
+  } else if (pl.tx != null) {
+    if (goHs && inReach(goHs)) { const h = goHs; pl.tx = null; pl.face = Math.atan2(h.x - pl.x, h.y - pl.y); use(h); }
+    else {
+      const dx = pl.tx - pl.x, dy = pl.ty - pl.y, dist = Math.hypot(dx, dy);
+      if (dist <= v + 1) { pl.x = pl.tx; pl.y = pl.ty; pl.tx = null; collide(); if (goHs) { const h = goHs; if (inReach(h)) { pl.face = Math.atan2(h.x - pl.x, h.y - pl.y); use(h); } else goHs = null; } }
+      else {
+        const ox = pl.x, oy = pl.y; pl.x += dx / dist * v; pl.y += dy / dist * v;
+        const hit = collide();
+        if (hit && hit !== goHs) { const nx = pl.x - hit.x, ny = pl.y - hit.y, nn = Math.hypot(nx, ny) || 1, side = (nx * dy - ny * dx) > 0 ? 1 : -1; pl.x += -ny / nn * side * v * 0.9; pl.y += nx / nn * side * v * 0.9; collide(); }      // walk around furniture instead of pressing into it
+        const moved = Math.hypot(pl.x - ox, pl.y - oy); pl.face = Math.atan2(pl.x - ox, pl.y - oy); pl.moving = moved > v * 0.2;
+        pl.stuck = moved < v * 0.3 ? pl.stuck + dt : 0; if (pl.stuck > 0.5) { pl.tx = null; goHs = null; }
+      }
+    }
   }
+  // the thing in reach gets the orange label; OK / space / Enter acts on it
+  focus = null; let fd = REACH + 10; for (const h of hs) { const d = reachD(h); if (d < fd) { fd = d; focus = h; } }
+  if (took('fire')) { if (focus) { pl.face = Math.atan2(focus.x - pl.x, focus.y - pl.y); use(focus); } else setMsg('info', G('far')); }
 }
 
 function draw(dt) {
   if (!room || !pl) return;
   const t = performance.now() / 1000, u = me.userData, play = run.state === 'play';
   me.position.copy(S.at(pl.x, pl.y, 0.035 + (pl.moving ? Math.abs(Math.sin(t * 12)) * 0.03 : 0)));
-  let d = pl.face - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, (dt || 0.016) * 12);
+  let d = pl.face - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, (dt || 0.016) * 20);
   pl.walk += dt * (pl.moving ? 14 : 0); const sw = pl.moving ? Math.sin(pl.walk) * 0.8 : 0;
   u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw; u.arms[0].rotation.x = -sw * 0.7; u.arms[1].rotation.x = sw * 0.7;
   for (const h of hs) {
@@ -199,11 +234,11 @@ function draw(dt) {
       if (h.d.to) { const locked = h.d.needs && !flags[h.d.needs]; h.obj.userData.lamp.material = h.obj.userData.lampM[locked ? 1 : 0]; h.tag.classList.toggle('lock', !!locked); }
       if (h.d.gives && !has(h.d.gives)) h.obj.position.y = Math.abs(Math.sin(t * 3 + h.x)) * 0.015;
     }
-    const p = S.toScreen(S.at(h.x, h.y, h.top, _v)); h.tag.style.left = p.x + 'px'; h.tag.style.top = p.y + 'px'; h.tag.style.display = play ? '' : 'none';
+    const p = S.toScreen(S.at(h.x, h.y, h.top, _v)); h.tag.style.left = p.x + 'px'; h.tag.style.top = p.y + 'px'; h.tag.style.display = play ? '' : 'none'; h.tag.classList.toggle('cur', focus === h && !dlg);
   }
   if (!play) qp.hidden = true;
 }
 function testState() {
   return { get busy() { return !!wait; }, get dlg() { return dlg && dlg.opts.map(o => ({ ok: o.ok, tried: !!o.tried })); }, choose,
-    hotspots: () => hs.map(h => h.d.id), act: id => { const h = hs.find(x => x.d.id === id); if (h) { pl.x = h.x; pl.y = clamp(h.y + 85, Y0, Y1); use(h); } }, get room() { return room.id; }, get flags() { return flags; }, go: id => go(hs.find(x => x.d.id === id)) };
+    hotspots: () => hs.map(h => h.d.id), act: id => { const h = hs.find(x => x.d.id === id); if (h) { pl.x = h.x; pl.y = h.y + 90; collide(); use(h); } }, get pl() { return pl; }, get focus() { return focus && focus.d.id; }, screen: id => { const h = hs.find(x => x.d.id === id); return S.toScreen(S.at(h.x, h.y, h.top * 0.5)); }, get room() { return room.id; }, get flags() { return flags; }, go: id => go(hs.find(x => x.d.id === id)) };
 }
