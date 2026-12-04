@@ -11,7 +11,7 @@ Mini-games that test a chapter's key ideas. One game = one self-contained `.html
 
 - **Where:** subfolder `Spiele/` in the course repo, one file per game, named `NN_<topic>_<type>.html` (e.g. `Spiele/04_deontologie_invaders.html`). Sources (data files) in `Spiele/_src/NN_<topic>.data.js`. **Do not embed games into chapters or slides** and do not add them to a book project. They are optional extras ("Gimmick") that the user packs into the e-learning course by hand.
 - The first three BUA1 games (chapters 1–3, English only, engine v1) sit in `BUA1/Widgets/kapitel-0N/` and are embedded; leave them as they are.
-- **Content:** only from verified course material (chapter text, deck, Moodle questions, teaching notes). Each item has a one-sentence explanation in both languages. No invented facts; facts that are only partly verified do not go into a game. German and English items must correspond one-to-one (same order and structure); write each language naturally.
+- **Content:** only from verified course material (chapter text, deck, Moodle questions, teaching notes), chosen from the learning objectives and approved by the author as a list before anything is built (see "Choosing the questions"). Each item has a one-sentence explanation in both languages. No invented facts; facts that are only partly verified do not go into a game. German and English items must correspond one-to-one (same order and structure); write each language naturally.
 - **Quality:** no time pressure beyond slow, readable movement; slow mode and pause; keyboard plus on-screen buttons; sound off by default; high score only in `localStorage` (wrapped in try/catch); `prefers-reduced-motion` turns off shake and flash and thins out particles.
 - **Look:** two looks in every file, switchable by the player (🎨 button, remembered) or `?look=neon|studio`. `--look` sets the default. Neon = dark arcade stage with bloom, for self-study; Studio = light THWS look (white, greys, one orange), for projection in class and print-like screenshots.
 - **Size:** about 780 KB per game (three.js is inlined). Fine for Moodle and Git; say so if the user asks about size.
@@ -66,6 +66,23 @@ const DATA = { en: { title, subtitle, keys, ...content }, de: { title, subtitle,
 | Find the appropriate degree between too little and too much | meter |
 | End of course | invaders with statements from all chapters ("Boss Level") |
 
+## Choosing the questions (before any data file is written)
+
+The first games asked for too much detail knowledge and for names ("Who wrote …?"). The author's rule since 12/2026: questions come from the learning objectives, mix difficulty levels, and are proposed as a list before the game is built.
+
+1. **Start from the learning objectives.** Read the chapter's objectives: the `Lernziele` callout at the top of the chapter and the numbered course-wide objectives in `_curriculum.md` that belong to it. If there are none, write down two to four objectives you read out of the chapter and have the author confirm them first.
+2. **Every item serves one objective.** Note the objective per item. An item that fits none is dropped, however nice the fact. Every objective of the chapter gets items, roughly in proportion to its weight. The verb of the objective sets the level: an objective that says "anwenden" or "beurteilen" needs items in which something is applied or judged, not items about the term.
+3. **No detail knowledge, no name-dropping.** Not allowed unless an objective asks for exactly that: who said or wrote something, years, book titles, counts ("how many principles …"), wording of a definition, examples that only appear in a side remark. Test: can the item be answered by remembering a name or a keyword, without having understood the idea? Then turn it into a small case ("A firm does X. Which principle is violated?") or drop it. Names may appear in an item when the idea is the thing asked for.
+4. **Mix three levels** and mark each item:
+   - **L1 understand** (about 30 %): tell a concept from its neighbour, pick the right paraphrase.
+   - **L2 apply** (about 40 %): a short situation from engineering or business practice, which concept, rule or step fits.
+   - **L3 analyse and judge** (about 30 %): which objection hits a position, where a theory reaches its limit, which of two plausible readings is right and why.
+   Order the game from easy to hard where the mechanic keeps the order (rounds, rows); otherwise spread the levels.
+5. **Distractors are typical mistakes.** Each wrong option is a misconception students really hold or a neighbouring concept from the same chapter, in the same form and about the same length as the right answer. No joke options, no option that is wrong for a formal reason, no "all of the above". The `why` of a distractor says what is wrong with it.
+6. **Propose the list to the author and wait.** In German, as a table in the chat (as a Markdown file next to the data file only if the author asks): number, objective, level, question, right answer, distractors, explanation, place in the material. Under it a coverage line per objective (items per level) and the candidates you dropped with the reason in a few words. Build the data file and the game only after the author has approved or corrected the list; translate into English after the approval.
+
+This also applies when an existing game is rebuilt with a new engine and the author has asked for better questions: go through the old items with rule 2 and 3 first and say which ones fall out.
+
 ## How v3 looks good (rules for building and porting)
 
 These come from the model-builder kit and from what went wrong in the first v3 builds.
@@ -80,7 +97,7 @@ These come from the model-builder kit and from what went wrong in the first v3 b
 
 ## Workflow
 
-1. Read the chapter, the deck, the Moodle questions and the teaching note (verified facts); pick unambiguous items. Every item gets an explanation that teaches.
+1. Read the chapter, the deck, the Moodle questions and the teaching note (verified facts). Follow "Choosing the questions": objectives, items per objective in three levels, proposal list with answers and distractors, approval by the author.
 2. Write the data file with both languages, build into `Spiele/` (v3 if the type is ported, else v2).
 3. Test (v3):
    ```bash
