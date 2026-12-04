@@ -16,7 +16,7 @@ const X_ME = -2.25, X_FOE = 2.25, POD = 0.34, SC = 1.15;
 const FOE_COL = ['#7a4dff', '#12b5a6', '#e0468a', '#3d7bff', '#c9a227'];
 let opps, oi, qi, row, order, sel, orb, phase, wait, wait0, pending;
 let me, foe, foeBody, hats, beamMe, beamFoe, core, mats, qp, freeze = 0, tick = 0;
-const anim = { throwT: 0, stag: 0, ko: 0, enter: 0, hurt: 0, cam: 0, camSide: 0, surge: 0, landed: true };
+const anim = { throwT: 0, stag: 0, ko: 0, enter: 0, hurt: 0, cam: 0, camT: 0, camSide: 0, surge: 0, landed: true, fight: 0, grow: 0 };
 const HB = POD + 0.92, EM = 0.5, CX0 = 0.9, CXK = 2.4;      // beam height, emitter offset, clash point x = CX0 - u * CXK
 const clashX = u => clamp(CX0 - u * CXK, X_ME + EM + 0.15, X_FOE - EM - 0.15);
 
@@ -69,8 +69,7 @@ function nextClaim() {
 }
 function throwOrb() {
   const len = row.prompt.length + order.reduce((a, c) => a + c.o.label.length, 0);
-  orb = { u: 0, T: 9 + len * 0.055 }; phase = 'fly'; anim.throwT = 1; anim.surge = 0; tick = 0; beep(140, .5, 'sawtooth', .05, 420); noise(.3, .1, 1800); S.shake(0.25);
-  S.burst(new THREE.Vector3(clashX(0), HB, 0), 'bullet', 40, { speed: 4 });
+  orb = { u: 0, T: 9 + len * 0.055 }; phase = 'fly'; anim.throwT = 1; anim.surge = 0; anim.grow = 0; tick = 0; beep(140, .5, 'sawtooth', .05, 420); noise(.3, .08, 1800);
   if (order[sel].tried) move(1);
   showQ();
 }
@@ -93,8 +92,8 @@ function answer(i) {
 const boom = (p, role, big) => { S.burst(p, role, big ? 140 : 80, { speed: big ? 6 : 4.5 }); S.burst(p, 'bullet', big ? 60 : 30, { speed: big ? 8 : 6, size: 0.07 }); S.ring(p, role, big ? 3.2 : 2); if (big) S.ring(p, 'bullet', 4.5); };
 
 function hitFoe() {
-  const pts = award(100), p = new THREE.Vector3(X_FOE - 0.2, HB, 0), last = qi + 1 >= opps[oi].rows.length; anim.stag = 1; anim.cam = 1; anim.camSide = 1; freeze = last ? 0.16 : 0.08;
-  boom(p, 'good', last); S.shake(last ? 1 : 0.6); S.flash('good'); sfx.boom();
+  const pts = award(100), p = new THREE.Vector3(X_FOE - 0.2, HB, 0), last = qi + 1 >= opps[oi].rows.length; anim.stag = 1; anim.camT = 1; anim.camSide = 1; freeze = last ? 0.14 : 0.06;
+  boom(p, 'good', last); S.shake(last ? 0.6 : 0.3); S.flash('good'); sfx.boom();
   if (run.streak >= 3) S.popup(G('combo') + ' ×' + run.streak, new THREE.Vector3(0, HB + 1.1, 0), 'hot');
   S.popup('+' + pts, p.clone().setY(p.y + 0.5), run.streak > 2 ? 'hot' : 'good');
   setTimeout(() => S.popup(G('ouch')[Math.floor(Math.random() * G('ouch').length)], new THREE.Vector3(X_FOE, POD + 2.0, 0), 'bad'), 250);
@@ -104,10 +103,10 @@ function hitFoe() {
   else { phase = 'pause'; wait = { t: 0.9, fn: nextClaim }; }
 }
 function hitMe(c) {
-  const right = row.options.find(o => o.ok), p = new THREE.Vector3(X_ME + 0.2, HB, 0); anim.hurt = 1; anim.cam = 1; anim.camSide = -1; freeze = 0.08;
+  const right = row.options.find(o => o.ok), p = new THREE.Vector3(X_ME + 0.2, HB, 0); anim.hurt = 1; anim.camT = 1; anim.camSide = -1; freeze = 0.06;
   if (c) { c.tried = true; penalize(row.prompt + ' → ' + c.o.label, c.o.why); setMsg('bad', G('wrong') + c.o.label + ': ' + c.o.why); }
   else { penalize(row.prompt, G('late') + right.label + '. ' + right.why); setMsg('bad', G('late') + right.label + '. ' + right.why); }
-  boom(p, 'bad'); S.shake(0.8); S.flash('bad'); sfx.boom(); S.popup(G('life'), p.clone().setY(p.y + 0.6), 'bad');
+  boom(p, 'bad'); S.shake(0.4); S.flash('bad'); sfx.boom(); S.popup(G('life'), p.clone().setY(p.y + 0.6), 'bad');
   S.popup(G('taunt')[Math.floor(Math.random() * G('taunt').length)], new THREE.Vector3(X_FOE, POD + 2.0, 0), 'hot');
   showQ(); phase = 'pause';
   if (run.lives <= 0) wait = { t: 1.0, fn: () => endRun(false, G('loseSub')(opps[oi].name)) };
@@ -136,38 +135,40 @@ function draw(dt) {
   if (!me) return;
   const t = performance.now() / 1000, a = anim, mu = me.userData, fu = foe.userData, live = freeze > 0 ? 0 : dt;
   a.throwT = Math.max(0, a.throwT - live * 2.2); a.stag = Math.max(0, a.stag - live * 1.5); a.hurt = Math.max(0, a.hurt - live * 1.15); a.enter = Math.max(0, a.enter - live * 1.6);
-  a.cam = Math.max(0, a.cam - dt * 2.2); a.surge = Math.max(0, a.surge - live * 2.5);
+  a.camT = Math.max(0, a.camT - dt * 2.4); a.cam = damp(a.cam, a.camT, 14, dt || 0.016); a.surge = Math.max(0, a.surge - live * 2.5);      // the camera eases into the punch instead of jumping
   if (a.ko) a.ko = Math.min(1, a.ko + live * (a.ko < 0.12 ? 0.35 : 1.3));                 // short slow motion, then the opponent is gone
   const fight = phase === 'fly' || phase === 'back' || phase === 'slam', u = orb ? orb.u : 0, strain = fight ? clamp(u, 0, 1) : 0;
+  a.fight = damp(a.fight, fight ? 1 : 0, 9, dt || 0.016); a.grow = fight ? Math.min(1, a.grow + live * 3.5) : 0;      // poses blend in and out, the beams grow out of the hands
+  const F = a.fight, idle = Math.sin(t * 2.2) * 0.1;
   // camera: leans towards the side under pressure, punches in on every impact
-  const cs = a.cam * a.cam; const side = a.camSide > 0 ? 0.9 : -0.3; S.camHome.set(side * cs - strain * 0.3, 2.0 - cs * 0.25, 8.6 - cs * (a.camSide > 0 ? 1.5 : 0.6)); S.camLook.set(side * cs - strain * 0.2, 1.75 - cs * 0.2, 0);
+  const cs = a.cam * a.cam; const side = a.camSide > 0 ? 0.5 : -0.2; S.camHome.set(side * cs - strain * 0.25 * F, 2.0 - cs * 0.12, 8.6 - cs * (a.camSide > 0 ? 0.9 : 0.4)); S.camLook.set(side * cs - strain * 0.18 * F, 1.75 - cs * 0.1, 0);
   // me: braces against the beam, is thrown on the back by a hit, gets up again
-  const fall = Math.sin(Math.PI * Math.min(1, a.hurt * 1.15)), jit = fight ? Math.sin(t * 47) * 0.012 * (0.4 + strain) : 0;
+  const fall = Math.sin(Math.PI * Math.min(1, a.hurt * 1.15)), jit = Math.sin(t * 19) * 0.004 * F * strain;      // only a slight tremble close to the end
   me.position.set(X_ME - fall * 0.3 + jit, POD + Math.abs(Math.sin(t * 2.2)) * 0.02 + fall * 0.12, 0);
-  me.rotation.y = damp(me.rotation.y, fight ? 1.35 : 0.95, 10, dt || 0.016); me.rotation.z = fall * 1.25 + (fight ? strain * 0.16 : 0);
-  mu.arms[0].rotation.x = mu.arms[1].rotation.x = fight ? -1.5 + Math.sin(t * 31) * 0.05 : fall ? -2.6 * fall : Math.sin(t * 2.2) * 0.1;
-  mu.head.rotation.y = fight ? 0 : Math.sin(t * 0.7) * 0.15; mu.inner.scale.set(1, 1 - (fight ? strain * 0.06 : 0), 1);
-  mu.legs[0].rotation.x = fight ? 0.5 : 0; mu.legs[1].rotation.x = fight ? -0.4 : 0;
+  me.rotation.y = 0.95 + 0.4 * F; me.rotation.z = fall * 1.25 + F * strain * 0.16;
+  mu.arms[0].rotation.x = mu.arms[1].rotation.x = lerp(fall ? -2.6 * fall : idle, -1.5, F);
+  mu.head.rotation.y = Math.sin(t * 0.7) * 0.15 * (1 - F); mu.inner.scale.set(1, 1 - F * strain * 0.06, 1);
+  mu.legs[0].rotation.x = 0.5 * F; mu.legs[1].rotation.x = -0.4 * F;
   // opponent: drops in from above, braces, is blown back by a good reply, flies off when beaten
   const e = a.enter * a.enter, k = a.ko, back = Math.sin(Math.PI * Math.min(1, a.stag));
-  if (!a.landed && a.enter <= 0) { a.landed = true; if (run.state === 'play') { _p.set(X_FOE, POD + 0.05, 0); S.ring(_p, 'info', 2.2); S.burst(_p, 'info', 50, { speed: 3 }); S.shake(0.45); noise(.2, .14, 900); } }
-  foe.position.set(X_FOE + back * 0.45 + k * 5.5 - (fight ? jit : 0), POD + e * 7 + Math.abs(Math.sin(t * 2.2 + 1)) * 0.02 + back * 0.15 + Math.sin(Math.PI * Math.min(1, k * 1.2)) * 3.2 + k * 2.5, 0);
-  foe.rotation.y = damp(foe.rotation.y, fight ? -1.35 : -0.95, 10, dt || 0.016); foe.rotation.z = -back * 0.7 - k * 16 - (fight ? (1 - strain) * 0.08 : 0); foe.visible = k < 1;
-  fu.arms[0].rotation.x = fu.arms[1].rotation.x = k ? -2.8 : fight ? -1.5 + Math.sin(t * 29) * 0.05 : back ? -2.4 * back : -2.2 * Math.sin(Math.PI * a.throwT);
-  fu.head.rotation.y = a.stag ? a.stag * 7 : fight ? 0 : Math.sin(t * 0.9 + 2) * 0.2;
-  fu.legs[0].rotation.x = fight ? 0.5 : 0; fu.legs[1].rotation.x = fight ? -0.4 : 0;
+  if (!a.landed && a.enter <= 0) { a.landed = true; if (run.state === 'play') { _p.set(X_FOE, POD + 0.05, 0); S.ring(_p, 'info', 2.2); S.burst(_p, 'info', 50, { speed: 3 }); S.shake(0.25); noise(.2, .14, 900); } }
+  foe.position.set(X_FOE + back * 0.45 + k * 5.5 - jit, POD + e * 7 + Math.abs(Math.sin(t * 2.2 + 1)) * 0.02 + back * 0.15 + Math.sin(Math.PI * Math.min(1, k * 1.2)) * 3.2 + k * 2.5, 0);
+  foe.rotation.y = -0.95 - 0.4 * F; foe.rotation.z = -back * 0.7 - k * 16 - F * (1 - strain) * 0.08; foe.visible = k < 1;
+  fu.arms[0].rotation.x = fu.arms[1].rotation.x = k ? -2.8 : lerp(back ? -2.4 * back : idle, -1.5, F);
+  fu.head.rotation.y = a.stag ? a.stag * 7 : Math.sin(t * 0.9 + 2) * 0.2 * (1 - F);
+  fu.legs[0].rotation.x = 0.5 * F; fu.legs[1].rotation.x = -0.4 * F;
   for (const h of hats) h.position.y = 0.21 + back * 0.3;                                    // the hat hops on every hit
   if (k > 0 && k < 1 && dt) for (let i = 0; i < 3; i++) S.particles.emit(_p.copy(foe.position).setY(foe.position.y + 0.6), _c.copy(S.col(S.C[i ? 'bullet' : 'good'])), { speed: 1.5, life: 0.7, size: 0.12, grav: -2 });
   // the two beams and the clash core
   beamMe.visible = beamFoe.visible = core.visible = fight;
   if (fight) {
-    const cx = clashX(u), win = phase === 'back', lose = phase === 'slam', hot = run.streak >= 3, fl = 1 + 0.25 * Math.sin(t * 43);
+    const cx = clashX(u), win = phase === 'back', lose = phase === 'slam', hot = run.streak >= 3, g = a.grow * a.grow * (3 - 2 * a.grow), pulse = 1 + 0.08 * Math.sin(t * 11), sg = a.surge * a.surge;
+    const xm = X_ME + EM, xf = X_FOE - EM;
     beamMe.material = win ? mats.good : hot ? mats.hot : mats.me;
-    setBeam(beamMe, X_ME + EM, cx, (win ? 0.16 : 0.06 + (hot ? 0.02 : 0)) * fl * (1 + a.surge * (win ? 0.6 : 0)));
-    setBeam(beamFoe, cx, X_FOE - EM, (lose ? 0.17 : 0.07 + strain * 0.05) * (2 - fl) * (1 + a.surge * (lose ? 0.6 : 0)));
-    core.position.set(cx, HB, 0); core.scale.setScalar((0.17 + strain * 0.1 + a.surge * 0.12) * (1 + 0.2 * Math.sin(t * 37)));
-    if (dt) for (let i = 0; i < (win || lose ? 6 : 2 + Math.round(strain * 3)); i++) S.particles.emit(core.position, _c.copy(S.col(S.C[i % 2 ? (win ? 'good' : 'bad') : 'bullet'])), { speed: 2.5 + strain * 2.5, life: 0.35 + Math.random() * 0.3, size: 0.08, grav: -4 });
-    if (dt && !win && !lose && Math.random() < 0.08 + strain * 0.25) S.shake(0.06 + strain * 0.1);
+    setBeam(beamMe, xm, lerp(xm, cx, g), (0.06 + (hot ? 0.02 : 0) + (win ? 0.09 * (1 - sg * 0.4) : 0)) * pulse);
+    setBeam(beamFoe, lerp(xf, cx, g), xf, (0.07 + strain * 0.04 + (lose ? 0.09 * (1 - sg * 0.4) : 0)) * (2 - pulse));
+    core.visible = g > 0.85; core.position.set(cx, HB, 0); core.scale.setScalar((0.16 + strain * 0.08 + (win || lose ? 0.08 : 0)) * (1 + 0.1 * Math.sin(t * 13)) * Math.min(1, (g - 0.85) / 0.15));
+    if (dt && core.visible) for (let i = 0; i < (win || lose ? 5 : 1 + Math.round(strain * 3)); i++) S.particles.emit(core.position, _c.copy(S.col(S.C[i % 2 ? (win ? 'good' : 'bad') : 'bullet'])), { speed: 2 + strain * 2.5, life: 0.35 + Math.random() * 0.3, size: 0.08, grav: -4 });
   }
   if (run.state === 'end' || run.state === 'title') qp.hidden = true;
 }
