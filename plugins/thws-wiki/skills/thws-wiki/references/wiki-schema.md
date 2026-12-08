@@ -343,5 +343,6 @@ Alle `.md`-Dateien im Wiki-Ordner tragen einen `type`-Eintrag:
 | `hub` | Thema-Übersichtsseite (Dateiname = Ordnername) |
 | `quelle` | Zotero-Quellen-Übersicht (`tags: [literatur]`) |
 | `notiz` | Sonstige Notizen ohne Wiki-Status |
+| `idee` | Idee in `[VAULT-ROOT]/ideen/` (außerhalb des Wiki-Ordners, s. Skill-Referenz `ideen.md`) |
 
 Nur `type: wiki-page`-Seiten werden von Ingest/Lint-Routinen erfasst.

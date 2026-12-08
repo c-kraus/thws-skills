@@ -1,7 +1,7 @@
 {
   "name": "zotero-skill",
-  "version": "1.0.0",
-  "description": "Interact with a local Zotero 7+ library via its local HTTP API (localhost:23119) and the Zotero Web API (api.zotero.org). Use this skill whenever the user mentions Zotero, wants to search their research library, retrieve literature, find papers by topic/author/tag, fetch abstracts or metadata,…",
+  "version": "1.1.0",
+  "description": "Arbeitet mit der eigenen Zotero-Bibliothek: suchen, Metadaten und BibTeX holen, Einträge und Sammlungen anlegen (mit Dublettenprüfung), PDFs anhängen, finden und lesen, Papierkorb statt Löschen, Liste fehlender PDFs. Lesen über die lokale API, schreiben über die Web API.",
   "author": {
     "name": "Christian Kraus"
   }

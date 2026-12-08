@@ -6,7 +6,7 @@ description: |
   Trigger-Phrasen: „suche Literatur zu X", „was sind die wichtigsten Werke zu Y", „finde Paper über Z", „Forschungsstand zu X", „aktuelle Paper zu Y", „was gibt es Neues zu Z", „wer zitiert X", „einflussreichste Arbeiten zu Y", „gib mir die Grundlagenliteratur zu X", „ich bereite eine Vorlesung zu Y vor, was sollte ich lesen", „such mir Quellen für mein Kapitel über Z",
   „search literature on X", „what are the key works on Y", „find papers about Z", „state of the art in X", „recent papers on Y", „what's new in Z", „who cites X", „most influential work on Y".
   Auch auslösen bei: einem Thema + Lehr-/Recherche-Kontext, einer DOI/einem Titel mit der Bitte um verwandte oder neuere Arbeiten, oder wenn der Nutzer eine Lücke im Zotero/Wiki füllen will.
-  NICHT für: Durchsuchen der EIGENEN Zotero-Bibliothek (→ zotero-skill) oder Wiki-Abfragen (→ thws-wiki). Dieser Skill sucht EXTERN im wissenschaftlichen Web.
+  NICHT für: Durchsuchen der EIGENEN Zotero-Bibliothek (→ zotero-skill), Wiki-Abfragen (→ thws-wiki) oder das Prüfen der Aussagen eines fertigen Textes an seinen Quellen (→ beleg-check). Dieser Skill sucht EXTERN im wissenschaftlichen Web.
 ---
 
 # Literatursuche
@@ -93,8 +93,8 @@ Wenn der Nutzer auf dem Stand bleiben will („was gibt's Neues zu Y", „Entwic
 
 Nach der Trefferliste anbieten — und auf Antwort warten, bevor irgendetwas geschrieben wird:
 
-1. **Nach Zotero** (über den `zotero-skill`): Ausgewählte Werke anlegen. Vorgehen reuse aus dem zotero-skill — `POST https://api.zotero.org/users/{uid}/items` mit Creds aus `ZOTERO_API_KEY`/`ZOTERO_USER_ID`; Ziel-Collection vorher erfragen und ihren Key im Feld `collections` mitgeben. Sind die Web-API-Creds nicht gesetzt, den lokalen Connector-Pfad des zotero-skill nutzen. Itemtyp korrekt setzen (`journalArticle`, `book`, `preprint`) und DOI/arXiv-ID füllen.
-   **Volltext gehört dazu:** Direkt nach dem Anlegen für jedes Werk mit DOI/arXiv-ID den frei verfügbaren Volltext suchen (Unpaywall bzw. arXiv) und, falls vorhanden, automatisch als gespeichertes „Full Text PDF" ans Item hängen — wie Zoteros „Add Available PDF". Funktionen `unpaywall_pdf` / `attach_oa_fulltext` / `zotero_attach_pdf` siehe `references/api-cookbook.md` (Abschnitt 8). Paywalled → nur Metadaten, das ist in Ordnung; nicht künstlich versuchen, hinter eine Paywall zu kommen.
+1. **Nach Zotero** (über den `zotero-skill`): Ziel-Sammlung erfragen, die ausgewählten Werke als JSON-Datei ins Scratchpad schreiben und mit `zotero.py create datei.json --collection KEY` anlegen. Das Skript prüft vorher per DOI und Titel, ob ein Werk schon in der Bibliothek liegt, und überspringt Dubletten; die dem Nutzer nennen statt sie doppelt anzulegen. Itemtyp korrekt setzen (`journalArticle`, `book`, `preprint`) und DOI/arXiv-ID füllen. Aufruf und Zugangsdaten siehe `zotero-skill`.
+   **Volltext gehört dazu:** Direkt nach dem Anlegen für jedes Werk mit DOI/arXiv-ID den frei verfügbaren Volltext suchen (Unpaywall bzw. arXiv, Funktion `unpaywall_pdf` in `references/api-cookbook.md`, Abschnitt 8), ins Scratchpad laden und mit `zotero.py attach KEY datei.pdf` anhängen. Paywalled → nur Metadaten, nicht künstlich versuchen, hinter eine Paywall zu kommen. Am Ende mit `zotero.py missing COLLKEY` die Liste der PDFs ausgeben, die der Nutzer selbst holen muss.
 2. **Ins thws-wiki** (über den `thws-wiki`-Skill): Erst nachdem das Werk in Zotero liegt und einen Better-BibTeX-Citekey hat, den Trigger **`ingest @citekey`** anbieten. Themaordner-Mapping: **Ethik** → `wiki/Ethik/`, **Rechnungswesen/Finance** → `wiki/Rechnungswesen/`. Für **Business Intelligence** existiert noch **kein** Themaordner — hier den Nutzer auf die Wiki-Expansionsregel hinweisen (neuer Ordner ab ~2–3 absehbaren Konzepten), statt BI gewaltsam in einen bestehenden Ordner zu pressen.
 
 Reihenfolge der Kette: **Suche → (fragen) Zotero → (fragen) Wiki-Ingest.** Jeder Schritt einzeln bestätigt.

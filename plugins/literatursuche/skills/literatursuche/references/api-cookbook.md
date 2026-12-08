@@ -264,7 +264,7 @@ def zotero_attach_pdf(parent_key, pdf_bytes, filename, key=None, uid=None):
     attkey = res["success"]["0"]
     # 2) Upload-Autorisierung
     form = urllib.parse.urlencode({"md5": md5, "filename": filename, "filesize": size,
-                                   "mtime": mtime, "params": 1}).encode()
+                                   "mtime": mtime}).encode()
     _, auth = _api("POST", f"/users/{uid}/items/{attkey}/file", form,
                    {"Content-Type": "application/x-www-form-urlencoded", "If-None-Match": "*"})
     if auth.get("exists"):

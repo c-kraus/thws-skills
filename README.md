@@ -77,7 +77,8 @@ Das Skript legt für jeden Skill einen Symlink in `~/.claude/skills/` an und sch
 
 | Skill | Aufruf | Was er tut | Benötigt |
 |---|---|---|---|
-| **zotero-skill** | `/zotero-skill` | Zugriff auf die lokale Zotero-7-Bibliothek (localhost:23119) und die Zotero Web API: Quellen suchen, BibTeX exportieren, Sammlungen verwalten. | Zotero 7 läuft lokal |
+| **zotero-skill** | `/zotero-skill` | Arbeitet mit der eigenen Zotero-Bibliothek über `scripts/zotero.py`: suchen, BibTeX exportieren, Einträge und Sammlungen anlegen (mit Dublettenprüfung), PDFs anhängen, finden und lesen, Papierkorb statt Löschen, Liste fehlender PDFs. | Zotero 7 läuft lokal; zum Schreiben `ZOTERO_API_KEY` und `ZOTERO_USER_ID` in der Shell |
+| **beleg-check** | `/beleg-check` | Prüft die Aussagen eines Antrags, Papers oder Kapitels am Volltext der zitierten Quellen und schreibt eine Belegtabelle ins Projekt (Aussage, Befund, Fundstelle, Fassung, Urteil). Nutzt `zotero-skill` und `literatursuche`. | zotero-skill |
 | **notebooklm** | `/notebooklm` | Vollständiger API-Zugriff auf Google NotebookLM — Notebooks anlegen, Quellen hinzufügen, alle Artefakttypen generieren (inkl. Podcast), Formate herunterladen. Auch für Features, die die Web-UI nicht bietet. | Google-Konto |
 | **excalidraw-diagram** | `/excalidraw-diagram` | Erstellt Excalidraw-Diagramme (Workflows, Architekturen, Konzepte). Datei-Pipeline läuft über `scripts/build_diagram.py`: kompakte Spec → fertiges `.excalidraw` mit gemessenen Textmaßen, auto-dimensionierten Boxen und gebundenen Labels — ein Verifikationsrender statt Korrektur-Loop. Live-Canvas via Excalidraw-MCP weiterhin möglich. | Canvas-Server für PNG-Render |
 

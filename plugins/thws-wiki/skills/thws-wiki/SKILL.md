@@ -5,6 +5,8 @@ description: |
   Basiert auf dem Karpathy LLMWiki-Pattern. Zwei Eingangspfade: Zotero (Fachliteratur)
   und raw/-Ordner (Web-Clips, Grauliteratur, eigene Notizen). Der Agent diskutiert
   nach dem Lesen kurz die wichtigsten Takeaways, bevor er Wiki-Seiten schreibt.
+  Dazu die Ideenablage (ideen/): Gelesenes, Gehörtes und Gedankenblitze festhalten,
+  sichten, aufarbeiten und für Veranstaltungen, Vorträge und Arbeiten wiederfinden.
 
   IMMER verwenden bei:
   - "ingest @citekey" — eine Zotero-Quelle ins Wiki aufnehmen
@@ -14,8 +16,15 @@ description: |
   - "query wiki: [frage]" — Wissensbasis abfragen, Antwort mit [[Wikilinks]] synthetisieren
   - "lint wiki" — Integrität prüfen (kaputte Links, Waisen, veraltete Normen)
   - "wiki status" — Schnellübersicht: Seitenzahl, letzte Ingests, Themabereiche, Lücken
+  - "idee: [gedanke oder URL]" — eine Idee festhalten; auch bei "notier dir das", "merk dir die Idee",
+    "Gedankenblitz", "das habe ich gerade gelesen/gehört, leg das ab", "das wäre was für die Vorlesung"
+  - "ideen sichten" — Ideeneingang durchgehen; auch "was liegt bei meinen Ideen"
+  - "idee aufarbeiten: [titel]" — eine Idee im Gespräch ausarbeiten und einordnen
+  - "ideen für: [Veranstaltung/Vortrag/Thema]" — passende Ideen heraussuchen
   - Nutzer fragt "was sagt meine Literatur zu X", "welche Quellen habe ich zu Y",
     "zeig mir was im Wiki steht zu Z", "bevor ich das Kapitel schreibe: was weiß ich schon"
+  NICHT für: neue Literatur im Web suchen (→ literatursuche), Zotero-Einträge verwalten (→ zotero-skill),
+  Aussagen eines Textes an den Quellen prüfen (→ beleg-check).
 ---
 
 # THWS Wiki Skill
@@ -41,6 +50,10 @@ Technisches Schema und Seitenstruktur in `[WIKI-FOLDER]/wiki-schema.md` — dies
 | `query wiki: [frage]` | Wiki durchsuchen, Antwort mit [[Wikilinks]] synthetisieren |
 | `lint wiki` | Integritätsaudit mit Schweregrad-Klassifikation |
 | `wiki status` | Überblick ohne Schreiboperationen |
+| `idee: [gedanke/URL]` | Idee sofort in `ideen/` festhalten, ohne Rückfragen |
+| `ideen sichten` | Ideeneingang als Tabelle, dann entscheiden: aufarbeiten, liegen lassen, verwerfen |
+| `idee aufarbeiten: [titel]` | Idee im Gespräch schärfen, mit dem Bestand verbinden, Verwendung klären |
+| `ideen für: [anlass]` | Ideen zu einer Veranstaltung, einem Vortrag oder Thema heraussuchen |
 
 ---
 
@@ -374,12 +387,30 @@ Bei Ja:
 
 ---
 
+## Ideenablage
+
+Dritter Eingang neben Zotero und `raw/`: Zeitungsartikel, Webseiten, Podcasts und
+Gedankenblitze, die noch keine Quelle und kein Konzept sind. Sie liegen als einzelne Dateien in
+`[VAULT-ROOT]/ideen/` mit `type: idee` und einem Status (`eingang` → `aufbereitet` → `verwendet`,
+oder `verworfen`). Ideen sind keine Wiki-Seiten: kein Tiefenstandard, kein Index, kein Lint.
+
+Die vier Abläufe (festhalten, sichten, aufarbeiten, wiederfinden) samt Dateivorlage stehen in
+**`references/ideen.md`**. Diese Datei vor dem ersten Ideen-Befehl einer Session lesen.
+
+Das Wichtigste vorab: Festhalten geht schnell und ohne Rückfragen, in den Worten des Nutzers.
+Aufarbeiten ist ein Gespräch und endet mit einer Einordnung, wofür die Idee taugt und welche
+Belege fehlen. Wird aus einer Idee eine Wiki-Seite, dann nur über den normalen Ingest einer
+Quelle, nie direkt aus der Idee.
+
+---
+
 ## Wiki Status
 
 Ohne Schreiboperationen:
 1. `[WIKI-FOLDER]/index.md` lesen → Seitenzahl pro Themaordner zählen
 2. `[WIKI-FOLDER]/log.md` lesen → letzte 5 Ingests, letzter Lint-Lauf
 3. `[VAULT-ROOT]/raw/` scannen → unverarbeitete Dateien zählen
+4. `[VAULT-ROOT]/ideen/` scannen (falls vorhanden) → Ideen je Status zählen
 
 Ausgabe:
 ```
@@ -394,6 +425,7 @@ Themaordner:
 Letzte Ingests: @citekey1, @citekey2, raw/artikel.md
 Letzter Lint: DATUM (N Fehler, N Warnungen)
 Unverarbeitete raw/-Dateien: N
+Ideen: N im Eingang, N aufbereitet, N verwendet
 
 Empfehlung: [z.B. "lint wiki fällig" | "N Dateien in raw/ warten auf Ingest"]
 ```

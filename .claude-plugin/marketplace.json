@@ -21,6 +21,11 @@
       "description": "Erstelle ein akademisches Kurzgutachten für Bachelor- oder Masterarbeiten an der THWS (Fakultät Wirtschaftsingenieurwesen). Immer verwenden wenn: der Nutzer eine Abschlussarbeit bewerten möchte, ein Gutachten oder Kurzgutachten für eine BA/MA gefragt wird, eine Note für eine Abschlussarbeit…"
     },
     {
+      "name": "beleg-check",
+      "source": "./plugins/beleg-check",
+      "description": "Prüft die Aussagen eines Textes (Antrag, Paper, Kapitel, Vortrag) an den Volltexten seiner Quellen und schreibt eine Belegtabelle ins Projekt: was der Text behauptet, was in der Quelle steht, mit Fundstelle, Fassung und Urteil. Nutzt zotero-skill und literatursuche."
+    },
+    {
       "name": "case-builder",
       "source": "./plugins/case-builder",
       "description": "Create pedagogically rigorous business case studies following \\\"The Ultimate Case Guide\\\" (Kupp & Mueller): the Case Development Funnel combines a compelling narrative (Lead) with specific learning objectives (Need). Two modes: Kurzfall / short decision case (max. 400 words, one decision, about…"
@@ -138,7 +143,7 @@
     {
       "name": "zotero-skill",
       "source": "./plugins/zotero-skill",
-      "description": "Interact with a local Zotero 7+ library via its local HTTP API (localhost:23119) and the Zotero Web API (api.zotero.org). Use this skill whenever the user mentions Zotero, wants to search their research library, retrieve literature, find papers by topic/author/tag, fetch abstracts or metadata,…"
+      "description": "Arbeitet mit der eigenen Zotero-Bibliothek: suchen, Metadaten und BibTeX holen, Einträge und Sammlungen anlegen (mit Dublettenprüfung), PDFs anhängen, finden und lesen, Papierkorb statt Löschen, Liste fehlender PDFs. Lesen über die lokale API, schreiben über die Web API."
     }
   ]
 }

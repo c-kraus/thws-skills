@@ -1,0 +1,8 @@
+{
+  "name": "beleg-check",
+  "version": "1.0.0",
+  "description": "Prüft die Aussagen eines Textes (Antrag, Paper, Kapitel, Vortrag) an den Volltexten seiner Quellen und schreibt eine Belegtabelle ins Projekt: was der Text behauptet, was in der Quelle steht, mit Fundstelle, Fassung und Urteil. Nutzt zotero-skill und literatursuche.",
+  "author": {
+    "name": "Christian Kraus"
+  }
+}
