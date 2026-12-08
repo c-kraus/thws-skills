@@ -201,9 +201,18 @@ Themaordner aus wiki-schema.md abgleichen. Max. ~15 Seiten pro Ingest-Lauf.
 
 **Kanonisierung (eine Seite pro Begriff)**: Ein Konzept bekommt **genau eine** Seite in
 **einer** Sprache (deutsch primär; der englische/andere Fachterm steht als Synonym im ersten
-Satz und im `tags:`-Feld, **nicht** als eigene Seite). Also `Bilanz` mit „(Balance Sheet)" im
-Text — **keine** zweite Seite `Balance Sheet`. Personen/Institutionen: offizielle Vollform als
-Titel, Kürzel als Synonym (`Neue Institutionenökonomik`, nicht zusätzlich `NIÖ`).
+Satz, im `tags:`-Feld und im `aliases:`-Feld, **nicht** als eigene Seite). Also `Bilanz` mit
+„(Balance Sheet)" im Text und `aliases: ["Balance Sheet"]` — **keine** zweite Seite
+`Balance Sheet`. Personen/Institutionen: offizielle Vollform als Titel, Kürzel als Alias
+(`Neue Institutionenökonomik` mit Alias `NIÖ`). Englisch geläufige Fachbegriffe dürfen englisch
+heißen, dann ist der deutsche Name der Alias.
+
+**Aliase prüfen und setzen**: Vor dem Anlegen jeder Seite den geplanten Namen und seine
+Übersetzung gegen alle Seitennamen und alle `aliases:` im Wiki prüfen (ohne Groß-/Klein-
+schreibung; mit MCP `list_property_values` für `aliases`, sonst `grep '^aliases:'`). Treffer:
+vorhandene Seite erweitern, keine neue anlegen. Beim Verlinken das Ziel über Name oder Alias
+ermitteln und immer `[[Seitenname|Anzeigetext]]` schreiben, nie den nackten Alias. Regeln für
+zulässige Aliase stehen im Schema unter „Kanonische Benennung".
 
 **Granularität (Seite vs. Abschnitt)**: Eine eigene Seite nur, wenn der Begriff (a) eigen-
 ständige Substanz für ≥3 Kernaspekte trägt **und** (b) quellenübergreifend referenziert wird.
@@ -454,11 +463,17 @@ Seiten und Waisen aus `find_broken_links` und `find_orphaned_notes` (Filterregel
 ### Fehler (müssen behoben werden)
 - **Kaputte Wikilinks**: `[[Seite]]` ohne existierende Datei
   (Aliase nach `|` und Anker nach `#` vor dem Dateisystemcheck abschneiden)
+  Zeigt das Ziel auf einen Eintrag in `aliases:` einer vorhandenen Seite, ist die Korrektur
+  eindeutig: auf `[[Seitenname|alter Text]]` umschreiben
+- **Alias-Kollision**: ein Alias ist zugleich Seitenname oder steht auf zwei Seiten
+  (meist ein Hinweis auf eine Übersetzungs-Dublette, die zusammengeführt werden sollte)
 - **Index-Inkonsistenz**: Einträge in index.md ohne Datei, oder Dateien mit
   `type: wiki-page` die nicht in index.md stehen
 
 ### Warnungen (sollten behoben werden)
 - **Waisen-Seiten**: `type: wiki-page` ohne eingehende Links von anderen Seiten
+- **Fehlender Alias**: Konzeptseite nennt im ersten Satz einen Fremdterm oder ein Kürzel
+  („engl. *…*", „(XYZ)"), hat aber kein passendes `aliases:`
 - **Veraltete Norm-Annotationen**: `[!norm]`-Callouts auf Standards/Normen, die laut
   neueren Ingests geändert wurden, ohne dass die Seite aktualisiert wurde
 - **Fehlende Seiten**: Begriffe, die auf ≥3 Seiten per `[[Wikilink]]` referenziert

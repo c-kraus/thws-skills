@@ -1,6 +1,6 @@
 ---
 type: wiki-schema
-updated: 2026-06-17
+updated: 2026-12-08
 ---
 
 # Wiki Schema — THWS Wirtschaftsingenieurwesen
@@ -23,6 +23,7 @@ kurs: []                          # optional: Lehrveranstaltungen (z.B. "KLR", "
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 normen: []                        # optional: direkt zitierte Normen/Standards
+aliases: []                       # weitere Namen: Fremdterm, Kürzel, Schreibvariante (s. Kanonische Benennung)
 literaturstand: YYYY-MM-DD        # optional: Datum letzter vollständiger Literaturprüfung
 ---
 ```
@@ -40,9 +41,25 @@ normen:
 ## Seitentypen
 
 **Kanonische Benennung**: Pro Begriff genau eine Seite in einer Sprache (deutsch primär;
-Fremdterm als Synonym im Text + `tags:`). Keine Übersetzungs-, Kürzel- oder Klammer-Dubletten
-(`Bilanz`, nicht zusätzlich `Balance Sheet`; `Neue Institutionenökonomik`, nicht `… (NIÖ)`).
-Im Bulk-/Parallelmodus vor dem Schreiben semantisch gegen Bestand deduplizieren.
+Fremdterm als Synonym im ersten Satz, in `tags:` und in `aliases:`). Keine Übersetzungs-,
+Kürzel- oder Klammer-Dubletten (`Bilanz`, nicht zusätzlich `Balance Sheet`;
+`Neue Institutionenökonomik`, nicht `… (NIÖ)`). Ist ein Fachbegriff im Deutschen englisch
+geläufig (`Machine Learning`, `Accountability Gap`), bleibt der englische Name Seitenname und
+der deutsche wird Alias. Im Bulk-/Parallelmodus vor dem Schreiben semantisch gegen Bestand
+deduplizieren.
+
+**Aliase (`aliases:`)**: Jede Seite führt dort alle weiteren Namen, unter denen der Begriff
+gesucht oder verlinkt wird: den anderssprachigen Fachterm, gängige Kürzel, Schreibvarianten
+(Umlaute), bei Klammertiteln den Namen ohne Klammer. Regeln:
+
+- Nur echte Synonyme, keine Ober-, Unter- oder Nachbarbegriffe.
+- Ein Alias ist vault-weit eindeutig: nie gleich einem Seitennamen, nie auf zwei Seiten.
+  Mehrdeutige Kürzel (`KI`, `RL` in zwei Fächern) bekommt keine oder nur die Hauptseite.
+- Vor dem Anlegen einer Seite den neuen Namen gegen Seitennamen **und** Aliase prüfen
+  (Groß-/Kleinschreibung ignorieren). Treffer heißt: vorhandene Seite erweitern.
+- Verlinkt wird immer auf den Seitennamen, der Alias steht als Anzeigetext:
+  `[[Machine Learning|Maschinelles Lernen]]`. Ein nackter `[[Maschinelles Lernen]]` löst in
+  Obsidian nicht auf, auch wenn der Alias existiert.
 
 ### Konzept-Seite
 Für: Theorien, Modelle, Methoden, Prinzipien, betriebswirtschaftliche Konzepte.

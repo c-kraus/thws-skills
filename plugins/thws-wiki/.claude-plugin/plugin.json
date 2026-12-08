@@ -1,6 +1,6 @@
 {
   "name": "thws-wiki",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "KI-gepflegtes Literatur- und Konzept-Wiki für Lehre und Forschung (Wirtschaftsingenieurwesen THWS). Basiert auf dem Karpathy LLMWiki-Pattern. Zwei Eingangspfade: Zotero (Fachliteratur) und raw/-Ordner (Web-Clips, Grauliteratur, eigene Notizen). Der Agent diskutiert nach dem Lesen kurz die…",
   "author": {
     "name": "Christian Kraus"
