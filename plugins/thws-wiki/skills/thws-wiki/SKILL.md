@@ -39,6 +39,17 @@ Technisches Schema und Seitenstruktur in `[WIKI-FOLDER]/wiki-schema.md` — dies
 
 ---
 
+## Obsidian über MCP (wenn verbunden)
+
+Sind Werkzeuge mit dem Präfix `mcp__obsidian_…__` vorhanden und antwortet `get_server_info`,
+laufen Suche, Link- und Waisenprüfung, Eigenschaften und Statuszahlen über Obsidians eigenen
+Index. Welche Werkzeuge an welcher Stelle, steht in **`references/obsidian-mcp.md`**; die Datei
+vor `lint wiki`, `query wiki`, `wiki status` und den Ideen-Befehlen einmal lesen. Geschrieben
+wird weiter direkt in die Dateien. Ist Obsidian nicht verbunden, gelten die Dateiwege unten
+unverändert, ohne Rückfrage.
+
+---
+
 ## Trigger-Übersicht
 
 | Befehl | Verhalten |
@@ -339,7 +350,9 @@ grep -rl "THEMA" [VAULT-ROOT]/raw/ --include="*.md"
 ### Schritt 1 — Index lesen
 `[WIKI-FOLDER]/index.md` → thematisch relevante Seiten identifizieren.
 
-### Schritt 2 — Grep-Suche
+### Schritt 2 — Suche
+Mit Obsidian-MCP zuerst die semantische Suche und die Textsuche des Servers
+(s. `references/obsidian-mcp.md`), sonst Grep:
 Schlüsselbegriffe aus der Frage extrahieren. Immer deutsch + englische Varianten:
 ```bash
 grep -rl "Deckungsbeitrag\|contribution margin\|Teilkostenrechnung" \
@@ -434,7 +447,9 @@ Empfehlung: [z.B. "lint wiki fällig" | "N Dateien in raw/ warten auf Ingest"]
 
 ## Lint Wiki
 
-Integritätsaudit mit drei Schweregraden.
+Integritätsaudit mit drei Schweregraden. Mit Obsidian-MCP kommen kaputte Links, fehlende
+Seiten und Waisen aus `find_broken_links` und `find_orphaned_notes` (Filterregeln in
+`references/obsidian-mcp.md`), ohne MCP aus dem Dateisystem.
 
 ### Fehler (müssen behoben werden)
 - **Kaputte Wikilinks**: `[[Seite]]` ohne existierende Datei
@@ -536,6 +551,7 @@ query wiki: Was sagt meine Literatur zu Deckungsbeitragsrechnung?
 - [ ] `[WIKI-FOLDER]/log.md` aus `references/log-template.md` anlegen
 - [ ] Themaordner in wiki-schema.md eintragen (z.B. `Rechnungswesen/`, `IFRS/`, `Ethik/`)
 - [ ] Zotero 7 läuft lokal mit MCP-Plugin (Port 23120)
+- [ ] Optional: Obsidian-Plugin „MCP Connector" aktiv und per `claude mcp add` eingetragen
 - [ ] Obsidian Web Clipper installiert, Zielordner auf `raw/` konfiguriert
 - [ ] Ersten Ingest testen: `ingest @[beliebiger Citekey]` oder `ingest raw/[erste Datei]`
 
