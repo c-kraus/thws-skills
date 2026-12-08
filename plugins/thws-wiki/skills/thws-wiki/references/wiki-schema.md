@@ -73,6 +73,16 @@ technischen Normen — wenn das Konzept maßgeblich durch die Norm definiert wir
 - `wiki-category: standard`
 - Immer `[!norm]`-Callout mit Geltungsdatum
 - Konzeptseiten verlinken hierher statt Normen im Fließtext zu benennen
+- Ein Standard ohne Schwerpunkt bekommt **eine** Kurzseite. Keine zweite Kurzseite zum
+  Fachkonzept mit demselben Inhalt, das Konzept wird `aliases:` der Standard-Seite.
+
+### Quellen-Seite
+Für: die Übersichtsseite einer Quelle in `[Themaordner]/sources/` (`type: quelle`).
+- Genau eine Seite je Quelle. Vor dem Anlegen prüfen, ob die raw-Datei oder der Citekey schon
+  im `quellen:`-Feld einer Quellenseite steht.
+- Namensschema: Titel und Urheber (`Famine, Affluence, and Morality (Singer 1972)`), nie der
+  rohe Dateiname (`singer1972`, `compute`, `module1-topic2-…`).
+- Im `quellen:`-Feld der Wiki-Seiten steht der Name der Quellenseite oder ein `@citekey`.
 
 ### Entität-Seite
 Für: Personen (Theoretiker, Autoren), Institutionen, Unternehmen als Fallbeispiele.

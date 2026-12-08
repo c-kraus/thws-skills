@@ -14,7 +14,8 @@ description: |
   - "update wiki" — Bulk-Ingest aller neuen Einträge (Zotero + raw/) seit letztem Log
   - "update wiki: [thema]" — Bulk-Ingest für ein bestimmtes Thema oder Zotero-Tag
   - "query wiki: [frage]" — Wissensbasis abfragen, Antwort mit [[Wikilinks]] synthetisieren
-  - "lint wiki" — Integrität prüfen (kaputte Links, Waisen, veraltete Normen)
+  - "lint wiki" — Integrität prüfen (kaputte Links, Waisen, Dubletten, veraltete Normen)
+  - "dubletten suchen" / "dubletten zusammenführen: A + B" — doppelte Seiten finden und vereinen
   - "wiki status" — Schnellübersicht: Seitenzahl, letzte Ingests, Themabereiche, Lücken
   - "idee: [gedanke oder URL]" — eine Idee festhalten; auch bei "notier dir das", "merk dir die Idee",
     "Gedankenblitz", "das habe ich gerade gelesen/gehört, leg das ab", "das wäre was für die Vorlesung"
@@ -60,6 +61,8 @@ unverändert, ohne Rückfrage.
 | `update wiki: [thema]` | Zotero nach Thema/Tag + passende raw/-Dateien, alle Treffer |
 | `query wiki: [frage]` | Wiki durchsuchen, Antwort mit [[Wikilinks]] synthetisieren |
 | `lint wiki` | Integritätsaudit mit Schweregrad-Klassifikation |
+| `dubletten suchen` | Ähnliche Wiki- und Quellenseiten auflisten, beurteilen, Paare vorlegen (`references/dubletten.md`) |
+| `dubletten zusammenführen: A + B` | Zwei Seiten zu einer vereinen, Links, Index und Log nachziehen (`references/dubletten.md`) |
 | `wiki status` | Überblick ohne Schreiboperationen |
 | `idee: [gedanke/URL]` | Idee sofort in `ideen/` festhalten, ohne Rückfragen |
 | `ideen sichten` | Ideeneingang als Tabelle, dann entscheiden: aufarbeiten, liegen lassen, verwerfen |
@@ -184,6 +187,16 @@ Lese [WIKI-FOLDER]/index.md
 ```
 Prüfen: Gibt es bereits Seiten zu den Konzepten/Standards/Entitäten der neuen Quelle?
 Falls ja: aktualisieren statt neu anlegen.
+
+Der Index allein genügt dafür nicht, weil er weder Aliase noch Quellenseiten kennt. Deshalb
+zwei feste Prüfungen, jeweils **vor** dem Schreiben (Einzelheiten in `references/dubletten.md`):
+```bash
+python3 scripts/wiki_check.py "[WIKI-FOLDER]" source "dateiname-oder-citekey" "Titel der Quelle"
+python3 scripts/wiki_check.py "[WIKI-FOLDER]" name "Geplanter Seitenname" "Übersetzung"
+```
+`TREFFER` bei `source`: Die Quelle hat schon eine Quellenseite, also diese ergänzen und keine
+zweite anlegen. `TREFFER` bei `name`: die genannte Seite erweitern. Eine neue Quellenseite heißt
+nach Titel und Urheber, nie nach dem rohen Dateinamen.
 
 ---
 
@@ -336,11 +349,18 @@ Erst nach dieser Barrier schreiben. Ohne sie entsteht Near-Duplikat-Wildwuchs (v
 Lehrbuchquellen). Gilt analog für parallele Multi-Agent-Läufe: Extrahieren → **Dedup-Barrier**
 → Schreiben.
 
+Die Barrier prüft **gegen den Bestand**, nicht nur die Kandidaten des Laufs untereinander: für
+jede Quelle `wiki_check.py … source`, für jede geplante Seite `wiki_check.py … name` mit Namen und
+Übersetzung (s. Schritt 3). Im Parallelmodus läuft diese Prüfung zentral nach dem Extrahieren,
+nicht in den einzelnen Agenten.
+
 Am Ende des Bulk-Ingests Gesamt-Report ausgeben:
 ```
 Bulk-Ingest abgeschlossen: N Quellen verarbeitet
+→ geprüft gegen Bestand: N geplante Seiten, N Quellen
 → erstellt: N neue Seiten
-→ aktualisiert: N Seiten
+→ aktualisiert: N Seiten (davon N statt einer geplanten Neuanlage)
+→ Quellen mit vorhandener Quellenseite: N
 → Widersprüche gefunden: N (siehe [[Seitenname]])
 ```
 
@@ -460,6 +480,11 @@ Integritätsaudit mit drei Schweregraden. Mit Obsidian-MCP kommen kaputte Links,
 Seiten und Waisen aus `find_broken_links` und `find_orphaned_notes` (Filterregeln in
 `references/obsidian-mcp.md`), ohne MCP aus dem Dateisystem.
 
+Dazu immer `python3 scripts/wiki_check.py "[WIKI-FOLDER]" lint` laufen lassen. Es liefert, was
+sich nicht aus Links ablesen lässt: Alias-Kollisionen, sehr ähnliche Seiten, Quellenseiten mit
+rohem Dateinamen, überholte TODO-Kommentare, falsche Seitenzahlen im Index und `quellen:`-Einträge
+ohne Quellenseite. Einordnung der Befunde in `references/dubletten.md`, Abschnitt 5.
+
 ### Fehler (müssen behoben werden)
 - **Kaputte Wikilinks**: `[[Seite]]` ohne existierende Datei
   (Aliase nach `|` und Anker nach `#` vor dem Dateisystemcheck abschneiden)
@@ -472,6 +497,11 @@ Seiten und Waisen aus `find_broken_links` und `find_orphaned_notes` (Filterregel
 
 ### Warnungen (sollten behoben werden)
 - **Waisen-Seiten**: `type: wiki-page` ohne eingehende Links von anderen Seiten
+- **Dubletten-Kandidaten**: sehr ähnliche Wiki- oder Quellenseiten und Quellenseiten mit rohem
+  Dateinamen aus `wiki_check.py lint`. Beide Seiten lesen und nach `references/dubletten.md`
+  beurteilen, gewollte Paare (Standard/Konzept, Person/Konzept, Theorie/Methode) nicht melden
+- **Überholte TODO-Kommentare**: „Seite noch nicht migriert" hinter einem Link, der funktioniert
+- **Index-Seitenzahl**: Zahl in einer Index-Überschrift weicht von den vorhandenen Seiten ab
 - **Fehlender Alias**: Konzeptseite nennt im ersten Satz einen Fremdterm oder ein Kürzel
   („engl. *…*", „(XYZ)"), hat aber kein passendes `aliases:`
 - **Veraltete Norm-Annotationen**: `[!norm]`-Callouts auf Standards/Normen, die laut
@@ -485,6 +515,8 @@ Seiten und Waisen aus `find_broken_links` und `find_orphaned_notes` (Filterregel
 
 ### Info (Verbesserungspotenzial)
 - **Dünne Abdeckung**: Seiten mit < 2 Quellen in `quellen:`
+- **`quellen:` ohne Quellenseite**: Eintrag ist weder `@citekey` noch Name einer Quellenseite
+  (oft der rohe Dateiname; ein am Komma zerfallener Titel ist dagegen eine Warnung)
 - **Fehlende Querlinks**: Seiten zum selben `thema:` ohne gegenseitige Verlinkung
 - **Seiten ohne Frontmatter**: Dateien in Wiki-Ordnern ohne `type: wiki-page`
 
