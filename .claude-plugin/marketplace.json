@@ -108,7 +108,7 @@
     {
       "name": "teaching-note",
       "source": "./plugins/teaching-note",
-      "description": "Writes a Teaching Note (Dozenten-Vorbereitungsnotiz) as .qmd for one session: German prose with key terms in English in italic brackets, minute plan, expected answers, verified numbers, likely student questions, pitfalls, cross-references, open points. Use when the user wants a note to read…"
+      "description": "Writes a Teaching Note (Dozenten-Vorbereitungsnotiz) as .qmd for one session: German prose with key terms in English in italic brackets, minute plan, a story arc with real cases and background from the thws-wiki (Erzählfaden), expected answers, verified numbers, likely student questions, pitfalls, cross-references, open points. Use when the user wants a note to read…"
     },
     {
       "name": "thws-brief",

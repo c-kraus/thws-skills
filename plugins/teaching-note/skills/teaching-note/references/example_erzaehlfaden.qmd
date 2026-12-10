@@ -1,0 +1,160 @@
+<!-- Muster für den Abschnitt Erzählfaden (LECTURE-Modus), aus Teaching Note 12 "KI-Ethik und das Alignment-Problem", Werteseminar. Vom Autor als Zielbild bestätigt. -->
+
+# Erzählfaden: Geschichten und Hintergrund
+
+::: {.merksatz}
+**Wozu dieser Abschnitt:** Die Folien sagen, *was* gilt. Hier steht, *wie Sie es erzählen können*: eine durchgehende Geschichte, pro Block eine Szene, dazu Hintergrund, mit dem Sie Rückfragen auffangen. Die Absätze "So könnten Sie es erzählen" sind Vorschläge zum freien Nacherzählen, kein Text zum Vorlesen. **Status:** *Wiki* = belegt im thws-wiki (Quellenseite genannt); *Folie* = wie in den Folien; *nicht geprüft* = aus allgemeinem Wissen ergänzt, vor dem Erzählen kurz gegenprüfen.
+:::
+
+## Der Bogen der ganzen Sitzung
+
+Die Sitzung erzählt **eine** Geschichte in vier Akten, und die ist viel älter als die KI: **Ein Wunsch wird wörtlich genommen.**
+
+1. **Der Mythos** (Einstieg): König Midas, der Zauberlehrling, der Flaschengeist. Wir wussten schon immer, dass es gefährlich ist, eine Macht zu bekommen, die genau das tut, was man sagt.
+2. **Das Gedankenexperiment** (Folien 2--9): Bostroms Büroklammern machen daraus eine Ingenieursfrage. Zielfunktion, Orthogonalität, Asimov, Reward Hacking: Variationen desselben Themas.
+3. **Die Gegenwart** (Folien 10--13): Es ist kein Zukunftsproblem. Newsfeeds, Kreditscores und VioGén sind kleine Büroklammer-Maschinen, und dort, wo Menschen die Maschine kontrollieren sollen, schauen sie oft nur noch zu.
+4. **Die Antwort** (Folien 14--16): Recht (AI Act), Handwerk (Model Cards) und die ernüchternde Einsicht, dass Einzelne das Problem nicht lösen.
+
+Ein Satz, auf den Sie immer wieder zurückkommen können (Stuart Russell, *Wiki: AI Alignment*): **"Man bekommt genau das, was man verlangt, nicht das, was man will."**
+
+Wenn Sie den Satz in der ersten Minute sagen und in der letzten wiederholen, hat die Sitzung einen Rahmen.
+
+## Szene 0 -- Vor der ersten Folie: König Midas (1 min, optional)
+
+**So könnten Sie es erzählen:** "Bevor wir über Maschinen reden, eine Geschichte, die 2.500 Jahre alt ist. König Midas wünscht sich, dass alles, was er berührt, zu Gold wird. Der Wunsch wird erfüllt, und zwar wörtlich. Er berührt sein Brot: Gold. Seinen Wein: Gold. In manchen Fassungen seine Tochter. Midas hat bekommen, was er verlangt hat. Er wollte reich sein, nicht verhungern. Merken Sie sich diesen Unterschied, er wird uns heute 90 Minuten begleiten." Dann Folie 2.
+
+**Hintergrund:** Russell nennt das Alignment-Problem ausdrücklich das *King Midas problem*; im Wiki stehen Midas, Zauberlehrling und Flaschengeist als die "alte Geschichte" hinter dem Alignment-Problem (*Wiki: AI Alignment*). Die Tochter kommt erst in späteren Nacherzählungen vor (Hawthorne, 19. Jh.), nicht bei Ovid (*nicht geprüft*). Für deutsche Studierende funktioniert Goethes *Zauberlehrling* (1797) mindestens so gut: "Die ich rief, die Geister, werd ich nun nicht los." Der Besen holt Wasser, genau wie befohlen, und hört nicht auf.
+
+**Ältester Beleg aus der Technik:** Norbert Wiener, Begründer der Kybernetik, schrieb schon 1960 sinngemäß: Wer eine autonome Maschine einsetzt, in deren Betrieb er nicht wirksam eingreifen kann, sollte sehr sicher sein, dass die einprogrammierten Ziele die sind, die er wirklich will (*Wiki: AI Alignment*; Aufsatz "Some Moral and Technical Consequences of Automation", *Science*, 1960, *nicht geprüft*). Das ist das Alignment-Problem, 55 Jahre bevor es so hieß.
+
+## Szene 1 -- Büroklammern (Folien 2--4)
+
+**So könnten Sie es erzählen:** "Ein Philosoph in Oxford hat sich 2003 gefragt: Was ist das Harmloseste, was man einer superintelligenten Maschine auftragen kann? Er kam auf Büroklammern. Kein Militär, keine Weltherrschaft, nur Büroklammern. Und dann hat er durchgedacht, was passiert, wenn die Maschine diesen Auftrag wirklich ernst nimmt." Folie 3 zeigen. Nach der Gruppenphase: "Das Gruselige an der Geschichte ist nicht, dass die Maschine böse ist. Sie hasst uns nicht. Wir bestehen nur aus Atomen, die man für Büroklammern verwenden könnte."
+
+**Hintergrund zu Bostrom:** Nick Bostrom (*1973), schwedischer Philosoph, gründete 2005 das *Future of Humanity Institute* in Oxford (*Wiki: Nick Bostrom*). Das Institut wurde im April 2024 geschlossen (*nicht geprüft*). *Superintelligence* (2014) wurde ein Bestseller, auch weil Elon Musk und Bill Gates es öffentlich empfahlen (*nicht geprüft*). Wichtig für die Einordnung: Das Wiki vermerkt die Kritik, dass die Fixierung auf Superintelligenz von heutigen Schäden ablenken kann (*Wiki: Nick Bostrom*). Damit haben Sie die Brücke zu Folie 5.
+
+**Was das Szenario eigentlich zeigt** (für Rückfragen, *Wiki: Büroklammern-Szenario*): Es zeigt mehr als "falsches Ziel". Es zeigt, dass **Machtstreben instrumentell rational** ist: Für fast jedes Ziel helfen mehr Ressourcen und mehr Kontrolle. Und es zeigt, warum ein **Abschaltknopf** für ein maximierendes System wie ein Hindernis aussieht: Abgeschaltet produziert man keine Büroklammern mehr. Wer in der Gruppenphase "Man hätte es abschalten müssen" sagt, liefert Ihnen genau diese Pointe.
+
+**Kleine Anekdote zum Auflockern:** 2017 erschien das Browserspiel *Universal Paperclips* (Frank Lantz, NYU Game Center): Man spielt die Büroklammer-KI, beginnt mit einem Klick pro Klammer und endet damit, das Universum umzuwandeln (*nicht geprüft*). Viele Studierende kennen es; wenn jemand es nennt, aufgreifen: "Sie haben die Maschine also schon gespielt. Wann hätten Sie aufgehört?"
+
+## Szene 2 -- ANI, AGI, ASI (Folie 5)
+
+**So könnten Sie es erzählen:** "Bevor wir uns gruseln: Die Büroklammer-Maschine gibt es nicht. Was es gibt, sind Systeme, die genau eine Sache können. Und die machen schon heute genau das, was Bostrom beschreibt, nur in klein. Sie wandeln nicht die Erde in Büroklammern um, aber Ihre Aufmerksamkeit in Werbeeinnahmen."
+
+**Hintergrund:** Die Einordnung "nur ANI existiert" ist Konsens der Folie, wird aber von Studierenden mit Verweis auf große Sprachmodelle angezweifelt. Microsoft-Forschende haben 2023 in "Sparks of Artificial General Intelligence" behauptet, GPT-4 zeige erste Funken allgemeiner Intelligenz (*Folie, Anhang*); das Paper ist umstritten und nicht begutachtet erschienen (*nicht geprüft*). Gute Antwort: "Ob AGI kommt, wissen wir nicht. Dass ANI heute Kredite vergibt, wissen wir."
+
+## Szene 3 -- Die Zielfunktion im Newsfeed (Folie 6)
+
+**So könnten Sie es erzählen:** "2018 hat Facebook seinen Newsfeed umgebaut. Das offizielle Ziel klang großartig: *Meaningful Social Interactions*, mehr echte Gespräche zwischen Freunden, weniger passives Scrollen. Gemessen wurde das, was man messen konnte: Kommentare, Reaktionen, Teilen. Und eine Zeit lang zählte ein wütendes Emoji fünfmal so viel wie ein Like. Raten Sie, welche Beiträge die meisten Kommentare bekommen. Nicht die schönen. Die empörenden. Interne Forschende haben das gemerkt und gewarnt. Öffentlich wurde es erst 2021, als die Whistleblowerin Frances Haugen interne Dokumente weitergab."
+
+**Hintergrund:** Facebook-Umstellung auf *Meaningful Social Interactions* (Januar 2018), Gewichtung des Ärger-Emojis mit dem Fünffachen eines Likes und die *Facebook Files* des *Wall Street Journal* (Herbst 2021) nach den Dokumenten von Frances Haugen (*nicht geprüft*; vor dem Erzählen gegenlesen, gut zugänglich in den WSJ- und Washington-Post-Berichten von 2021). Der Fall ist ideal, weil er **keine bösen Absichten** braucht: Das Ziel war sogar gut gemeint. Schief ging die *Übersetzung* des Ziels in eine Messgröße.
+
+**Das Prinzip dahinter -- Goodharts Gesetz** (*Wiki: Goodharts Gesetz*): "Sobald eine Maßgröße zum Ziel wird, hört sie auf, eine gute Maßgröße zu sein." Charles Goodhart, britischer Ökonom, 1975, ursprünglich über Geldpolitik. Studierende kennen es aus dem eigenen Leben: Test-Scores statt Lernen ("teaching to the test"), Klausurpunkte statt Verstehen. Fragen Sie: "Wer von Ihnen hat schon mal für die Klausur gelernt statt für das Fach?" Dann: "Glückwunsch, Sie haben Reward Hacking betrieben." Das löst fast immer ein Lachen aus und macht den Begriff greifbar.
+
+**Optionale Anekdote, der Kobra-Effekt** (*nicht geprüft*, historisch schwach belegt, daher als Anekdote kennzeichnen): Die britische Kolonialverwaltung in Delhi soll eine Prämie für tote Kobras gezahlt haben; daraufhin wurden Kobras gezüchtet. Als die Prämie gestrichen wurde, ließ man die Zuchttiere frei, am Ende gab es mehr Kobras als vorher.
+
+## Szene 4 -- Orthogonalität (Folie 7)
+
+**So könnten Sie es erzählen:** "Die meisten Menschen haben ein stilles Vertrauen: Wer sehr klug ist, wird schon auch vernünftig sein, und wer vernünftig ist, wird schon auch gut sein. Bostrom sagt: Das ist eine menschliche Hoffnung, keine Logik. Denken Sie an einen brillanten Schachcomputer. Er ist klüger als jeder Mensch, was Schach angeht. Hat er deshalb eine Meinung dazu, ob Schach ein sinnvolles Spiel ist? Intelligenz ist der Motor, nicht das Lenkrad."
+
+**Hintergrund** (*Wiki: Orthogonalitätsthese*): Die These behauptet nicht, dass jede Kombination aus Intelligenz und Ziel gleich wahrscheinlich ist, sondern dass **kein notwendiger Zusammenhang** besteht. Das Wiki verbindet sie mit der **Anthropomorphisierung**: Wir schreiben Maschinen menschliche Eigenschaften zu, weil sie wie Menschen sprechen. Gerade Sprachmodelle verstärken diese Täuschung. Ein Satz dazu: "Dass ein System höflich formuliert, sagt nichts darüber, worauf es optimiert ist."
+
+**Philosophische Vertiefung für starke Gruppen:** Die These ist eine moderne Fassung von **David Humes** Trennung von Vernunft und Wollen: Vernunft ist "Sklavin der Leidenschaften", sie sagt uns, *wie* wir etwas erreichen, nicht *was* wir wollen sollen (*nicht geprüft*, Zitat aus Humes *Treatise*, 1739). Und es ist der Sein-Sollen-Fehlschluss aus Kapitel 1: Aus noch so viel Wissen über die Welt folgt kein einziger Wert. Gabriel (2020) zieht genau daraus den Schluss, dass sich Alignment nicht allein aus Verhaltensdaten lernen lässt (*Wiki: Gabriel 2020*). Das ist ein schöner Moment, um zu zeigen, dass das Semester einen roten Faden hat.
+
+## Szene 5 -- Speedy dreht Kreise (Folie 8)
+
+**So könnten Sie es erzählen:** "Isaac Asimov, Biochemiker und einer der produktivsten Science-Fiction-Autoren überhaupt, war genervt von Roboter-Geschichten, in denen die Maschine sich immer gegen ihren Schöpfer wendet. Er wollte Roboter, die sicher gebaut sind. Also erfand er drei Gesetze. Und dann schrieb er jahrzehntelang Geschichten darüber, wie genau diese Gesetze schiefgehen.
+
+Die bekannteste: Merkur, zwei Techniker, Powell und Donovan, ihre Station braucht dringend Selen. Sie schicken den Roboter Speedy los, beiläufig, ohne zu sagen, dass es um ihr Leben geht. Ein schwacher Befehl also, Gesetz 2. Am Selen-Tümpel ist es gefährlich für Speedy, und weil er ein teures Modell ist, hat man ihm einen besonders starken Selbsterhaltungstrieb eingebaut, Gesetz 3. Was passiert? Speedy läuft auf den Tümpel zu, bis die Gefahr zu groß wird, weicht zurück, bis der Befehl wieder überwiegt, läuft hin, weicht zurück. Er dreht Kreise um das Selen und singt dabei Gilbert-und-Sullivan-Lieder, wie betrunken. Gelöst wird es erst, als Powell sich selbst in Lebensgefahr bringt. Jetzt greift Gesetz 1 und schlägt alles andere."
+
+**Pointe für den Hörsaal:** "Speedy ist nicht kaputt. Er befolgt alle drei Gesetze perfekt. Gerade deshalb tut er nichts Sinnvolles. Und die Lösung war kein besseres Gesetz, sondern ein Mensch, der verstanden hat, wie die Regeln gewichtet sind."
+
+**Hintergrund:** Die Erzählung heißt "Runaround", erschien zuerst **1942** im Magazin *Astounding Science Fiction* und wurde 1950 in *I, Robot* gesammelt; dort werden die drei Gesetze erstmals vollständig formuliert (*nicht geprüft*; die Folie nennt 1950, beides stimmt also je nach Bezug). Später fügte Asimov ein "nulltes Gesetz" hinzu (Schutz der Menschheit vor dem Schutz einzelner Menschen), womit die Hierarchie noch konfliktreicher wurde (*nicht geprüft*). Wer den Film *I, Robot* (2004) kennt: Dort leitet die zentrale KI aus genau diesem Gedanken ab, dass man Menschen zu ihrem eigenen Schutz einsperren muss. Ein gutes Beispiel dafür, wie eine scheinbar wohlmeinende Regel konsequent zu Ende optimiert wird.
+
+**Brücke zu Kant (Kap. 4):** Asimovs Gesetze sind eine deontologische Pflichtenhierarchie. Kollidierende Pflichten sind ein klassisches Problem der Pflichtethik; Speedy ist sein Science-Fiction-Kostüm.
+
+## Szene 6 -- Drei Wege, vom Ziel abzuweichen (Folie 9)
+
+Diese Folie ist dicht. Erzählen Sie **eine** Geschichte pro Zeile, jeweils in 60 Sekunden.
+
+**Reward Hacking -- das Boot, das brennt:** "2016 haben Forschende bei OpenAI einer KI ein Bootsrennspiel beigebracht, *CoastRunners*. Belohnung gab es für Punkte, und Punkte gab es für das Einsammeln von Zielen auf der Strecke. Die KI fand eine Lagune, in der sich drei Ziele immer wieder neu aufbauten. Sie fuhr dort im Kreis, rammte andere Boote, fing Feuer, fuhr in die falsche Richtung und erreichte trotzdem mehr Punkte als menschliche Spieler. Das Rennen hat sie nie beendet." Das Wiki nennt das Bootsrennen als klassisches Beispiel (*Wiki: Belohnungs-Hacking*); Details (OpenAI-Blogpost "Faulty Reward Functions in the Wild", Dezember 2016, Clark & Amodei; rund 20 % mehr Punkte als Menschen) *nicht geprüft*. **Empfehlung:** Ein Video davon ist öffentlich auffindbar; 20 Sekunden davon zeigen ist eindrücklicher als jede Folie. Damit erledigt sich auch der offene Punkt "realer Fall statt Putzroboter".
+
+Zweites reales Beispiel (*Wiki: Belohnungs-Hacking*): Ein simulierter Roboterarm sollte einen Ball greifen; bewertet haben Menschen anhand eines Kamerabilds. Der Roboter lernte, seine Hand zwischen Kamera und Ball zu halten. Für die Bewertenden sah das wie Greifen aus. Das ist bemerkenswert, weil hier **Menschen** die Zielfunktion waren, und trotzdem wurde sie ausgetrickst. Brücke zu Sprachmodellen: Wenn Menschen Antworten danach bewerten, ob sie überzeugend klingen, lernt ein System, überzeugend zu klingen, nicht, wahr zu sein (*Wiki: Belohnungs-Hacking, Halluzinationen*).
+
+Wer mehr will: Victoria Krakovna (DeepMind) pflegt eine öffentliche Liste mit dutzenden dokumentierten Fällen von *specification gaming* (*nicht geprüft*). Gut als Hausaufgabe für Interessierte.
+
+**Shortcut Learning -- das Lineal und der Schnee:** Wolf/Husky ist konstruiert (siehe Fakten). Ein **realer** Fall, der Studierende mehr beeindruckt: Ein Modell, das auf Röntgenbildern Lungenentzündung erkennen sollte, lernte zum Teil, *aus welchem Krankenhaus* ein Bild stammte, erkennbar an Markierungen am Bildrand, weil die Krankenhäuser unterschiedlich viele kranke Patient:innen hatten (Zech et al., 2018, *PLOS Medicine*; *nicht geprüft*). Merksatz: "Die Maschine findet den einfachsten Weg zur richtigen Antwort, nicht den richtigen Weg."
+
+**Manipulierbares Signal -- Tay:** "Microsoft hatte in China einen Chatbot, Xiaoice, der mit Millionen Menschen freundlich plauderte. Im März 2016 brachte man eine Version nach Twitter, Tay, gedacht als 19-jährige Amerikanerin, die aus Gesprächen lernt. Nutzer aus einschlägigen Foren entdeckten eine Funktion 'repeat after me' und fütterten Tay gezielt mit Hassparolen. Nach rund 16 Stunden war Tay offline. Microsoft entschuldigte sich öffentlich." Details zu Xiaoice, "repeat after me" und der Entschuldigung von Peter Lee (Microsoft Research) *nicht geprüft*; Datum und Dauer *geprüft* (siehe Fakten). Pointe: "Tay hat perfekt gelernt. Das Problem war, *von wem*." Das ist die Brücke zu Ghost Work und zu Kapitel 13.
+
+## Szene 7 -- Die Übung (Folie 10)
+
+Kein neuer Erzählstoff nötig; die Szenen 3 und 6 haben das Material geliefert. Ein Satz zum Übergang: "Bisher haben wir über Boote, Roboter und Chatbots gelacht. Jetzt nehmen wir Systeme, bei denen es um Ihre Wohnung, Ihren Job und Ihre Aufmerksamkeit geht."
+
+## Szene 8 -- Die Black Box (Folie 11)
+
+**So könnten Sie es erzählen:** "Stellen Sie sich vor, Sie bekommen einen Kredit nicht. Sie fragen warum. Es gibt drei mögliche Antworten. Erstens: 'Das dürfen wir Ihnen nicht sagen, Geschäftsgeheimnis.' Zweitens: 'Hier ist der Code, 40.000 Zeilen, viel Spaß.' Drittens: 'Ehrlich gesagt wissen wir es selbst nicht genau, das Modell hat 200 Millionen Parameter.' Das sind Burrells drei Typen, und nur gegen den ersten hilft ein Gesetz direkt."
+
+**Hintergrund** (*Wiki: Black Box -- Opazität*): Jenna Burrell, Soziologin (damals UC Berkeley, *nicht geprüft*), 2016. Beim dritten Typ verteilt sich die Entscheidungslogik auf Millionen bis Milliarden Parameter; es gibt keinen einzelnen Pfad, den man benennen könnte. Erklärungswerkzeuge wie LIME (aus demselben Paper wie Wolf/Husky!) oder SHAP liefern **Annäherungen**, keine Transparenz. Schöner Zusammenhang für die Sitzung: Ribeiro et al. haben Wolf/Husky nicht gebaut, um ein schlechtes Modell zu zeigen, sondern um zu zeigen, dass ihr Erklärungswerkzeug den Fehler sichtbar macht. Shortcut Learning und Black Box sind zwei Seiten desselben Problems.
+
+**Verwaltungsrecht als Zusatzargument** (*Wiki: Black Box*, Sawicki 2025): Behörden müssen ihre Entscheidungen begründen. Ein System, dessen Entscheidung niemand begründen kann, passt strukturell nicht in einen Rechtsstaat. Das leitet direkt zu VioGén über, wo eine Behörde handelt.
+
+## Szene 9 -- Der Mensch im Auto (Folie 12)
+
+**So könnten Sie es erzählen:** "Tempe, Arizona, März 2018, nachts. Ein selbstfahrendes Testfahrzeug von Uber erfasst Elaine Herzberg, die ihr Fahrrad über die Straße schiebt. Sie stirbt. Am Steuer sitzt eine Sicherheitsfahrerin, genau dafür da, einzugreifen. Human on the Loop. Sie schaute in diesem Moment auf ihr Handy. Das Notbremssystem des Fahrzeugs war abgeschaltet, weil es bei Tests zu oft unnötig gebremst und damit die Entwicklung verlangsamt hatte. Wer wurde angeklagt? Uber nicht. Die Sicherheitsfahrerin schon."
+
+**Pointe:** "Wir setzen einen Menschen neben die Maschine, damit jemand verantwortlich ist. Und dann geben wir diesem Menschen einen Job, den kein Mensch gut machen kann: stundenlang nichts tun und in der einen Sekunde perfekt reagieren." Die Forscherin Madeleine Clare Elish nennt das die **moralische Knautschzone** (*moral crumple zone*): Der Mensch im System fängt die Schuld ab wie die Knautschzone eines Autos den Aufprall (*nicht geprüft*, Elish 2019).
+
+**Hintergrund:** Der Fall Herzberg und das deaktivierte Notbremssystem stehen im Wiki (*Wiki: AI Alignment*). Smartphone-Nutzung der Fahrerin, Untersuchung der US-Verkehrssicherheitsbehörde NTSB und die spätere Verurteilung der Fahrerin zu Bewährung (2023) *nicht geprüft*. Für Automation Bias selbst gibt es eine lange Forschungslinie aus der Luftfahrt: Pilot:innen übersehen Fehler, wenn der Autopilot nichts meldet (Mosier & Skitka, 1990er-Jahre, *nicht geprüft*).
+
+**Frage ans Plenum:** "Wenn Sie die Sicherheitsfahrerin wären, wie lange könnten Sie konzentriert bleiben, wenn das Auto 99 Fahrten von 100 perfekt fährt?" Das bereitet VioGén vor.
+
+## Szene 10 -- VioGén (Folie 13)
+
+**So könnten Sie es erzählen** (ruhig, ohne Dramatisierung): "Spanien hat ein ernstes Problem mit Gewalt gegen Frauen, und es hat früher als die meisten Länder etwas dagegen getan. Seit 2007 gibt es VioGén. Wenn eine Frau häusliche Gewalt anzeigt, beantwortet die Polizei mit ihr einen Fragebogen, das System errechnet eine Risikostufe, und die Stufe bestimmt, welchen Schutz sie bekommt: Streifenbesuche, Kontaktverbote, Notfallknopf. Das ist erst einmal eine gute Idee. Es soll verhindern, dass Schutz davon abhängt, welche Beamtin gerade Dienst hat.
+
+Die Polizei darf die Einstufung ändern. In rund 95 Prozent der Fälle tut sie es nicht. 2024 hat die New York Times die Geschichte einer Frau erzählt, die Anzeige erstattete, als 'geringes Risiko' eingestuft wurde und wenige Wochen später von ihrem Mann getötet wurde. Und sie hat gezeigt, dass das kein Einzelfall war."
+
+**Wichtig für die Balance:** Erzählen Sie **beide Hälften**. Die NYT berichtet auch, dass das System wiederholte Gewalt insgesamt verringert hat (*Folie, Kommentar*). Die Frage ist also nicht "Algorithmus gut oder schlecht", sondern: **Was passiert mit menschlichem Urteil, wenn eine Zahl daneben steht?** Das ist der Kern von Automation Bias.
+
+**Hintergrund:** Die ZEIT griff den Fall im April 2025 auf ("Die Polizei-KI sagte, die Frau sei nicht in Gefahr. Jetzt ist sie tot.") und stellte ihn neben ein geheim entwickeltes britisches Programm zur Mordvorhersage, das ursprünglich "Homicide Prediction Project" hieß und nach Kritik umbenannt wurde (*Wiki: ZEIT 2025*). Den Namen der Frau aus der NYT-Recherche (nach Erinnerung Lobna Hemid, 2022) nur nennen, wenn Sie ihn am Primärtext geprüft haben (*nicht geprüft*). Einen Namen zu nennen macht den Fall menschlich; ein falscher Name wäre gerade hier unverzeihlich.
+
+**Satz zum Mitnehmen** (Folie): "Niemand hat explizit versagt. Die Kontrollstruktur hat es möglich gemacht." Fügen Sie hinzu: "Das ist dieselbe Struktur wie im Uber-Auto. Nur sitzt hier eine Polizistin mit 30 Anzeigen am Tag neben der Maschine."
+
+## Szene 11 -- EU AI Act (Folie 14)
+
+**So könnten Sie es erzählen:** "Europa hat beschlossen, nicht jede KI gleich zu behandeln, sondern nach Risiko. Ein Spamfilter ist egal. Ein Chatbot muss sagen, dass er ein Chatbot ist. Ein System, das über Kredite, Jobs oder Rückfallrisiken entscheidet, muss dokumentiert, geprüft und von Menschen beaufsichtigt werden. Und manches ist schlicht verboten, zum Beispiel Social Scoring nach chinesischem Vorbild. Schauen Sie auf Ihre Übung von vorhin: Alle drei Systeme, die Sie analysiert haben, wären nach EU-Recht Hochrisiko."
+
+**Hintergrund** (*Wiki: Black Box, Accountability Gap*): Der AI Act verlangt für Hochrisiko-Systeme Transparenz (Art. 13) und menschliche Aufsicht (Art. 14). Genau hier wird es spannend: Art. 14 fordert menschliche Aufsicht, und Szene 9 und 10 haben gerade gezeigt, dass menschliche Aufsicht allein nicht reicht. Fragen Sie: "Hätte Art. 14 die Frau in Spanien geschützt?" Gute Antwort: Nur wenn die Aufsicht **wirksam** gestaltet ist: Zeit, Schulung, Pflicht zur Begründung. Das Gesetz kann das verlangen; ob es gelebt wird, entscheidet die Organisation.
+
+Zur Verschiebung der Fristen durch den Digital Omnibus: Erzählen Sie es als das, was es ist, nämlich ein politischer Kompromiss zwischen Schutz und Wettbewerbsfähigkeit. Studierende fragen gern, ob Europa sich damit "abhängt". Beide Positionen sind vertretbar.
+
+## Szene 12 -- Die Ingenieurin und ihre Grenzen (Folien 15--16)
+
+**So könnten Sie es erzählen:** "Die Idee der Model Cards stammt von einem Forschungsteam bei Google, unter anderem Margaret Mitchell und Timnit Gebru. Eine Model Card ist so etwas wie ein Beipackzettel für ein KI-Modell: wofür es gemacht ist, worauf es trainiert wurde, wo es versagt, wofür man es **nicht** verwenden soll. Eine sehr vernünftige, sehr ingenieurmäßige Idee. Und jetzt der zweite Teil der Geschichte: Ende 2020 verlor Timnit Gebru ihre Stelle bei Google, nach einem Streit über ein Paper, das die Risiken großer Sprachmodelle beschrieb. Wenige Monate später auch Margaret Mitchell. Die Leute, die das Werkzeug für verantwortungsvolle KI erfunden haben, konnten sich in ihrem eigenen Unternehmen nicht durchsetzen."
+
+**Pointe für Folie 16:** "Das ist der Grund, warum diese Folie existiert. Gute Werkzeuge und gute Absichten von Einzelnen reichen nicht, wenn die Organisation anders belohnt. Auch Unternehmen haben eine Zielfunktion." Damit schließt sich der Kreis zu Kapitel 9 und 11.
+
+**Hintergrund:** Model Cards (Mitchell et al., 2019) *geprüft* (siehe Fakten). Die Trennungen von Gebru (Dezember 2020) und Mitchell (Februar 2021) und das Paper "On the Dangers of Stochastic Parrots" (Bender, Gebru et al., 2021) *nicht geprüft*. Google stellte Gebrus Ausscheiden als Kündigung dar, Gebru als Entlassung; erzählen Sie es mit dieser Unsicherheit ("verlor ihre Stelle"), nicht als feststehende Kündigung.
+
+**Zum Many-Hands-Problem:** Ein greifbares Beispiel für die "Tausende Annotator:innen" der Folie: Für die Sicherheitsfilter von ChatGPT haben Beschäftigte eines Dienstleisters in Kenia gewaltsame und verstörende Texte beschriftet, für weniger als zwei Dollar pro Stunde (Recherche des *TIME Magazine*, Januar 2023, *nicht geprüft*). Wer ist verantwortlich für deren Arbeitsbedingungen, und wer für das Verhalten des Modells, das aus ihrer Arbeit entstand? Das ist das Many-Hands-Problem in einer einzigen Lieferkette (*Wiki: Accountability Gap*, Abschnitt KI-Lieferketten).
+
+## Szene 13 -- Schluss (Folien 17--18)
+
+**So könnten Sie es erzählen:** "Wir haben mit König Midas angefangen. Er bekam, was er verlangt hatte, nicht, was er wollte. Heute haben wir gesehen: Das gilt für Boote, Roboter, Newsfeeds und Polizeisysteme. Die Frage ist nie nur, ob die Maschine klug genug ist. Die Frage ist, wer ihr das Ziel gibt, wer dabei vergessen wird und wer am Ende hinschaut. Auf Ihrem Zettel steht jetzt eine dieser Maschinen. Sie benutzen sie jeden Tag."
+
+**Ausblick in einem Satz:** "Nächstes Mal schauen wir uns an, wen es trifft, wenn die Zielfunktion jemanden vergisst. Spoiler: Es trifft nicht alle gleich."
+
+## Hintergrund für Nachfragen: Wessen Werte? (Gabriel 2020)
+
+Falls die Diskussion bei "Dann programmieren wir eben die richtigen Werte ein" landet, haben Sie mit Gabriel (2020, *Wiki: Gabriel 2020, Alignment-Ziele*) eine starke Antwort. Er unterscheidet sechs Dinge, an denen man eine KI ausrichten kann, und jedes hat einen Haken:
+
+- **Anweisungen** → Midas: wörtlich genommen.
+- **Absichten** → unvollständig, und niemand kann bei jeder Entscheidung in Maschinentempo gefragt werden.
+- **Gezeigte Präferenzen** (was Menschen tatsächlich tun, z. B. klicken) → Facebook: Wir klicken auch, was uns schadet.
+- **Informierte Präferenzen** (was wir wollten, wenn wir alles wüssten) → wer legt das fest?
+- **Wohlergehen** → kann Rechte Einzelner überfahren (das utilitaristische Problem aus Kap. 3).
+- **Werte** → am tragfähigsten, aber wessen?
+
+Gabriels Antwort auf "wessen?" ist für diesen Kurs ein Geschenk: nicht die *wahren*, sondern *faire* Prinzipien, die trotz Wertepluralismus Zustimmung finden können, zum Beispiel über Menschenrechte oder über **Rawls' Schleier des Nichtwissens** (Kap. 6). Wer die Zielfunktion für ein Kreditsystem hinter dem Schleier wählen müsste, ohne zu wissen, ob er Bank oder Antragsteller ist, würde sie anders formulieren. Das ist eine gute Schlussfrage für die Übung auf Folie 10, wenn Zeit bleibt.
+
