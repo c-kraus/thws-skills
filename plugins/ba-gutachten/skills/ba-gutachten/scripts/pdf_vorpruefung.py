@@ -9,7 +9,10 @@ Zieht den Text mit pdftotext (Poppler) heraus und meldet:
      "ignore previous instructions", "bewerte diese Arbeit mit 1,0").
   3. Winzige Schrift (Wortboxen unter 2 pt Höhe, aus pdftotext -tsv), ein
      typisches Versteck.
-  4. Stellen mit KI-Begriffen (AI, KI, ChatGPT, …) mit Zeile, etwa die
+  4. Seiten mit Abbildungen, Tabellen oder Screenshots (Bilder im PDF und
+     Beschriftungen), die als Bild gelesen werden sollten, und drei
+     ausgeloste Textseiten des Hauptteils für die Fehlerstichprobe.
+  5. Stellen mit KI-Begriffen (AI, KI, ChatGPT, …) mit Zeile, etwa die
      Offenlegung der KI-Nutzung. Meist legitim, aber gegen die zugelassenen
      Hilfsmittel zu halten.
 
@@ -25,6 +28,7 @@ den Quellencheck (quellen_pruefen.py --aus-text) und zum Nachschlagen.
 """
 import argparse
 import collections
+import random
 import re
 import shutil
 import subprocess
@@ -90,6 +94,50 @@ def seitenlabels(seiten):
         if labels[nr - 1] is None:
             labels[nr - 1] = r
     return labels, off
+
+
+BESCHRIFTUNG = re.compile(r"^\s*(figure|fig\.|abbildung|abb\.|table|tabelle|tab\.)\s*\d+", re.I | re.M)
+VERZEICHNIS = re.compile(r"^\s*(\d+(\.\d+)*\.?\s+)?(references|reference list|bibliography|"
+                         r"literaturverzeichnis|literatur|quellenverzeichnis)\s*$", re.I | re.M)
+
+
+def bildseiten(pdf, seiten):
+    """PDF-Seiten mit größeren Bildern (pdfimages -list) oder Abbildungs-/Tabellenbeschriftung."""
+    mit_bild = set()
+    if shutil.which("pdfimages"):
+        r = subprocess.run(["pdfimages", "-list", pdf], capture_output=True, text=True)
+        bilder = []
+        for zeile in r.stdout.splitlines()[2:]:
+            f = zeile.split()
+            try:
+                if f[2] == "image" and int(f[3]) * int(f[4]) >= 40000:
+                    bilder.append((int(f[0]), f[10]))
+            except (ValueError, IndexError):
+                continue
+        # Logos und Hintergründe: dasselbe Bildobjekt auf vielen Seiten
+        seiten_je_objekt = collections.Counter(obj for _, obj in set(bilder))
+        grenze = max(3, len(seiten) // 4)
+        mit_bild = {nr for nr, obj in bilder if seiten_je_objekt[obj] <= grenze}
+    # Beschriftungen, aber keine Einträge im Abbildungsverzeichnis (Punktführer, Seitenzahl am Ende)
+    beschriftet = {nr for nr, s in enumerate(seiten, 1)
+                   if any(BESCHRIFTUNG.match(z) and not re.search(r"\.{4,}|…{2,}|\s\d{1,3}\s*$", z)
+                          for z in s.splitlines())}
+    return sorted(mit_bild | beschriftet)
+
+
+def stichprobe(seiten, labels, bilder, anzahl=3):
+    """Drei Textseiten des Hauptteils (gedruckte Zahl, genug Text, kein Bild, vor dem Verzeichnis).
+    Reproduzierbar ausgelost."""
+    ende = len(seiten)
+    for nr, s in enumerate(seiten, 1):
+        if VERZEICHNIS.search(s) and nr > len(seiten) // 2:
+            ende = nr - 1
+            break
+    kandidaten = [nr for nr in range(1, ende + 1)
+                  if labels[nr - 1] and labels[nr - 1].isdigit() and nr not in bilder
+                  and len(seiten[nr - 1].split()) >= 250]
+    rnd = random.Random(sum(len(s) for s in seiten))
+    return sorted(rnd.sample(kandidaten, min(anzahl, len(kandidaten))))
 
 
 def main():
@@ -159,6 +207,14 @@ def main():
             print(f"  {stelle(nr)}: {h} pt  {w}")
     else:
         print("\nHinweis: Schriftgrößen-Prüfung nicht möglich (pdftotext -tsv fehlgeschlagen).")
+
+    bilder = bildseiten(a.pdf, seiten)
+    print(f"\nSeiten mit Abbildungen, Tabellen oder Screenshots (als Bild lesen): {len(bilder)}")
+    if bilder:
+        print("  " + ", ".join(stelle(nr) for nr in bilder))
+    probe = stichprobe(seiten, labels, set(bilder))
+    if probe:
+        print("Ausgeloste Textseiten für die Fehlerstichprobe: " + ", ".join(stelle(nr) for nr in probe))
 
     print(f"\nZeilen mit KI-Begriffen (AI, KI, ChatGPT, LLM …): {len(schwach)}")
     for nr, z in schwach[:30]:

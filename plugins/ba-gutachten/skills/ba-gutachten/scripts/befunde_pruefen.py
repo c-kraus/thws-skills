@@ -10,6 +10,10 @@ Eingabe: das PDF der Arbeit und eine TSV-Datei mit einem Befund pro Zeile:
   - Zitat: der wörtliche Suchanker, am besten 3 bis 12 Wörter.
     Für Befunde aus Abbildungen oder Tabellen, die nur als Bild vorliegen,
     "(Bild)" als Zitat eintragen; sie werden als "von Hand" gemeldet.
+  - Befunde über etwas Fehlendes als eigene Zeile:
+        fehlt<TAB>Begriff1|Begriff2|…[<TAB>Kurzbezeichnung]
+    Das Skript sucht die Begriffe (Wortanfang genügt: "saturat" findet
+    "saturation") im ganzen Text samt Anhang.
   - Zeilen mit # am Anfang werden übergangen.
 
 Der Vergleich ist robust gegen Zeilen- und Seitenumbrüche, Silbentrennung,
@@ -23,12 +27,16 @@ Ergebnis je Befund:
   teilweise          nur ein Teil der Wörter steht auf der Seite (umformuliert? nachsehen)
   nicht gefunden     steht so nicht in der Arbeit (streichen oder korrigieren)
   von Hand           Bildbefund, am Seitenbild prüfen
+  bestätigt          fehlt-Befund: keiner der Begriffe kommt vor
+  prüfen             fehlt-Befund: Begriffe kommen vor (Seiten genannt), Stellen lesen
 
 Ob die Stelle die Aussage des Befunds im Zusammenhang trägt, prüft das Skript
 nicht. Das bleibt Lesearbeit.
 
 Aufruf:
   python3 befunde_pruefen.py arbeit.pdf befunde.tsv [--out bericht.md]
+Mit --out steht der volle Bericht in der Datei, auf dem Bildschirm nur die Zusammenfassung
+und die Zeilen, die nicht OK sind.
 """
 import argparse
 import collections
@@ -49,7 +57,7 @@ def pdftotext(pdf, *args):
 def norm(s):
     """Kleinschreibung, Ligaturen auflösen, Trennungen und Satzzeichen entfernen."""
     s = unicodedata.normalize("NFKC", s).replace("­", "")
-    s = re.sub(r"(\w)[-‐‑]\s*\n\s*(\w)", r"\1\2", s)   # Silbentrennung am Zeilenende
+    s = re.sub(r"(\w)[-‐‑]\s+(\w)", r"\1\2", s)        # Silbentrennung, auch "num- ber" im Anker
     s = re.sub(r"[-‐‑–—]", "", s)                       # Bindestriche ganz weg (beidseitig gleich)
     s = re.sub(r"[^\w\s]", " ", s.lower())
     return " ".join(s.split())
@@ -147,6 +155,21 @@ def main():
             continue
         seite, zitat = f[0].strip(), f[1].strip().strip('"„“”«»‚‘’')
         name = f[2].strip() if len(f) > 2 else ""
+        if seite.lower() == "fehlt":
+            treffer = []
+            for begriff in [b for b in zitat.split("|") if b.strip()]:
+                muster = re.compile(r"(?<!\w)" + re.escape(norm(begriff)))
+                orte = [lab(i) for i in range(1, n + 1)
+                        if muster.search(seiten[i - 1][0]) or muster.search(seiten[i - 1][1])]
+                if orte:
+                    treffer.append(f"„{begriff.strip()}“ S. {', '.join(orte[:6])}{' …' if len(orte) > 6 else ''}")
+            if treffer:
+                ergebnis, info = "prüfen", "; ".join(treffer)
+            else:
+                ergebnis, info = "bestätigt", "keiner der Begriffe im Text"
+            zaehler[ergebnis] += 1
+            zeilen.append((nr, "fehlt", name or zitat[:60], ergebnis, info))
+            continue
         if zitat.lower() in ("(bild)", "bild", ""):
             zeilen.append((nr, seite, name or "(Bild)", "von Hand", "Bildbefund am Seitenbild prüfen"))
             zaehler["von Hand"] += 1
@@ -187,18 +210,21 @@ def main():
 
     out = ["# Gegenprüfung der Befunde", "",
            f"- geprüft: {sum(zaehler.values())}"]
-    for k in ("OK", "andere Seite", "teilweise", "nicht gefunden", "von Hand", "Format"):
+    for k in ("OK", "andere Seite", "teilweise", "nicht gefunden", "von Hand", "bestätigt", "prüfen", "Format"):
         if zaehler[k]:
             out.append(f"- {k}: {zaehler[k]}")
     out += ["", "| Zeile | Seite | Befund / Zitat | Ergebnis | Hinweis |", "|---|---|---|---|---|"]
     for nr, seite, name, e, info in zeilen:
         out.append(f"| {nr} | {seite} | {name.replace('|', '/')} | {e} | {info} |")
     out += ["", "Ob die Stelle die Aussage des Befunds im Zusammenhang trägt, ist damit nicht geprüft. "
-            "Befunde über etwas Fehlendes zusätzlich mit Synonymen im ganzen Text suchen."]
+            "Bei „prüfen“ die genannten Stellen lesen: Ein Treffer heißt nicht, dass das Fehlende doch da ist."]
     text = "\n".join(out)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text + "\n")
-    print(text)
+        kurz = [z for z in out if not z.startswith("| ") or " | OK |" not in z and " | bestätigt |" not in z]
+        print("\n".join(kurz[:-1]) + f"\n\nVoller Bericht: {a.out}")
+    else:
+        print(text)
 
 
 if __name__ == "__main__":

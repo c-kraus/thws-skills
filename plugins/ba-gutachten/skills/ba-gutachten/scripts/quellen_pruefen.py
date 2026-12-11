@@ -30,6 +30,7 @@ Suche auftauchen, werden zum Nachsehen markiert. Die Prüfung macht der Mensch.
 Aufruf:
   python3 quellen_pruefen.py literatur.txt [--jahr 2026] [--out bericht.md]
   python3 quellen_pruefen.py --aus-text arbeit.txt --liste-out literatur.txt --jahr 2026 --out bericht.md
+  python3 quellen_pruefen.py --einzeln "Cappelli, P. (2008) Talent Management for the Twenty-First Century …"
 """
 import argparse
 import collections
@@ -297,7 +298,14 @@ def pruefe(ref):
     if einstufung.startswith("gefunden") and jahr_arbeit and best and best.get("jahr") \
             and int(best["jahr"]) != jahr_arbeit:
         einstufung += ", Jahr ±1" if abs(int(best["jahr"]) - jahr_arbeit) == 1 else ", Jahr weicht ab"
+        if einstufung.endswith("weicht ab") and not einstufung.startswith("gefunden (DOI)"):
+            hinweis = "Treffer evtl. andere Auflage, Übersetzung oder Nachdruck"
+        if re.search(r"\b(\d+(st|nd|rd|th)|revised|expanded)\s+ed|\bed\.|edition|aufl", ref, re.I) \
+                and einstufung.endswith("weicht ab"):
+            hinweis = "Auflage angegeben: Treffer ist vermutlich eine andere Auflage"
     if einstufung == "nicht gefunden":
+        if s < 0.4:
+            best = None          # kein sinnvoller Kandidat, nichts Irreführendes anzeigen
         if ist_web(ref):
             hinweis = hinweis or "Webquelle/Handle"
         elif sieht_aus_wie_artikel(ref):
@@ -316,7 +324,26 @@ def main():
     ap.add_argument("--jahr", type=int, default=datetime.date.today().year,
                     help="Bezugsjahr für die Altersrechnung (Abgabejahr)")
     ap.add_argument("--out")
+    ap.add_argument("--einzeln", metavar="ANGABE",
+                    help="eine einzelne Angabe nachsehen: zeigt die besten Kandidaten mit Ähnlichkeit")
     a = ap.parse_args()
+
+    if a.einzeln:
+        ref = a.einzeln
+        doi = doi_der_angabe(ref)
+        if doi:
+            d = per_doi(doi)
+            print(f"DOI {doi}: " + (f"{d['titel']} ({d['jahr']}, {d['quelle']}), Ähnlichkeit "
+                                    f"{aehnlich(ref, d['titel'], d.get('autoren'))}" if d else "nicht auflösbar"))
+        kand = crossref(ref) + openalex(ref)
+        kand = sorted(((aehnlich(ref, k["titel"], k.get("autoren")), k) for k in kand), key=lambda x: -x[0])
+        print(f"Jahr laut Angabe: {jahr_der_angabe(ref)}")
+        for sc, k in kand[:6]:
+            print(f"  {sc:.2f}  {k['jahr']}  {', '.join(k.get('autoren') or [])[:30]:30}  "
+                  f"{k['titel'][:80]}  [{k['quelle']}] {k.get('doi') or ''}")
+        if not kand:
+            print("  keine Kandidaten")
+        return
 
     if a.aus_text:
         quellen = verzeichnis_aus_text(open(a.aus_text, encoding="utf-8").read())
