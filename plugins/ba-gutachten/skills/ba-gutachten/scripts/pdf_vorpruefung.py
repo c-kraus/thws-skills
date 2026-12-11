@@ -68,7 +68,7 @@ def seitenlabels(seiten):
     """Gedruckte Seitenzahl je PDF-Seite aus Kopf- und Fußzeilen.
     Arabische Zahlen über den häufigsten Versatz (PDF-Seite minus gedruckte
     Seite), römische Zahlen für die Vorseiten. Liefert Liste (None = unbekannt)."""
-    arab, rom = {}, {}
+    arab, rom, rom_rein = {}, {}, {}
     for nr, s in enumerate(seiten, 1):
         z = [x.strip() for x in s.splitlines() if x.strip()]
         kand = z[-3:] + z[:3]
@@ -83,16 +83,22 @@ def seitenlabels(seiten):
                     arab.setdefault(nr, set()).add(int(t))
                 elif len(t) <= 6 and ROEMISCH.fullmatch(t):
                     rom.setdefault(nr, t.lower())
+                    if t == zeile.strip(" -–|."):      # Zeile besteht nur aus der Zahl
+                        rom_rein.setdefault(nr, t.lower())
     versatz = collections.Counter(nr - n for nr, ns in arab.items() for n in ns if nr - n >= 0)
     labels = [None] * len(seiten)
     off, anzahl = (versatz.most_common(1)[0] if versatz else (None, 0))
     if off is not None and anzahl >= max(3, len(seiten) // 5):
         erste = min(nr for nr, ns in arab.items() if (nr - off) in ns)
         for nr in range(erste, len(seiten) + 1):
-            labels[nr - 1] = str(nr - off)
+            # Verzeichnisse und Anhang hinter dem Text sind oft wieder römisch nummeriert:
+            # eine Seite mit eigener römischer Zahl und ohne passende arabische bleibt römisch.
+            if (nr - off) in arab.get(nr, ()) or nr not in rom_rein:
+                labels[nr - 1] = str(nr - off)
     for nr, r in rom.items():
         if labels[nr - 1] is None:
-            labels[nr - 1] = r
+            # eine Zeile, die nur aus der Zahl besteht, schlägt das letzte Wort einer Zeile
+            labels[nr - 1] = rom_rein.get(nr, r)
     return labels, off
 
 

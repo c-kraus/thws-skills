@@ -217,7 +217,9 @@ START = [
     re.compile(r"^[A-ZÄÖÜÀ-Ý][\w'’\-]+([ \-][\w'’\-]+){0,3},\s*[A-ZÄÖÜÀ-Ý]"),
     re.compile(r"^(van|von|de|der|da|di|la|le|du|del)\s+[A-ZÄÖÜ]", re.I),
     # Organisation (Jahr) bzw. Organisation, Jahr.  (auch n.d.)
-    re.compile(r"^[A-ZÄÖÜ][\w&.,'’\- ]{1,120}\(((19|20)\d\d[a-z]?|n\.\s?d\.)\)"),
+    # (auch Titel zuerst, mit Gedankenstrich oder Fragezeichen, und Herausgeber-Zusatz)
+    re.compile(r"^[A-ZÄÖÜ][\w&.,'’\-–:?! ]{1,120}(\((Hrsg|Hg|Eds?|eds?)\.?\)\s*)?"
+               r"\(((19|20)\d\d[a-z]?|n\.\s?d\.)\)"),
     re.compile(r"^[A-ZÄÖÜ][\w&.'’\- ]{1,100},\s*((19|20)\d\d[a-z]?[.,]|n\.\s?d\.)"),
     # nummerierte Stile
     re.compile(r"^\[\d{1,3}\]"),
@@ -229,15 +231,30 @@ def verzeichnis_aus_text(text):
     kopf = [i for i, z in enumerate(zeilen) if KOPF.match(z)]
     if not kopf:
         return []
+
+    def sieht_aus_wie_eintrag(z):
+        s = re.sub(r"^[^\w\[(]+", "", " ".join(z.split()))
+        return any(p.match(s) for p in START)
+
+    # Anfang ist die erste Überschrift, auf die Einträge folgen. Läuft das Verzeichnis über
+    # mehrere Seiten, steht die Überschrift oft als Kopfzeile auf jeder Seite; die letzte zu
+    # nehmen hieße, nur die letzte Seite zu lesen.
     beginn = kopf[-1] + 1
+    for k in kopf:
+        if sum(sieht_aus_wie_eintrag(z) for z in zeilen[k + 1:k + 40]) >= 2:
+            beginn = k + 1
+            break
     ende = len(zeilen)
     for i in range(beginn + 3, len(zeilen)):
         if ENDE.match(zeilen[i]):
             ende = i
             break
+    # Leerzeilen bleiben vorerst als "" stehen: Manche Verzeichnisse trennen Einträge nur
+    # durch eine Leerzeile, ohne hängenden Einzug.
     teil = [z.rstrip() for z in zeilen[beginn:ende]]
-    teil = [z for z in teil if z.strip() and not re.fullmatch(r"\s*([ivxlc]+|\d{1,3})\s*", z, re.I)]
-    if not teil:
+    teil = ["" if not z.strip() else z for z in teil
+            if not KOPF.match(z) and not re.fullmatch(r"\s*([ivxlc]+|\d{1,3})\s*", z, re.I)]
+    if not any(teil):
         return []
 
     def einzug(z):
@@ -250,6 +267,42 @@ def verzeichnis_aus_text(text):
     def startet(z):
         return any(p.match(glatt(z)) for p in START)
 
+    def fertig(e):
+        return e.rstrip().endswith((".", ")", "]"))
+
+    def anhaengen(e, s):
+        letztes = e.split()[-1] if e.split() else ""
+        if re.search(r"(https?://|doi|10\.\d)", letztes, re.I) and letztes.endswith(("-", "/", ".", "_")):
+            return e + s                           # zerrissene DOI oder URL
+        if e.endswith("-") and s[:1].islower():
+            return e[:-1] + s                      # Silbentrennung
+        return e + " " + s
+
+    # Absatzstil: Steht vor fast jedem Eintragsanfang eine Leerzeile, ist jeder Absatz ein
+    # Eintrag. Ein Absatz, dessen Vorgänger nicht mit Punkt oder Klammer endet, ist die
+    # Fortsetzung über einen Seitenumbruch.
+    anfaenge = [i for i, z in enumerate(teil) if z and startet(z)]
+    mit_leer = sum(1 for i in anfaenge if i == 0 or not teil[i - 1])
+    if len(anfaenge) >= 5 and mit_leer >= 0.8 * len(anfaenge):
+        absaetze, akt = [], []
+        for z in teil + [""]:
+            if z:
+                akt.append(z)
+            elif akt:
+                absaetze.append(akt)
+                akt = []
+        eintraege = []
+        for a in absaetze:
+            text = glatt(a[0])
+            for z in a[1:]:
+                text = anhaengen(text, glatt(z))
+            if eintraege and not (startet(a[0]) and fertig(eintraege[-1])):
+                eintraege[-1] = anhaengen(eintraege[-1], text)
+            else:
+                eintraege.append(text)
+        return [e for e in eintraege if len(e) > 15]
+
+    teil = [z for z in teil if z]
     # Einzug der Eintragsanfänge: häufigster Einzug der Zeilen, die wie ein Anfang aussehen.
     # Folgezeilen mit hängendem Einzug liegen rechts davon, auch wenn es nur ein Zeichen ist.
     basis = collections.Counter(einzug(z) for z in teil if startet(z))
@@ -259,18 +312,11 @@ def verzeichnis_aus_text(text):
         s = glatt(z)
         jahr_frueh = bool(JAHR_FREI.search(re.sub(r"https?://\S+|10\.\d{4,9}/\S+", " ", s)[:150])
                           or re.search(r"\bn\.\s?d\.", s[:150]))
-        voriges_fertig = not eintraege or eintraege[-1].rstrip().endswith((".", ")", "]"))
-        neu = einzug(z) <= basis and startet(z) and (jahr_frueh or voriges_fertig)
+        neu = einzug(z) <= basis and startet(z) and (jahr_frueh or not eintraege or fertig(eintraege[-1]))
         if neu or not eintraege:
             eintraege.append(s)
-            continue
-        letztes = eintraege[-1].split()[-1] if eintraege[-1].split() else ""
-        if re.search(r"(https?://|doi|10\.\d)", letztes, re.I) and letztes.endswith(("-", "/", ".", "_")):
-            eintraege[-1] += s                       # zerrissene DOI oder URL
-        elif eintraege[-1].endswith("-") and s[:1].islower():
-            eintraege[-1] = eintraege[-1][:-1] + s   # Silbentrennung
         else:
-            eintraege[-1] += " " + s
+            eintraege[-1] = anhaengen(eintraege[-1], s)
     return [e for e in eintraege if len(e) > 15]
 
 
