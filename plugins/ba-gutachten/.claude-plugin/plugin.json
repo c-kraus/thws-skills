@@ -1,6 +1,6 @@
 {
   "name": "ba-gutachten",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Erstelle ein akademisches Kurzgutachten für Bachelor- oder Masterarbeiten an der THWS (Fakultät Wirtschaftsingenieurwesen). Immer verwenden wenn: der Nutzer eine Abschlussarbeit bewerten möchte, ein Gutachten oder Kurzgutachten für eine BA/MA gefragt wird, eine Note für eine Abschlussarbeit…",
   "author": {
     "name": "Christian Kraus"
