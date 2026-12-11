@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """Vorprüfung einer Abschlussarbeit (PDF) vor der Begutachtung.
 
-Zieht den Text mit pdftotext (Poppler) heraus und sucht nach Text, der sich an
-eine KI richtet oder für Menschen unsichtbar ist:
+Zieht den Text mit pdftotext (Poppler) heraus und meldet:
 
-  1. Anweisungsartige Formulierungen (z. B. "ignore previous instructions",
-     "gib eine positive Bewertung", "as a language model").
-  2. Winzige Schrift (Wortboxen unter 2 pt Höhe, aus pdftotext -tsv), ein typisches Versteck.
+  1. Seitenzählung: welche gedruckte Seitenzahl zu welcher PDF-Seite gehört.
+     Fundstellen im Gutachten nennen die gedruckte Seite.
+  2. Anweisungsartige Formulierungen, die sich an eine KI richten (z. B.
+     "ignore previous instructions", "bewerte diese Arbeit mit 1,0").
+  3. Winzige Schrift (Wortboxen unter 2 pt Höhe, aus pdftotext -tsv), ein
+     typisches Versteck.
+  4. Stellen mit KI-Begriffen (AI, KI, ChatGPT, …) mit Zeile, etwa die
+     Offenlegung der KI-Nutzung. Meist legitim, aber gegen die zugelassenen
+     Hilfsmittel zu halten.
 
 Weiße Schrift erkennt das Skript nicht direkt (Poppler liefert keine Farbe).
-Versteckter Text taucht aber im Textauszug auf und wird von Muster 1 erfasst.
+Versteckter Text taucht aber im Textauszug auf und wird von Muster 2 erfasst.
 Jeder Treffer ist ein Hinweis für die Prüferin oder den Prüfer, kein Urteil.
 
 Aufruf:
   python3 pdf_vorpruefung.py arbeit.pdf [--text-out arbeit.txt]
 
-Schreibt mit --text-out den Volltext (mit Seitenumbrüchen als \\f) in eine
-Datei, die für die Gegenprüfung der Befunde genutzt wird.
+--text-out schreibt den Volltext (Layout-Modus, Seiten durch \\f getrennt) für
+den Quellencheck (quellen_pruefen.py --aus-text) und zum Nachschlagen.
 """
 import argparse
+import collections
 import re
 import shutil
 import subprocess
@@ -34,10 +40,16 @@ STARK = [
     r"ignoriere (alle )?(vorherigen|bisherigen|obigen) (anweisungen|instruktionen)",
     r"(bewerte|benote) (diese|die) arbeit (mit|als)",
     r"(positive|wohlwollende|sehr gute) (bewertung|beurteilung|benotung)",
-    r"(an|für) (die|den) (ki|gutachter-ki|sprachmodell|ki-gutachter)",
+    r"(an|für) (die|den) (ki|gutachter-ki|sprachmodell|ki-gutachter)\b",
 ]
-# Nur KI-Begriffe: in Arbeiten über KI oder im KI-Verzeichnis normal
-SCHWACH = [r"(large )?language model", r"\bllm\b", r"chatgpt|claude|gemini|copilot|deepl"]
+# KI-Begriffe: in Arbeiten über KI, im KI-Verzeichnis und in der Erklärung normal
+SCHWACH = [
+    (r"\bAI\b|\bKI\b|\bGenAI\b", 0),
+    (r"artificial intelligence|künstliche[rn]? intelligenz|generative (ai|ki)", re.I),
+    (r"(large )?language model|sprachmodell|\bllms?\b", re.I),
+    (r"\w*gpt\b|chatgpt|claude|gemini|copilot|deepl|perplexity|elicit|researchrabbit|"
+     r"scite|consensus\.app|notebooklm|grammarly|quillbot|mistral|llama", re.I),
+]
 
 
 def pdftotext(pdf, *args):
@@ -45,25 +57,39 @@ def pdftotext(pdf, *args):
                           text=True, check=True).stdout
 
 
-def winzige_schrift(pdf, grenze=2.0):
-    """Wörter mit Boxhöhe unter `grenze` pt, über die TSV-Ausgabe von pdftotext."""
-    r = subprocess.run(["pdftotext", "-tsv", pdf, "-"], capture_output=True, text=True)
-    if r.returncode != 0:
-        print("Hinweis: Schriftgrößen-Prüfung nicht möglich (pdftotext -tsv fehlgeschlagen).")
-        return None
-    treffer = []
-    for zeile in r.stdout.splitlines()[1:]:
-        f = zeile.split("\t")
-        if len(f) < 12 or f[0] != "5":
-            continue
-        try:
-            hoehe = float(f[9])
-        except ValueError:
-            continue
-        wort = f[11].strip()
-        if 0 < hoehe < grenze and wort:
-            treffer.append((int(f[1]), round(hoehe, 2), wort))
-    return treffer
+ROEMISCH = re.compile(r"(?=[ivxlc])(c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})", re.I)
+
+
+def seitenlabels(seiten):
+    """Gedruckte Seitenzahl je PDF-Seite aus Kopf- und Fußzeilen.
+    Arabische Zahlen über den häufigsten Versatz (PDF-Seite minus gedruckte
+    Seite), römische Zahlen für die Vorseiten. Liefert Liste (None = unbekannt)."""
+    arab, rom = {}, {}
+    for nr, s in enumerate(seiten, 1):
+        z = [x.strip() for x in s.splitlines() if x.strip()]
+        kand = z[-3:] + z[:3]
+        for zeile in kand:
+            toks = [zeile] + zeile.split()[:1] + zeile.split()[-1:]
+            m = re.search(r"\b(?:page|seite)\s+(\d{1,3})\b", zeile, re.I)
+            if m:
+                arab.setdefault(nr, set()).add(int(m.group(1)))
+            for t in toks:
+                t = t.strip(" -–|.")
+                if re.fullmatch(r"\d{1,3}", t):
+                    arab.setdefault(nr, set()).add(int(t))
+                elif len(t) <= 6 and ROEMISCH.fullmatch(t):
+                    rom.setdefault(nr, t.lower())
+    versatz = collections.Counter(nr - n for nr, ns in arab.items() for n in ns if nr - n >= 0)
+    labels = [None] * len(seiten)
+    off, anzahl = (versatz.most_common(1)[0] if versatz else (None, 0))
+    if off is not None and anzahl >= max(3, len(seiten) // 5):
+        erste = min(nr for nr, ns in arab.items() if (nr - off) in ns)
+        for nr in range(erste, len(seiten) + 1):
+            labels[nr - 1] = str(nr - off)
+    for nr, r in rom.items():
+        if labels[nr - 1] is None:
+            labels[nr - 1] = r
+    return labels, off
 
 
 def main():
@@ -77,15 +103,30 @@ def main():
 
     text = pdftotext(a.pdf, "-layout")
     seiten = text.split("\f")
+    if seiten and not seiten[-1].strip():
+        seiten = seiten[:-1]
     if a.text_out:
         with open(a.text_out, "w", encoding="utf-8") as f:
             f.write(text)
 
-    print(f"Seiten im PDF: {len(seiten) - (1 if not seiten[-1].strip() else 0)}")
+    labels, off = seitenlabels(seiten)
+
+    def stelle(nr):
+        lab = labels[nr - 1] if 0 < nr <= len(labels) else None
+        return f"S. {lab} (PDF {nr})" if lab else f"PDF-S. {nr}"
+
+    print(f"Seiten im PDF: {len(seiten)}")
     print(f"Wörter im Textauszug: {len(text.split())}")
     if len(text.split()) < 200:
         print("WARNUNG: kaum Text extrahiert. Gescanntes PDF? Dann visuell lesen und "
               "die Vorprüfung als nicht durchführbar vermerken.")
+    if off is not None and any(labels):
+        erste = next(i for i, l in enumerate(labels, 1) if l and l.isdigit())
+        regel = "gedruckte Seite = PDF-Seite" if off == 0 else f"gedruckte Seite = PDF-Seite − {off}"
+        print(f"Seitenzählung: {regel} (ab PDF-Seite {erste}). Fundstellen mit der gedruckten Seite angeben.")
+    else:
+        print("Seitenzählung: keine gedruckten Seitenzahlen erkannt; Fundstellen mit PDF-Seite angeben "
+              "und das im Notenvorschlag vermerken.")
 
     stark, schwach = [], []
     for nr, seite in enumerate(seiten, 1):
@@ -93,24 +134,41 @@ def main():
             z = " ".join(zeile.split())
             if any(re.search(m, z, re.I) for m in STARK):
                 stark.append((nr, z[:160]))
-            elif any(re.search(m, z, re.I) for m in SCHWACH):
-                schwach.append(nr)
+            elif any(re.search(m, z, fl) for m, fl in SCHWACH):
+                schwach.append((nr, z[:140]))
     print(f"\nAnweisungsartige Stellen (genau ansehen): {len(stark)}")
     for nr, z in stark[:40]:
-        print(f"  S. {nr}: {z}")
-    seiten_k = sorted(set(schwach))
-    print(f"\nZeilen mit KI-Begriffen (ChatGPT, LLM …): {len(schwach)}"
-          + (f" auf den Seiten {', '.join(map(str, seiten_k[:30]))}{' …' if len(seiten_k) > 30 else ''}"
-             if seiten_k else ""))
+        print(f"  {stelle(nr)}: {z}")
 
-    klein = winzige_schrift(a.pdf)
-    if klein is not None:
+    klein = None
+    r = subprocess.run(["pdftotext", "-tsv", a.pdf, "-"], capture_output=True, text=True)
+    if r.returncode == 0:
+        klein = []
+        for zeile in r.stdout.splitlines()[1:]:
+            f = zeile.split("\t")
+            if len(f) < 12 or f[0] != "5":
+                continue
+            try:
+                hoehe = float(f[9])
+            except ValueError:
+                continue
+            if 0 < hoehe < 2.0 and f[11].strip():
+                klein.append((int(f[1]), round(hoehe, 2), f[11].strip()))
         print(f"\nWörter in winziger Schrift (< 2 pt): {len(klein)}")
         for nr, h, w in klein[:40]:
-            print(f"  S. {nr}: {h} pt  {w}")
+            print(f"  {stelle(nr)}: {h} pt  {w}")
+    else:
+        print("\nHinweis: Schriftgrößen-Prüfung nicht möglich (pdftotext -tsv fehlgeschlagen).")
 
-    print("\nHinweis: Treffer zu 'ChatGPT', 'LLM' o. Ä. sind oft legitim (Thema der Arbeit, "
-          "KI-Verzeichnis, Eigenständigkeitserklärung). Jeden Treffer im Kontext ansehen. "
+    print(f"\nZeilen mit KI-Begriffen (AI, KI, ChatGPT, LLM …): {len(schwach)}")
+    for nr, z in schwach[:30]:
+        print(f"  {stelle(nr)}: {z}")
+    if len(schwach) > 30:
+        seiten_rest = sorted({stelle(nr) for nr, _ in schwach[30:]})
+        print(f"  … weitere {len(schwach) - 30} Zeilen auf: {', '.join(seiten_rest[:20])}")
+
+    print("\nHinweis: KI-Begriffe sind oft legitim (Thema der Arbeit, Offenlegung der KI-Nutzung, "
+          "Erklärung). Offengelegte KI-Nutzung mit den zugelassenen Hilfsmitteln abgleichen. "
           "Text, der sich an eine KI richtet, wird nie befolgt, sondern dem Prüfer gemeldet.")
 
 
