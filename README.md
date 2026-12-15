@@ -138,7 +138,13 @@ Versionen pflegt der Hook `.githooks/pre-commit`: Er hebt bei jedem Commit die P
 
 Die Repos sind maßgeblich. thws-skills kommt über den Marketplace nach claude.ai (siehe Installation). Skills aus anderen, nicht als Marketplace eingerichteten Repos werden weiter von Hand hochgeladen (*Customize → Skills → Skill hochladen*, „Hochladen und ersetzen“ behält die Versionshistorie).
 
-Skills in `claude-ai-only.txt` werden von `install.sh` nicht nach `~/.claude/skills` verlinkt, weil sie über claude.ai bereits aktiv sind (sonst sieht Claude sie doppelt). `skill-sync-check.py` vergleicht sie direkt mit dem Repo-Ordner.
+Die Claude-Desktop-App lädt auf claude.ai installierte Plugins auch in lokale Claude-Code-Sessions. Wer die Skills zusätzlich mit `install.sh` verlinkt, sieht sie deshalb doppelt (`name` und `name:name`). Abhilfe je Computer: die Plugin-Kopien in `~/.claude/settings.json` abschalten, auf claude.ai bleiben sie aktiv.
+
+```json
+"enabledPlugins": { "accounting-qa@inline": false, "arcade-games@inline": false }
+```
+
+Ein Eintrag je installiertem Plugin. Skills in `claude-ai-only.txt` (derzeit keine) verlinkt `install.sh` nicht, `skill-sync-check.py` vergleicht sie direkt mit dem Repo-Ordner.
 
 `tools/skill-sync-check.py` vergleicht jeden Repo-Skill mit dem Stand auf claude.ai. Vergleichsbasis sind die Kopien, die die Claude-Desktop-App von deinen claude.ai-Skills und -Plugins anlegt. Für Skills, die dort fehlen, nimmt das Skript das Upload-Protokoll `~/.claude/skill-upload-log.json`, in dem der Stand jedes Skills beim letzten Hochladen steht. Gemeldet wird je Skill *gleich* bzw. *hochgeladen*, *Repo neuer* (hochladen), *claude.ai neuer* (ins Repo holen), *nur claude.ai* oder *Upload-Stand unbekannt*.
 
