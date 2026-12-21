@@ -10,8 +10,16 @@ Der wichtigste Unterschied zum Avatar-Weg ist die Reihenfolge: **erst der Ton, d
 |---|---|---|
 | VoiceStudio mit Sprach- und Whisper-Modell | `python3 -I scripts/tts.py --check` | Installation nur auf Wunsch der Lehrperson: `brew install --cask debpalash/tap/voicestudio`, dann die Einrichtung in der App abschließen (das Fenster muss die Lehrperson selbst bedienen). Modelle mit `voicestudio models install <id>`. |
 | Lizenz des Sprachmodells | `voicestudio models license show k2-fsa/OmniVoice` | Die Lehrperson entscheidet und stimmt selbst zu. Das Standardmodell OmniVoice ist **nur nicht-kommerziell** nutzbar (CC-BY-NC): Lehre an der Hochschule ja, Kundenprojekte und bezahlte Weiterbildung nein. Nie stillschweigend `--accept-license` setzen. |
-| Gespeicherte Stimme je Sprache | `voicestudio voices list` | Die Lehrperson nimmt je Sprache 10–15 s auf (ruhiger Raum, Erklärton, Text mitliefern). Stille abschneiden, Mono-WAV, Spitzen bei etwa −2 dB, dann `voicestudio voices clone --name <Name> --language german --audio ref.wav --ref-text "<Text>"`. Mit Transkript darf die Aufnahme höchstens 20 s lang sein. Nur die eigene Stimme klonen, nie die anderer Personen. |
+| Gespeicherte Stimme je Sprache | `voicestudio voices list` | Die Lehrperson nimmt je Sprache 10–15 s auf (ruhiger Raum, Erklärton, Text mitliefern). Stille abschneiden, Mono-WAV, Spitzen bei etwa −2 dB, **entrauschen** (siehe unten), dann `voicestudio voices clone --name <Name> --language german --audio ref.wav --ref-text "<Text>"`. Mit Transkript darf die Aufnahme höchstens 20 s lang sein. Nur die eigene Stimme klonen, nie die anderer Personen. |
 | Besetzung | `people.<person>.local` in `~/.config/thws-video/cast.json` | `{"voices": {"de": "<Name>", "en": "<Name>"}, "speed": {"de": 1.0, "en": 1.0}, "seed": 7}` eintragen. Die HeyGen-Felder braucht der lokale Weg nicht. |
+
+**Referenz entrauschen.** Der Klon übernimmt das Raumrauschen der Referenzaufnahme als Teil der Stimme: Lag der Rauschteppich der Aufnahme bei −50 dB, rauschten auch alle erzeugten Szenen bei −50 dB. Mit einer kräftig entrauschten Referenz lagen sie bei −64 bis −81 dB (HeyGen: −67 dB). `voicestudio audio clean` brachte dabei nichts Messbares, ffmpeg schon:
+
+```bash
+ffmpeg -i ref.wav -af "highpass=f=70,afftdn=nr=30:nf=-48:tn=1,afftdn=nr=12:nf=-60,agate=threshold=0.006:ratio=3:attack=5:release=180:range=0.12" ref_clean.wav
+```
+
+`nf` ist der gemessene Rauschteppich der Aufnahme. Die Lehrperson hört eine Szene mit roher und mit entrauschter Referenz im Vergleich und entscheidet, denn zu starkes Entrauschen kann die Stimme dumpfer machen. Rauscht ein fertiges Video, liegt es an der Referenz, nicht am Schnitt: Stimme neu anlegen, dann `tts.py --force`.
 
 Gemessen im Dezember 2026 auf einem Mac mini mit Apple Silicon: OmniVoice spricht Deutsch und Englisch mit rund 2,2 bis 2,3 Wörtern pro Sekunde (HeyGen: 2,7 bis 2,9), `speed` 1.15 bringt das HeyGen-Tempo. Die Rechenzeit liegt beim 1,5-Fachen der Audiolänge.
 
@@ -39,7 +47,8 @@ Das Skript schreibt `audio/<szene>.wav`, `audio/timing.json` und `anim/timing.js
 
 1. Satz umstellen oder das Wort ersetzen (im Storyboard und im Plan).
 2. `"speak"` in der Szene: Der Text für die Stimme weicht vom Sprechtext ab, z. B. „W A C C“ oder „Wack“ für WACC. Die Wortzeiten gelten weiter für den Sprechtext.
-3. Eine Ausspracheregel in VoiceStudio (`voicestudio pronunciation`), wenn der Begriff in vielen Videos vorkommt.
+3. `"seed": 11` in der Szene: Die Stimme spricht nur diese Szene neu, mit anderem Startwert. Hilft bei einem eingefügten oder verschluckten Wort und bei schiefer Betonung.
+4. Eine Ausspracheregel in VoiceStudio (`voicestudio pronunciation`), wenn der Begriff in vielen Videos vorkommt.
 
 Eine Szene wird nur neu gesprochen, wenn sich Text, Stimme, Tempo oder Seed geändert haben. Der Lehrperson zwei bis drei Szenen als Hörprobe schicken und das Tempo bestätigen lassen (`"speed"` im Plan oder in der Besetzung), bevor die Animation gebaut wird.
 
@@ -100,6 +109,8 @@ Ablage (Schritt 8 des Hauptablaufs) unverändert. In `storyboard.md` notieren: S
 
 ## Stolperfallen
 
+- Rauschen in der Stimme: kommt aus der Referenzaufnahme (Einrichtung oben).
+- Sprechtempo schwankt von Szene zu Szene (gemessen 2,3 bis 2,9 Wörter pro Sekunde): Das ist für den Schnitt egal, weil jede Szene gemessen wird. Stört es beim Hören, die Szene mit anderem `seed` neu sprechen.
 - VoiceStudio läuft nicht: `tts.py` sagt es. Die App muss offen sein; nach einem Neustart dauert die erste Szene länger, weil das Modell geladen wird.
 - Sprechtext nach dem Ton geändert, Clips nicht neu aufgenommen: Bild und Ton laufen auseinander. Reihenfolge immer `tts.py` → `capture.py clips` → `compose.py`.
 - Abkürzungen und Zahlen: so schreiben, wie sie gesprochen werden sollen ([stil.md](stil.md)). Was die Rücktranskription anders hört, anhören und nicht wegdiskutieren.

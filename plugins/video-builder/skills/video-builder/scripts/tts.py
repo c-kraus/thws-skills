@@ -11,7 +11,8 @@ computer. The plan is the same file studio.py reads, with "path": "local" and on
   "title": "...", "lang": "de", "path": "local",
   "scenes": [
     {"type": "video", "clip": "clips/s01_titel.mp4", "script": "..."},
-    {"type": "video", "clip": "clips/s02_schritt.mp4", "script": "...", "speak": "optional respelling for the voice"}
+    {"type": "video", "clip": "clips/s02_schritt.mp4", "script": "...", "speak": "optional respelling for the voice",
+     "seed": 11}                                   # optional: speak this scene again with another seed
   ]
 }
 
@@ -179,12 +180,13 @@ def main():
             continue
         script = sc["script"].strip()
         text = (sc.get("speak") or script).strip()
-        h = hashlib.sha256(json.dumps([text, script, voice, language, speed, seed]).encode()).hexdigest()[:16]
+        sd = int(sc.get("seed", seed))                    # another seed re-rolls one scene (a slip, an odd stress)
+        h = hashlib.sha256(json.dumps([text, script, voice, language, speed, sd]).encode()).hexdigest()[:16]
         wav = out / f"{name}.wav"
         old = scenes.get(name)
         if force or not old or old.get("hash") != h or not wav.exists():
             txt = out / f"{name}.txt"; txt.write_text(text)
-            r = run("speak", "--voice", voice, "--language", language, "--speed", str(speed), "--seed", str(seed),
+            r = run("speak", "--voice", voice, "--language", language, "--speed", str(speed), "--seed", str(sd),
                     "--text-file", str(txt), "-o", str(wav), "--overwrite")
             txt.unlink()
             if r.returncode or not wav.exists():

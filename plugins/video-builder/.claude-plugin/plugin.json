@@ -1,6 +1,6 @@
 {
   "name": "video-builder",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Builds short tutorial and explainer videos for lecture material from precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice, on two paths: with a HeyGen avatar, or local without avatar (voice cloned with VoiceStudio on the own computer, no credits). Eight formats with their own dramaturgy and template…",
   "author": {
     "name": "Christian Kraus"
