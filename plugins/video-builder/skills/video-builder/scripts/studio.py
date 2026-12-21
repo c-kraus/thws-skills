@@ -44,6 +44,8 @@ def main():
         i = args.index("--cast"); cast_path = pathlib.Path(os.path.expanduser(args[i + 1])); del args[i:i + 2]
     plan_path = pathlib.Path(args[0])
     plan = json.loads(plan_path.read_text())
+    if plan.get("path") == "local":
+        sys.exit('this plan has "path": "local": use tts.py and compose.py (references/lokal.md), not studio.py')
     if not cast_path.exists():
         sys.exit(f"cast file missing: {cast_path} (copy references/cast.example.json and fill in the IDs)")
     cast = json.loads(cast_path.read_text())

@@ -3,6 +3,7 @@
 Usage (always with python3 -I):
   python3 -I finish.py VIDEO.mp4 OUT.mp4 [--plan plan.json] [--label TEXT] [--no-label]
                        [--avatar "a-b,c-d"] [--intro-end S] [--outro-start S] [--every S]
+  python3 -I finish.py VIDEO.mp4 OUT.mp4 --cuts VIDEO.cuts.json --label TEXT        local path (compose.py)
 
 - Label: the EU AI Act (Art. 50(4), in force since 2 Aug 2026) requires disclosure of deepfakes, and an avatar that
   looks and sounds like the lecturer is one. The script renders TEXT (default below) as a small dark badge with an
@@ -12,6 +13,9 @@ Usage (always with python3 -I):
   This works when the number of cuts is the number of scenes minus one; otherwise the script says so and falls back
   to intro and outro (first and last cut), which misses avatar scenes in the middle: then pass --avatar "a-b,c-d"
   with the intervals in seconds (read them off the printed cuts). --intro-end / --outro-start fix only the fallback.
+- Local path (--cuts, written by compose.py): no avatar, but the cloned voice is AI-generated too. The cuts come
+  from the file instead of scene detection, and the label sits on the first and the last scene (the title card and
+  the closing card); --avatar "a-b,c-d" sets other intervals, e.g. "0-<end>" for the whole video.
 - Contact sheet: one frame every S seconds (default 3) -> OUT.sheet.png. Look at it: the label must sit only on the
   avatar. End frames: the last frame before every cut and before the end -> OUT.ends.png. Look at it: every
   animation must show its end state there; a frame caught mid-motion means the next scene cut it off.
@@ -96,17 +100,24 @@ def main():
     if no_label:
         sys.argv.remove("--no-label")
     intro, outro, every = arg("--intro-end"), arg("--outro-start"), float(arg("--every", "3"))
-    plan, manual = arg("--plan"), arg("--avatar")
+    plan, manual, cutfile = arg("--plan"), arg("--avatar"), arg("--cuts")
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     total = duration(src)
-    found = merge_cuts(cuts(src))
+    if cutfile:
+        import json
+        known = json.loads(pathlib.Path(cutfile).read_text())["scenes"]
+        found = [sc["start"] for sc in known[1:]]
+    else:
+        found = merge_cuts(cuts(src))
     print(f"{total:.1f} s, scene cuts at: {', '.join(f'{c:.2f}' for c in found) or 'none'}")
     iv = None
+    if cutfile and not manual:
+        iv = [(0.0, known[0]["end"])] + ([(known[-1]["start"], total)] if len(known) > 1 else [])
     if manual:
         iv = [tuple(map(float, p.split("-"))) for p in manual.split(",")]
-    elif plan:
+    elif plan and not cutfile:
         iv, info = avatar_intervals(plan, found, total)
         print(info if iv is not None else f"WARNING plan does not match the cuts: {info}")
         if iv is None:

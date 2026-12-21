@@ -1,28 +1,43 @@
 ---
 name: video-builder
 description: |
-  Builds short tutorial and explainer videos for lecture material with a HeyGen avatar of the lecturer: avatar intro and outro, in between precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Eight formats, each with its own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons, ends with criteria), Fehlersuche (find the mistake), Prüfschema (step-by-step rule test), Herleitung (formula derived term by term with KaTeX), Essay (ethics and philosophy as paper collage), Aufbau (anatomy of a machine or process with a running simulation); plus a quick slide video from MARP stills. Workflow: storyboard (approved) → animation → clips → studio plan with cost estimate → render only after confirmation → AI disclosure label → MP4 → optional Nextcloud link. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Avatar-Video', 'HeyGen', 'Rechenweg als Video', 'Herleitung als Video', 'Aufbau als Video', 'Video in Nextcloud'.
+  Builds short tutorial and explainer videos for lecture material from precise HTML/JS animations (THWS style) narrated in the lecturer's cloned voice. Two production paths, asked at the start: with a HeyGen avatar (avatar intro and outro, credits) or local without avatar (voice cloned on the own computer with VoiceStudio, title cards, motions timed to the measured words, no credits). Eight formats, each with its own dramaturgy and template: Rechenweg (calculation walkthrough), Konzept (concept with everyday example), Abwägung (pros and cons), Fehlersuche (find the mistake), Prüfschema (step-by-step rule test), Herleitung (formula term by term with KaTeX), Essay (ethics as paper collage), Aufbau (machine or process with a running simulation); plus a slide video from MARP stills. Storyboard approved first, AI disclosure label, optional Nextcloud link. Use for 'Lehrvideo', 'Erklärvideo', 'Tutorial-Video', 'Avatar-Video', 'HeyGen', 'Video ohne Avatar', 'VoiceStudio', 'Rechenweg als Video', 'Video in Nextcloud'.
 ---
 
 # Video Builder
 
-Macht aus Vorlesungs- und Tutoriumsmaterial kurze Erklärvideos (2–3 Minuten): Der Avatar der Lehrperson eröffnet und schließt, dazwischen laufen Animationen, die die Stimme der Lehrperson erklärt. Die Animationen sind keine KI-Bewegtbilder, sondern deterministisches HTML/JS. Nur so stimmen Zahlen, Konten und Pfeile auf den Pixel, und jeder Frame lässt sich prüfen.
+Macht aus Vorlesungs- und Tutoriumsmaterial kurze Erklärvideos (2–3 Minuten): Animationen, die die geklonte Stimme der Lehrperson erklärt. Die Animationen sind keine KI-Bewegtbilder, sondern deterministisches HTML/JS. Nur so stimmen Zahlen, Konten und Pfeile auf den Pixel, und jeder Frame lässt sich prüfen.
 
-Zwei Grundsätze tragen alles:
+## Zwei Wege: mit oder ohne Avatar
 
-1. **Der Sprechtext bestimmt das Tempo.** Animationsszenen laufen in HeyGen als Video mit `playback: {mode: "freeze", mute: true}`; ist der Text länger als der Clip, bleibt das letzte Bild stehen. Deshalb plant man Text zuerst und Animation danach.
-2. **Nichts kostet Credits ohne Freigabe.** Rendern, Looks oder Avatare anlegen, Stimmen klonen: vorher Umfang und geschätzte Credits nennen und auf ein Ja warten. Veröffentlichen (`publish_video_to_social` u. ä.) nie; die Videos lädt die Lehrperson selbst auf ihre Videoplattform.
+| | **Avatar (HeyGen)** | **Lokal (ohne Avatar)** |
+|---|---|---|
+| Bild | Avatar eröffnet und schließt, dazwischen Animation | Titelkarte, Animation, Schlusskarte |
+| Stimme | Klon in HeyGen | Klon in VoiceStudio auf dem eigenen Rechner |
+| Kosten | rund 4,4 Credits je Minute | keine |
+| Takt | Text planen, Tempo schätzen, letztes Bild friert ein | erst Ton, dann Animation an den gemessenen Wörtern |
+| Braucht | HeyGen-Connector, Avatar und Stimme im Konto | VoiceStudio (Apple Silicon oder GPU), gespeicherte Stimme |
+| Details | [references/heygen.md](references/heygen.md) | [references/lokal.md](references/lokal.md) |
+
+**Immer fragen, welcher Weg es sein soll**, bevor das Storyboard entsteht, außer die Anfrage sagt es ausdrücklich („mit Avatar“, „HeyGen“, „ohne Avatar“, „lokal“, „nur Stimme“). Keinen Weg stillschweigend annehmen, auch nicht den vom letzten Mal. Vor der Frage prüfen, was auf dem Rechner vorhanden ist (Tabelle unten): Ist nur ein Weg eingerichtet, das sagen und fragen, ob dieser Weg recht ist oder der andere eingerichtet werden soll. Nur das Referenzmaterial des gewählten Wegs lesen. Der lokale Weg ändert die Reihenfolge ab Schritt 3; er steht vollständig in [references/lokal.md](references/lokal.md), die Schritte 3 bis 7 unten beschreiben den Avatar-Weg.
+
+Grundsätze für beide Wege:
+
+1. **Der Sprechtext bestimmt das Tempo.** Avatar-Weg: Animationsszenen laufen in HeyGen als Video mit `playback: {mode: "freeze", mute: true}`; ist der Text länger als der Clip, bleibt das letzte Bild stehen. Deshalb plant man Text zuerst und Animation danach. Lokaler Weg: Der Ton wird zuerst erzeugt und gemessen, die Animation richtet sich nach den Wortzeiten.
+2. **Nichts kostet Credits ohne Freigabe.** Rendern, Looks oder Avatare anlegen, Stimmen klonen: vorher Umfang und geschätzte Credits nennen und auf ein Ja warten. Veröffentlichen (`publish_video_to_social` u. ä.) nie; die Videos lädt die Lehrperson selbst auf ihre Videoplattform. Im lokalen Weg gilt dasselbe für alles, was den Rechner oder Rechte berührt: VoiceStudio installieren, Modelle laden, Lizenzen annehmen und Stimmen klonen nur nach ausdrücklichem Ja.
+3. **Die Stimme ist immer als KI-erzeugt gekennzeichnet**, mit und ohne Avatar (Schritt 7).
 
 ## Voraussetzungen (beim ersten Lauf prüfen)
 
 | Was | Prüfen | Wenn es fehlt |
 |---|---|---|
-| HeyGen-Connector | Tools `mcp__…__create_video_from_studio` vorhanden | Connector-Karte anbieten (`suggest_connectors`), nicht selbst anmelden |
-| Besetzung | `~/.config/thws-video/cast.json` | aus [references/cast.example.json](references/cast.example.json) anlegen; IDs mit `list_avatar_groups`, `list_avatar_looks`, `list_voices` holen und mit der Lehrperson abstimmen |
+| HeyGen-Connector (nur Avatar-Weg) | Tools `mcp__…__create_video_from_studio` vorhanden | Connector-Karte anbieten (`suggest_connectors`), nicht selbst anmelden |
+| VoiceStudio (nur lokaler Weg) | `python3 -I scripts/tts.py --check` | Einrichtung nach [references/lokal.md](references/lokal.md), nur auf Wunsch der Lehrperson |
+| Besetzung | `~/.config/thws-video/cast.json` | aus [references/cast.example.json](references/cast.example.json) anlegen. Avatar-Weg: IDs mit `list_avatar_groups`, `list_avatar_looks`, `list_voices` holen und mit der Lehrperson abstimmen. Lokaler Weg: nur der Block `local` mit den Namen der gespeicherten Stimmen |
 | Chrome, Playwright, ffmpeg | `python3 -I -c "import playwright"`, `ffmpeg -version` | Chrome-Pfad per `CHROME_PATH` setzen; ohne Playwright im System-Python: `uv run --with playwright python -I scripts/capture.py …` (ebenso `finish.py`, das den KI-Hinweis mit Playwright setzt) (nutzt das installierte Chrome, lädt keinen Browser) |
 | Nextcloud (optional, für die Ablage) | `python3 -I scripts/nextcloud.py check` | `nextcloud.py login`, die Lehrperson meldet sich im Browser selbst an |
 
-Die Besetzung enthält Avatar- und Voice-IDs und bleibt **lokal**. Dieses Repo ist öffentlich: keine IDs, keine Kontodaten in Skill-Dateien, Commits oder Beispielen.
+Die Besetzung enthält Avatar- und Voice-IDs bzw. die Namen der lokalen Stimmen und bleibt **lokal**, ebenso jede Referenzaufnahme der Stimme. Dieses Repo ist öffentlich: keine IDs, keine Kontodaten in Skill-Dateien, Commits oder Beispielen.
 
 ## Ablauf
 
@@ -46,7 +61,7 @@ Dramaturgie, Szenenmuster und Sprechtext-Hinweise je Format: [references/formate
 
 ### 2. Storyboard (Checkpoint)
 
-Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage.md): je Szene Bild, Animation, Sprechtext, geschätzte Sekunden; dazu Look und Format. Danach der Abschnitt **Nachgerechnet**:
+Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage.md): je Szene Bild, Animation, Sprechtext, geschätzte Sekunden; dazu Weg, Look (Avatar-Weg) und Format. Im lokalen Weg stehen statt der Avatar-Szenen eine Titelkarte und eine Schlusskarte. Danach der Abschnitt **Nachgerechnet**:
 
 - Jede Zahl im Storyboard per Python aus den Angaben neu rechnen. Bei Accounting- und Finance-Stoff zusätzlich `accounting-qa` im Modus Datei auf das Storyboard anwenden; bei Normen den Originaltext prüfen.
 - Sprechtext nach [references/stil.md](references/stil.md): Englisch immer britisch (Locale `en-GB`), Zahlen so schreiben, wie sie gesprochen werden sollen, kurze Sätze, eine Pause-Aufforderung bei Aufgaben.
@@ -57,7 +72,9 @@ Storyboard nach [references/storyboard-vorlage.md](references/storyboard-vorlage
 
 Storyboard der Lehrperson zeigen und **auf Freigabe warten**. Änderungen jetzt sind billig, nach dem Rendern kosten sie Credits.
 
-### 3. Animation bauen
+**Lokaler Weg:** Ab hier weiter nach [references/lokal.md](references/lokal.md) (Ton mit `tts.py`, Animation mit `E.say`, Schnitt mit `compose.py`, Hinweis mit `finish.py --cuts`). Arbeitsordner, Engine, Prüfen und Ablage (Schritte 3, 4 und 8) gelten dort genauso.
+
+### 3. Animation bauen (Avatar-Weg)
 
 Arbeitsordner außerhalb jedes Kurs-Repos anlegen, Standard `~/Movies/THWS-Videos/<Kurs>/<slug>/` mit `anim/`, `clips/`, `storyboard.md`, `plan.json`. Dann `assets/anim/engine.js`, `engine.css` und die Formatvorlage nach `anim/` kopieren (beim Essay auch `essay.js` und `essay.css`) und nur den `CONFIG`-Block anpassen. Beim Format **Aufbau** stattdessen die Figur im Fork bauen bzw. wiederverwenden und nur `anim/story.js` im Arbeitsordner schreiben (Ablauf in [references/formate.md](references/formate.md#aufbau-anatomie-figur-aus-dem-fork-anatomy-thws)); Kit-Dateien nicht in den Arbeitsordner kopieren. Reicht die Vorlage nicht, Szenen mit der Engine ergänzen ([references/engine.md](references/engine.md)).
 
@@ -73,7 +90,7 @@ python3 -I <skill>/scripts/capture.py anim/<datei>.html check check/
 
 Liefert Endbild jeder Szene, `check/sheet.png` (Kontaktbogen) und Layout-Warnungen (außerhalb des Bildes, Textüberlauf, `.one`-Elemente zu lang). Kontaktbogen **ansehen**, nicht nur die Warnungen lesen: Überlappungen und verrutschte Hinweise findet nur der Blick. Für Zwischenzustände `stills check/ "3,4.5"`. Zwei bis drei Schlüsselbilder der Lehrperson schicken, bevor Clips entstehen.
 
-### 5. Clips und Upload
+### 5. Clips und Upload (Avatar-Weg)
 
 ```bash
 python3 -I <skill>/scripts/capture.py anim/<datei>.html clips clips/
@@ -87,7 +104,7 @@ python3 -I <skill>/scripts/upload.py clips/batch.json clips/<a>.mp4 clips/<b>.mp
 
 Danach `complete_asset_batch` und `get_asset_batch`, bis alle Einträge `completed` sind. `upload.py` schreibt `clips/assets.json` (Dateiname → asset_id). `capture.py clips` legt außerdem `clips/scenes.json` an (Cliplänge und Ende der letzten Bewegung je Szene), das `studio.py` liest.
 
-### 6. Studio-Plan, Kosten, Freigabe, Rendern
+### 6. Studio-Plan, Kosten, Freigabe, Rendern (Avatar-Weg)
 
 `plan.json` aus dem Storyboard schreiben (Schema im Kopf von `scripts/studio.py`) und
 
@@ -111,6 +128,8 @@ Ein Avatar, der aussieht und klingt wie die Lehrperson, gilt nach dem AI Act als
 - `*.ends.png` mit dem letzten Bild vor jedem Schnitt. Ansehen: Zeigt jede Animation dort ihr Endbild? Ein Bild mitten in der Bewegung heißt, die nächste Szene hat sie abgeschnitten.
 - `*.sheet.png` mit einem Bild alle 3 s. Ansehen: Steht der Hinweis nur auf dem Avatar? Kostet keine Credits. Zusätzlich in der Beschreibung auf der Videoplattform kennzeichnen.
 
+Im lokalen Weg gibt es keinen Avatar, aber die Stimme ist ebenso künstlich erzeugt: `finish.py … --cuts <name>_roh.cuts.json --label "KI-generierte Stimme · Inhalt von <Name>"` setzt den Hinweis auf Titel- und Schlusskarte.
+
 ### 7b. Ton (optional, ohne Credits)
 
 Für Filme aus dem model-builder (Kit ab 1.1) legt `sound.py` ein leises Musikbett und Effekte unter das gekennzeichnete Video:
@@ -123,7 +142,7 @@ Das Skript holt die Tonmarken aus `window.filmEvents()` der Seite, sucht jeden C
 
 ### 8. Ablage
 
-Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren. Videos kommen **nicht** in Git-Repos.
+Video-ID, Länge, Credits und das gemessene Sprechtempo in `storyboard.md` notieren (lokaler Weg: Stimme, Tempo, Länge). Videos kommen **nicht** in Git-Repos.
 
 Ist Nextcloud eingerichtet (`~/.config/thws-video/nextcloud.json` existiert), lädt man das fertige Video mit Hinweis hoch:
 
@@ -146,7 +165,7 @@ Bei vielen Videos auf einmal kommen hinzu:
 
 Ablauf, Briefs und Stolperfallen: [references/serie.md](references/serie.md).
 
-## Avatare und Abwechslung
+## Avatare und Abwechslung (Avatar-Weg)
 
 Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look die Formate, für die er Standard ist. `studio.py` wählt den Look über `plan.format`; eine Szene kann ihn mit `"look"` überschreiben.
 
@@ -165,5 +184,8 @@ Die Besetzung (`cast.json`) kennt Personen, je Person mehrere Looks, und je Look
 - Rendern ohne Freigabe, weil „nur ein Test“: auch ein 15-Sekunden-Test kostet rund 4 Credits.
 - Letzte Bewegung zu knapp am Szenenende: Spricht die Stimme schneller als geplant, kommt sie erst, wenn die nächste Szene schon beginnt (im Portfolio-Video war das dritte Mini-Diagramm nur 1,5 s zu sehen, in BUA1 08c wurde bei 1,0 s Abstand eine Bewegung abgeschnitten). `studio.py` warnt jetzt unter 1,5 s Abstand; diese Warnung ernst nehmen.
 - Gast-Avatar mitten im Video ohne KI-Hinweis: `finish.py` ohne `--plan` sieht nur Intro und Outro.
+- Weg nicht gefragt: Ohne ausdrückliche Angabe wird weder HeyGen noch lokal angenommen. Ein HeyGen-Video kostet Credits, ein lokales hat keinen Avatar; beides will die Lehrperson vorher wissen.
+- Lokaler Weg, Sprechtext nach dem Ton geändert: erst `tts.py`, dann Clips, dann `compose.py`, sonst laufen Bild und Ton auseinander.
+- Lokaler Weg, Hinweis der Rücktranskription überlesen: Was `tts.py` in der Spalte `note` meldet, anhören.
 - Zu früh gerendert: Solange `get_asset_batch` nicht alle Einträge als `completed` meldet, antwortet `create_video_from_studio` mit 400 „asset not found“.
 - Video ohne KI-Kennzeichnung veröffentlicht: `finish.py` vor dem Hochladen.

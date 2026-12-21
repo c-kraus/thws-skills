@@ -55,6 +55,10 @@ Diagramme aus Zustand: ein Objekt `S` halten, mit `E.onReset` auf den Anfangswer
 
 Eigene Zustände, die `reset()` nicht kennt (z. B. `maxHeight`, Drehwinkel), mit `E.onReset(fn)` zurücksetzen.
 
+## Zeiten aus dem gesprochenen Ton: `E.say(name)` (lokaler Weg)
+
+Im lokalen Weg schreibt `tts.py` die gemessenen Wortzeiten nach `anim/timing.js`. Die Seite lädt die Datei vor `engine.js`; `E.say('<szene>')` liefert dann `dur` (Ton plus Pause, die Länge der Szene), `audio` (Ton allein), `at('wort')` (Sekunde, in der die Stimme das Wort beginnt; `'wort#2'` = zweites Vorkommen, auch Wortfolgen) und `tw('wort', dauer, tween, versatz)` (Tween, der an diesem Wort startet). Gerüst in `assets/anim/lokal.html`, Ablauf in [lokal.md](lokal.md). Das Muster `sc()`/`tw()` weiter unten schätzt dieselben Zeiten für den Avatar-Weg.
+
 ## Regeln aus der Praxis
 
 - **Messen statt schätzen.** Ziele von Bewegungen mit `centre()` bestimmen, nachdem das Layout steht. Geschätzte Koordinaten waren die häufigste Fehlerquelle.

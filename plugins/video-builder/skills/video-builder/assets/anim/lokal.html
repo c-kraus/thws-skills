@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de-DE"><head><meta charset="utf-8">
+<!-- Local path (no avatar): title card, one content scene, closing card. The voice comes from VoiceStudio, the
+     timing from timing.js (written by tts.py). Copy next to engine.js/engine.css, edit CONFIG, and put the scenes
+     of the chosen format between the two cards; hang every motion on a spoken word with s.tw('word', dur, tween).
+     The scene names must be the clip names in plan.json. Keep the bottom left corner of both cards free:
+     finish.py puts the AI label there. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>
+  .kicker { left: 150px; top: 300px; }
+  .ttl { left: 150px; top: 350px; width: 1500px; font-size: 92px; font-weight: 800; line-height: 1.1; }
+  .bar { left: 150px; top: 610px; width: 220px; height: 10px; background: var(--o); transform-origin: left; }
+  .ask { left: 150px; top: 660px; width: 1400px; font-size: 44px; line-height: 1.35; color: var(--g); }
+  .row { left: 150px; width: 1500px; font-size: 44px; line-height: 1.35; }
+  .big { left: 150px; top: 330px; width: 1620px; font-size: 64px; font-weight: 800; line-height: 1.25; }
+  .next { left: 150px; top: 700px; width: 1500px; font-size: 38px; color: var(--g); }
+</style></head><body>
+<div id="stage"></div>
+<script src="timing.js"></script>
+<script src="engine.js"></script>
+<script>
+// ===================== CONFIG =====================
+const CONFIG = {
+  kicker: 'Buchführung · Kapitel 5',
+  title: 'Warum wird eine Maschine abgeschrieben?',
+  ask: 'Bezahlt heute, genutzt über <b>zehn Jahre</b>.',
+  rows: [                                              // text, spoken word at which the row appears
+    { t: 'Anschaffungskosten: <b>100.000 €</b>', cue: 'hunderttausend' },
+    { t: 'Nutzungsdauer: <b>10 Jahre</b>', cue: 'zehn Jahre' },
+    { t: 'Abschreibung je Jahr: <b>10.000 €</b>', cue: 'zehntausend' },
+  ],
+  takeaway: 'Abschreibung verteilt die Anschaffungskosten auf die Jahre der <b>Nutzung</b>.',
+  next: 'Rechnen Sie Aufgabe 3 im Übungsblatt jetzt selbst.',
+};
+// ==================================================
+const { el, T, fade, slideIn, growX, pop } = E;
+
+// --- title card ---
+const tg = el(null, 'grp', '', { left: '0', top: '0', width: '1920px', height: '1080px' }, { visible: true });
+const kicker = el(tg, 'label kicker one', CONFIG.kicker);
+const ttl = el(tg, 'ttl', CONFIG.title);
+const bar = el(tg, 'bar', '');
+const ask = el(tg, 'ask', CONFIG.ask);
+let s = E.say('s01_titel');
+E.scene('s01_titel', s.dur, [T(.3, .6, fade(kicker)), T(.5, .8, slideIn(ttl, 0, 30)), T(1.1, .6, growX(bar)),
+  T(Math.min(2.2, s.audio - 1), .7, fade(ask))]);
+
+// --- content: replace with the scenes of the format ---
+const head = el(null, 'h1', CONFIG.title);
+const rows = CONFIG.rows.map((r, i) => el(null, 'row', r.t, { top: (330 + i * 130) + 'px' }));
+s = E.say('s02_inhalt');
+E.scene('s02_inhalt', s.dur, [T(.2, .5, E.fadeOut(tg)), T(.4, .6, fade(head)),
+  ...CONFIG.rows.map((r, i) => s.tw(r.cue, .6, slideIn(rows[i], -40, 0)))]);
+
+// --- closing card ---
+const big = el(null, 'big', CONFIG.takeaway);
+const next = el(null, 'next', CONFIG.next);
+s = E.say('s03_schluss');
+E.scene('s03_schluss', s.dur, [T(.2, .5, E.fadeOut(head)), ...rows.map(r => T(.2, .5, E.fadeOut(r))),
+  T(.6, .8, pop(big)), T(Math.max(1.6, s.audio - 3), .7, fade(next))]);
+E.start();
+</script></body></html>

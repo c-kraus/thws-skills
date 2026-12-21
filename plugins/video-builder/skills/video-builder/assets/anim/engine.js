@@ -135,6 +135,26 @@
     render(+(q.get('s') ?? SC.length - 1), +(q.get('t') ?? 999));
   }
 
+  // say(name): timing of a scene from the spoken audio (local path). Needs timing.js (written by tts.py) before engine use.
+  //   const s = E.say('s02_schritt');  E.scene('s02_schritt', s.dur, [ s.tw('Abschreibung', .6, pop(box)) ]);
+  // at(key): second at which the voice starts the word; key is a word or phrase of the script, 'word#2' = second occurrence.
+  // tw(key, dur, fn, off): tween that starts at that word (off shifts it, negative = earlier).
+  function say(name) {
+    const nrm = w => w.toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '');
+    const sc = g.TIMING && g.TIMING.scenes[name];
+    if (!sc) { console.error('say: no timing for scene ' + name + ' (run tts.py, load timing.js before the animation script)'); return { dur: 5, audio: 4.5, at: () => .3, tw: (k, d, fn) => T(.3, d, fn) }; }
+    const words = sc.words.map(w => [nrm(w[0]), w[1]]);
+    function at(key) {
+      let [phrase, nth] = key.split('#'); nth = +(nth || 1);
+      const want = phrase.trim().split(/\s+/).map(nrm).filter(Boolean);
+      for (let i = 0; i + want.length <= words.length; i++)
+        if (want.every((w, k) => words[i + k][0] === w) && --nth === 0) return words[i][1];
+      console.error('say: "' + key + '" is not in the script of ' + name); return .3;
+    }
+    const tw = (key, d, fn, off = 0) => T(clamp(at(key) + off, .2, Math.max(.2, sc.dur - d - .1)), d, fn);
+    return { dur: sc.dur, audio: sc.audio, at, tw };
+  }
+
   // tex(parent, cls, src, css): element with a KaTeX formula (needs katex.min.js/.css in the page)
   function tex(parent, cls, src, css, opt) {
     const e = el(parent, cls, '', css, opt);
@@ -143,5 +163,5 @@
   }
 
   g.E = { stage, el, tex, afterRender, line, centre, centreAt, fmt, clamp, ease, lerp, T, fade, fadeOut, dim, slideIn, growX, growY, count, type, setHTML,
-    flash, mark, move, place, pulse, pop, flip, rotate, draw, addClass, call, scene, onReset, render, check, start };
+    flash, mark, move, place, pulse, pop, flip, rotate, draw, addClass, call, scene, say, onReset, render, check, start };
 })(window);

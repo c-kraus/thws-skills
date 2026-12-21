@@ -2,8 +2,9 @@
 
 Quelle: `<pfad/zur/datei.qmd>`, <Abschnitt oder Aufgabe>
 Format: <Rechenweg | Konzept | Abwägung | Fehlersuche | Prüfschema | Herleitung | Essay | Aufbau | Folienvideo>
-Besetzung: <Person>/<Look Intro>, <Person>/<Look Outro> · Sprache <en (en-GB) | de> · 16:9, 1080p
-Länge: ca. <m:ss> · geschätzte Credits: ca. <n>
+Weg: <Avatar (HeyGen) | lokal (ohne Avatar, VoiceStudio)>
+Besetzung: <Avatar: Person/Look Intro, Person/Look Outro | lokal: Stimme, Tempo> · Sprache <en (en-GB) | de> · 16:9, 1080p
+Länge: ca. <m:ss> · geschätzte Credits: ca. <n | lokal: keine>
 Dichte: <n neue Begriffe / Gedankenschritte in m:ss; bei der Freigabe gefragt: zu dicht? ja/nein>
 Vorwissen: <Übungsblatt/Kapitel vorher bekannt | nichts vorher, Video erklärt sich selbst>
 
@@ -31,7 +32,7 @@ Kein `|` in den Zellen: Es zerbricht die Tabelle und jedes Skript, das sie liest
 | … | | | | |
 | n | Avatar | – | … | 10 s |
 
-Sekunden = Wörter ÷ 2,8, aufgerundet.
+Sekunden = Wörter ÷ 2,8, aufgerundet (lokaler Weg: ÷ 2,3). Im lokalen Weg sind Szene 1 und n keine Avatar-Szenen, sondern Titelkarte und Schlusskarte.
 
 ## Nachgerechnet
 
@@ -44,6 +45,7 @@ Sekunden = Wörter ÷ 2,8, aufgerundet.
 ## Ergebnis (nach dem Rendern)
 
 - HeyGen-Video-ID: <id> · Länge <m:ss> · Credits <n> · Sprechtempo <Wörter/s>
-- KI-Hinweis: `finish.py`, Avatar-Szenen <0–x s, y–Ende>
+- Lokaler Weg statt der Zeile oben: Stimme <Name>, Tempo <speed> · Länge <m:ss> · Sprechtempo <Wörter/s>
+- KI-Hinweis: `finish.py`, Avatar-Szenen <0–x s, y–Ende> bzw. Titel- und Schlusskarte
 - MP4: <pfad>
 - Link auf der Videoplattform: <url, sobald vorhanden>

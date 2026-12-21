@@ -13,26 +13,78 @@
       "label": "Your own avatar group in HeyGen",
       "voice_id": "<voice_id of your cloned voice>",
       "voice_label": "<voice name>",
-      "voice_engine": {"engine_type": "heygen_voice", "model": "heygen-voice-1"},
-      "locales": {"en": "en-GB", "de": null},
+      "voice_engine": {
+        "engine_type": "heygen_voice",
+        "model": "heygen-voice-1"
+      },
+      "locales": {
+        "en": "en-GB",
+        "de": null
+      },
       "default_look": "office",
       "looks": {
-        "office": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["rechenweg", "fehlersuche", "aufbau"]},
-        "study":  {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["konzept", "abwaegung", "pruefschema"]},
-        "library": {"avatar_id": "<avatar_id>", "label": "<look name>", "formats": ["essay"]}
+        "office": {
+          "avatar_id": "<avatar_id>",
+          "label": "<look name>",
+          "formats": [
+            "rechenweg",
+            "fehlersuche",
+            "aufbau"
+          ]
+        },
+        "study": {
+          "avatar_id": "<avatar_id>",
+          "label": "<look name>",
+          "formats": [
+            "konzept",
+            "abwaegung",
+            "pruefschema"
+          ]
+        },
+        "library": {
+          "avatar_id": "<avatar_id>",
+          "label": "<look name>",
+          "formats": [
+            "essay"
+          ]
+        }
+      },
+      "local": {
+        "voices": {
+          "de": "<name of your saved voice in VoiceStudio>",
+          "en": "<name>"
+        },
+        "speed": {
+          "de": 1.0,
+          "en": 1.0
+        },
+        "seed": 7
       }
     },
     "guest": {
       "label": "Optional second person for dialogues, e.g. a HeyGen stock avatar as student",
       "voice_id": "<stock voice_id>",
       "voice_label": "<voice name>",
-      "voice_engine": {"engine_type": "heygen_voice", "model": "heygen-voice-1"},
-      "locales": {"en": "en-GB", "de": null},
+      "voice_engine": {
+        "engine_type": "heygen_voice",
+        "model": "heygen-voice-1"
+      },
+      "locales": {
+        "en": "en-GB",
+        "de": null
+      },
       "default_look": "default",
       "looks": {
-        "default": {"avatar_id": "<stock avatar_id>", "label": "<look name>", "formats": []}
+        "default": {
+          "avatar_id": "<stock avatar_id>",
+          "label": "<look name>",
+          "formats": []
+        }
       }
     }
   },
-  "notes": ["Copy to ~/.config/thws-video/cast.json and fill in the IDs. This file stays out of the repo."]
+  "notes": [
+    "Copy to ~/.config/thws-video/cast.json and fill in the IDs. This file stays out of the repo.",
+    "Avatar path: voice_id, voice_engine and looks (HeyGen). Local path: only 'local' is needed (voices saved in VoiceStudio, see references/lokal.md); a cast may have one or both."
+  ]
 }

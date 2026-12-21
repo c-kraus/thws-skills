@@ -10,6 +10,7 @@ matching its first seconds against the video frames (clips/ next to plan.json, o
 on the frame even when the voice ran faster or slower than planned.
 
 Options:
+  --cuts FILE       local path: OUT.cuts.json from compose.py, the clip starts are known and nothing is matched
   --music FILE      licensed music instead of the built-in pad (looped, faded)
   --no-music        effects only          --no-sfx    music only
   --music-db -24    music level relative to the voice in speech pauses (it ducks 6 dB further under the voice)
@@ -226,6 +227,7 @@ def main():
     ap.add_argument("--music"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--music-db", type=float, default=-24); ap.add_argument("--sfx-db", type=float, default=-12)
     ap.add_argument("--key", default="d", choices=sorted(KEYS))
+    ap.add_argument("--cuts", help="OUT.cuts.json from compose.py (local path): scene starts are known, no matching")
     a = ap.parse_args()
 
     plan_path = pathlib.Path(a.plan).resolve(); base = plan_path.parent
@@ -239,8 +241,13 @@ def main():
             clips.append((name, p, meta.get(name, {}).get("dur", 5)))
     ev = page_events(a.page) if a.page else json.loads(pathlib.Path(a.events).read_text())
 
-    print(f"placing {len(clips)} clips in {a.src} ...")
-    pl = place(a.src, clips)
+    if a.cuts:
+        known = {c["name"]: c["start"] for c in json.loads(pathlib.Path(a.cuts).read_text())["scenes"]}
+        pl = [{"name": name, "start": known[name], "cost": 0.0} for name, _, _ in clips if name in known]
+        clips = [c for c in clips if c[0] in known]
+    else:
+        print(f"placing {len(clips)} clips in {a.src} ...")
+        pl = place(a.src, clips)
     total = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", a.src],
                                  capture_output=True, text=True).stdout)
     voice = audio(a.src); n = len(voice)
