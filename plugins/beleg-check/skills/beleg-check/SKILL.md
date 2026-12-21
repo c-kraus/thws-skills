@@ -1,16 +1,9 @@
 ---
 name: beleg-check
 description: |
-  Prüft, ob die Quellen eines Textes tragen, was der Text über sie behauptet. Geht Aussage für Aussage durch einen Antrag,
-  ein Paper, ein Kapitel oder ein Vortragsmanuskript, liest die zitierte Stelle im Volltext nach und schreibt eine Belegtabelle
-  ins Projekt-Repo: Aussage im Text, Befund in der Quelle mit Fundstelle, geprüfte Fassung (Preprint oder Verlagsfassung), Urteil,
-  Vorschlag. Führt bei Bedarf den ganzen Weg vom Text zur belegten Aussage: Quellen sammeln, in Zotero ablegen, PDFs beschaffen,
-  prüfen, Tabelle schreiben.
-  Trigger: „prüf die Quellen im Antrag", „stimmen meine Belege", „trägt die Quelle die Aussage", „Aussagen am Volltext prüfen",
-  „Belegtabelle", „Quellencheck fürs Paper", „steht das wirklich so bei X", „prüf die Zitate in Kapitel 2", „fact-check my citations",
-  „verify the claims against the sources".
-  NICHT für: neue Literatur zu einem Thema finden (→ literatursuche), reine Zotero-Verwaltung (→ zotero-skill), Zahlen und Normen
-  in Rechnungswesen-Lehrmaterial nachrechnen (→ accounting-qa), Quellen ins Wiki aufnehmen (→ thws-wiki).
+  Prüft, ob die Quellen eines Textes tragen, was der Text über sie behauptet. Geht Aussage für Aussage durch einen Antrag, ein Paper, ein Kapitel oder ein Manuskript, liest die zitierte Stelle im Volltext nach und schreibt eine Belegtabelle ins Projekt-Repo (Aussage, Befund mit Fundstelle, geprüfte Fassung, Urteil, Vorschlag). Führt bei Bedarf den ganzen Weg: Quellen sammeln, in Zotero ablegen, PDFs beschaffen, prüfen, Tabelle schreiben.
+  Trigger: „prüf die Quellen im Antrag", „stimmen meine Belege", „trägt die Quelle die Aussage", „Belegtabelle", „steht das wirklich so bei X", „prüf die Zitate in Kapitel 2", „fact-check my citations".
+  NICHT für: neue Literatur finden (→ literatursuche), reine Zotero-Verwaltung (→ zotero-skill), Zahlen und Normen nachrechnen (→ accounting-qa), Quellen ins Wiki aufnehmen (→ thws-wiki).
 ---
 
 # Beleg-Check

@@ -1,12 +1,9 @@
 ---
 name: literatursuche
 description: |
-  Wissenschaftliche Literaturrecherche über Semantic Scholar, CrossRef, arXiv und PubMed — findet die wichtigsten Werke zu einem Thema, kuratiert sie nach Lehrrelevanz und übergibt auf Wunsch an Zotero und das thws-wiki.
-  Diesen Skill IMMER verwenden, wenn der Nutzer nach Literatur, Quellen, Papern, dem Forschungsstand oder aktuellen Entwicklungen zu einem Thema fragt — auch ohne das Wort „Literatursuche".
-  Trigger-Phrasen: „suche Literatur zu X", „was sind die wichtigsten Werke zu Y", „finde Paper über Z", „Forschungsstand zu X", „aktuelle Paper zu Y", „was gibt es Neues zu Z", „wer zitiert X", „einflussreichste Arbeiten zu Y", „gib mir die Grundlagenliteratur zu X", „ich bereite eine Vorlesung zu Y vor, was sollte ich lesen", „such mir Quellen für mein Kapitel über Z",
-  „search literature on X", „what are the key works on Y", „find papers about Z", „state of the art in X", „recent papers on Y", „what's new in Z", „who cites X", „most influential work on Y".
-  Auch auslösen bei: einem Thema + Lehr-/Recherche-Kontext, einer DOI/einem Titel mit der Bitte um verwandte oder neuere Arbeiten, oder wenn der Nutzer eine Lücke im Zotero/Wiki füllen will.
-  NICHT für: Durchsuchen der EIGENEN Zotero-Bibliothek (→ zotero-skill), Wiki-Abfragen (→ thws-wiki) oder das Prüfen der Aussagen eines fertigen Textes an seinen Quellen (→ beleg-check). Dieser Skill sucht EXTERN im wissenschaftlichen Web.
+  Wissenschaftliche Literaturrecherche über Semantic Scholar, CrossRef, arXiv und PubMed: findet die wichtigsten Werke zu einem Thema, kuratiert sie nach Lehrrelevanz und übergibt auf Wunsch an Zotero und das thws-wiki. IMMER verwenden, wenn nach Literatur, Quellen, Papern, dem Forschungsstand oder aktuellen Entwicklungen zu einem Thema gefragt wird, auch ohne das Wort „Literatursuche".
+  Trigger: „suche Literatur zu X", „wichtigste Werke zu Y", „finde Paper über Z", „Forschungsstand zu X", „was gibt es Neues zu Z", „wer zitiert X", „Grundlagenliteratur zu X", „such mir Quellen für mein Kapitel", „find papers about Z", „state of the art in X". Auch bei Thema plus Lehr- oder Recherchekontext, bei einer DOI mit der Bitte um verwandte Arbeiten und bei Lücken in Zotero oder Wiki.
+  NICHT für: die EIGENE Zotero-Bibliothek (→ zotero-skill), Wiki-Abfragen (→ thws-wiki), Aussagen eines Textes an Quellen prüfen (→ beleg-check). Sucht EXTERN im Web.
 ---
 
 # Literatursuche

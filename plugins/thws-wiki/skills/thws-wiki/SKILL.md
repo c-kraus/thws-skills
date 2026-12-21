@@ -1,31 +1,9 @@
 ---
 name: thws-wiki
 description: |
-  KI-gepflegtes Literatur- und Konzept-Wiki für Lehre und Forschung (Wirtschaftsingenieurwesen THWS).
-  Basiert auf dem Karpathy LLMWiki-Pattern. Zwei Eingangspfade: Zotero (Fachliteratur)
-  und raw/-Ordner (Web-Clips, Grauliteratur, eigene Notizen). Der Agent diskutiert
-  nach dem Lesen kurz die wichtigsten Takeaways, bevor er Wiki-Seiten schreibt.
-  Dazu die Ideenablage (ideen/): Gelesenes, Gehörtes und Gedankenblitze festhalten,
-  sichten, aufarbeiten und für Veranstaltungen, Vorträge und Arbeiten wiederfinden.
-
-  IMMER verwenden bei:
-  - "ingest @citekey" — eine Zotero-Quelle ins Wiki aufnehmen
-  - "ingest raw/[datei]" — eine Datei aus dem raw/-Ordner verarbeiten
-  - "update wiki" — Bulk-Ingest aller neuen Einträge (Zotero + raw/) seit letztem Log
-  - "update wiki: [thema]" — Bulk-Ingest für ein bestimmtes Thema oder Zotero-Tag
-  - "query wiki: [frage]" — Wissensbasis abfragen, Antwort mit [[Wikilinks]] synthetisieren
-  - "lint wiki" — Integrität prüfen (kaputte Links, Waisen, Dubletten, veraltete Normen)
-  - "dubletten suchen" / "dubletten zusammenführen: A + B" — doppelte Seiten finden und vereinen
-  - "wiki status" — Schnellübersicht: Seitenzahl, letzte Ingests, Themabereiche, Lücken
-  - "idee: [gedanke oder URL]" — eine Idee festhalten; auch bei "notier dir das", "merk dir die Idee",
-    "Gedankenblitz", "das habe ich gerade gelesen/gehört, leg das ab", "das wäre was für die Vorlesung"
-  - "ideen sichten" — Ideeneingang durchgehen; auch "was liegt bei meinen Ideen"
-  - "idee aufarbeiten: [titel]" — eine Idee im Gespräch ausarbeiten und einordnen
-  - "ideen für: [Veranstaltung/Vortrag/Thema]" — passende Ideen heraussuchen
-  - Nutzer fragt "was sagt meine Literatur zu X", "welche Quellen habe ich zu Y",
-    "zeig mir was im Wiki steht zu Z", "bevor ich das Kapitel schreibe: was weiß ich schon"
-  NICHT für: neue Literatur im Web suchen (→ literatursuche), Zotero-Einträge verwalten (→ zotero-skill),
-  Aussagen eines Textes an den Quellen prüfen (→ beleg-check).
+  KI-gepflegtes Literatur- und Konzept-Wiki für Lehre und Forschung (Wirtschaftsingenieurwesen THWS), nach dem Karpathy-LLMWiki-Pattern. Eingang über Zotero (Fachliteratur) und den raw/-Ordner (Web-Clips, Notizen); nach dem Lesen kurze Diskussion der Takeaways, dann Wiki-Seiten. Dazu die Ideenablage (ideen/): Gedanken festhalten, sichten, aufarbeiten und für Veranstaltungen und Arbeiten wiederfinden.
+  IMMER verwenden bei: „ingest @citekey", „ingest raw/[datei]", „update wiki" (auch mit „: [thema]"), „query wiki: [frage]", „lint wiki", „dubletten suchen/zusammenführen", „wiki status", „idee: [gedanke oder URL]" (auch „notier dir das", „Gedankenblitz", „das wäre was für die Vorlesung"), „ideen sichten", „idee aufarbeiten: [titel]", „ideen für: [Veranstaltung]", „was sagt meine Literatur zu X", „welche Quellen habe ich zu Y".
+  NICHT für: neue Literatur im Web suchen (→ literatursuche), Zotero-Einträge verwalten (→ zotero-skill), Texte an Quellen prüfen (→ beleg-check).
 ---
 
 # THWS Wiki Skill

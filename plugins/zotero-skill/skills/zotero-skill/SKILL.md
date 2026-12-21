@@ -1,16 +1,9 @@
 ---
 name: zotero-skill
 description: |
-  Arbeitet mit der EIGENEN Zotero-Bibliothek: lesen über die lokale API (localhost:23119), schreiben über die Zotero Web API.
-  Verwenden, sobald der Nutzer Zotero erwähnt oder etwas in seiner Bibliothek suchen, lesen, anlegen oder aufräumen will:
-  Einträge und Sammlungen suchen, Metadaten und Abstract holen, BibTeX oder Zitate exportieren, Einträge und Sammlungen anlegen
-  (mit Dublettenprüfung per DOI und Titel), PDFs anhängen, das PDF eines Eintrags finden und lesen (verknüpfte Datei oder Zotero-Storage),
-  Einträge in den Papierkorb legen, Liste der PDFs erstellen, die der Nutzer selbst beschaffen muss.
-  Trigger: „suche in Zotero", „welche Papers habe ich in Zotero zu X", „hol mir die Quelle aus Zotero", „exportiere als BibTeX",
-  „füge das zu Zotero hinzu", „leg eine Sammlung an", „häng das PDF an", „wo liegt das PDF zu X", „lies das Paper aus Zotero",
-  „welche PDFs fehlen in der Sammlung", „räum die Dubletten auf", „search my library", „add to Zotero", „attach the PDF".
-  NICHT für: neue Literatur im wissenschaftlichen Web suchen (→ literatursuche), Aussagen eines Textes an den Quellen prüfen
-  (→ beleg-check), Quellen ins Wiki aufnehmen (→ thws-wiki).
+  Arbeitet mit der EIGENEN Zotero-Bibliothek: lesen über die lokale API (localhost:23119), schreiben über die Zotero Web API. Verwenden, sobald Zotero erwähnt wird oder etwas in der Bibliothek gesucht, gelesen, angelegt oder aufgeräumt werden soll: Einträge und Sammlungen suchen, Metadaten und Abstract holen, BibTeX oder Zitate exportieren, Einträge und Sammlungen anlegen (mit Dublettenprüfung per DOI und Titel), PDFs anhängen, das PDF eines Eintrags finden und lesen, Einträge in den Papierkorb legen, Liste der selbst zu beschaffenden PDFs erstellen.
+  Trigger: „suche in Zotero", „welche Papers habe ich zu X", „exportiere als BibTeX", „füge das zu Zotero hinzu", „leg eine Sammlung an", „häng das PDF an", „wo liegt das PDF zu X", „welche PDFs fehlen", „räum die Dubletten auf", „add to Zotero", „attach the PDF".
+  NICHT für: neue Literatur im Web (→ literatursuche), Aussagen an Quellen prüfen (→ beleg-check), Quellen ins Wiki aufnehmen (→ thws-wiki).
 ---
 
 # Zotero-Skill

@@ -1,6 +1,6 @@
 {
   "name": "zotero-skill",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Arbeitet mit der eigenen Zotero-Bibliothek: suchen, Metadaten und BibTeX holen, Einträge und Sammlungen anlegen (mit Dublettenprüfung), PDFs anhängen, finden und lesen, Papierkorb statt Löschen, Liste fehlender PDFs. Lesen über die lokale API, schreiben über die Web API.",
   "author": {
     "name": "Christian Kraus"
