@@ -120,6 +120,9 @@ def harmless(said, heard):
         return False
     if norm(said) == norm(heard):
         return True
+    us = lambda w: re.sub(r"is(e|es|ed|ing|ation)\b", r"iz\1", norm(w).replace("our", "or").replace("tre", "ter").replace("programme", "program"))
+    if us(said) == us(heard):                               # British script, transcript in American spelling
+        return True
     if re.fullmatch(r"[\d ]*", heard):                      # 'hunderttausend' -> '100000', 'per cent' -> ''
         return len(said.split()) <= 6
     return False
